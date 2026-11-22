@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% macro flag_chip(status) -%}
+<span class="status flag-{{ status }}">{{ flag_status_labels.get(status, status) }}</span>
+{%- endmacro %}
+{% macro kpi_link(slug, name) -%}<a href="{{ url_for('kpi', slug=slug) }}">{{ name }}</a>{%- endmacro %}
+{% block content %}
+<div class="page-header">
+  <span class="page-icon">{{ icon("shield-check", 28) }}</span>
+  <div class="page-title">
+    <h1>Governance Dashboard</h1>
+    <p class="subtitle">Conflicts, duplicates and inconsistencies found by the ML batch, and the state of the ML tags.</p>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Flag type">
+  {% for key, (label, _) in tabs.items() %}
+  <a href="{{ url_for('governance_flags', tab=key) }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }} ({{ counts[key] }})</a>
+  {% endfor %}
+</nav>
+
+{% if tab == "tags" %}
+<div class="card">
+  <h2>ML tags by division</h2>
+  {% if summary %}
+  <div class="table-scroll">
+    <table class="data">
+      <thead><tr><th>Division</th><th>Auto (not checked)</th><th>Accepted</th><th>Rejected</th></tr></thead>
+      <tbody>{% for s in summary %}<tr><td>{{ s.division }}</td><td>{{ s.auto }}</td><td>{{ s.accepted }}</td><td>{{ s.rejected }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No ML tags yet. They appear after <code>kpi-catalog build</code>.</p>
+  {% endif %}
+  <p><a class="button" href="{{ url_for('curate_tags') }}">{{ icon("tag", 18) }} Open the tag validation queue</a></p>
+</div>
+{% else %}
+<div class="filters">
+  <a class="chip{% if not resolved %} chip-select{% endif %}" href="{{ url_for('governance_flags', tab=tab) }}">Open</a>
+  <a class="chip{% if resolved %} chip-select{% endif %}" href="{{ url_for('governance_flags', tab=tab, show='resolved') }}">Resolved</a>
+</div>
+
+<div class="queue{% if selected %} has-panel{% endif %}">
+  <div class="queue-main">
+    {% if rows %}
+    <div class="table-scroll card flush">
+      <table class="data">
+        <thead><tr><th>KPI</th><th>Issue</th><th>Details</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for f in rows %}
+          <tr{% if selected and selected.flag_id == f.flag_id %} class="is-selected"{% endif %}>
+            {% if f.type == "definitions_diverge" %}
+            <td>{{ kpi_link(f.a_slug, f.a_kpi) }}</td>
+            <td>Divisions define it differently</td>
+            <td><span class="chip">{{ f.a_division }}</span> vs <span class="chip">{{ f.b_division }}</span> <span class="muted small">similarity {{ "%.2f"|format(f.score) }}</span></td>
+            {% elif f.type == "possible_synonym" %}
+            <td>{{ kpi_link(f.a_slug, f.a_kpi) }}</td>
+            <td>Possible duplicate</td>
+            <td>{{ kpi_link(f.a_slug, f.a_name) }} ({{ f.a_division }}) ≈ {{ kpi_link(f.b_slug, f.b_name) }} ({{ f.b_division }}) <span class="muted small">similarity {{ "%.2f"|format(f.score) }}</span></td>
+            {% else %}
+            <td>{{ kpi_link(f.a_slug, f.a_kpi) }}<div class="muted small">{{ f.a_division }}{% if f.a_name != f.a_kpi %} · “{{ f.a_name }}”{% endif %}</div></td>
+            <td>Unit doesn't match similar KPIs</td>
+            <td>Recorded <strong>{{ f.a_unit }}</strong>{% if f.recorded %} ({{ f.recorded }}){% endif %} vs predicted <strong>{{ f.predicted or "another measure type" }}</strong>
+              <span class="muted small">vote {{ "%.0f"|format((f.share if f.share is not none else f.score) * 100) }}%</span></td>
+            {% endif %}
+            <td>{{ flag_chip(f.status) }}{% if f.resolved_by_name %}<div class="muted small">{{ f.resolved_by_name }}, {{ f.resolved_at[:10] }}</div>{% endif %}
+              {% if f.resolution_comment %}<div class="review-note">{{ f.resolution_comment }}</div>{% endif %}</td>
+            <td>{% if f.status == "open" %}<a class="button small-button" href="{{ url_for('governance_flags', tab=tab, flag=f.flag_id) }}">Resolve</a>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">{% if resolved %}No resolved flags yet.{% else %}{{ empty }}{% endif %}</p>
+    {% endif %}
+  </div>
+
+  {% if selected %}
+  {% set labels = {"definitions_diverge": "Resolve Conflict", "possible_synonym": "Resolve Duplicate", "unit_mismatch": "Resolve Inconsistency"} %}
+  <aside class="card detail-panel" aria-labelledby="panel-title">
+    <div class="panel-head">
+      <h2 id="panel-title">{{ labels[selected.type] }}</h2>
+      <a class="icon-link" href="{{ url_for('governance_flags', tab=tab) }}" aria-label="Close">{{ icon("x") }}</a>
+    </div>
+    <p class="muted small">{{ selected.flag_id }} · {{ flag_chip(selected.status) }}</p>
+    {% if selected.type == "unit_mismatch" %}
+    <p><a href="{{ url_for('definition', definition_id=selected.a_id) }}">{{ selected.a_name }}</a> ({{ selected.a_division }}) is recorded in
+      <strong>{{ selected.a_unit }}</strong>{% if selected.recorded %} ({{ selected.recorded }}){% endif %}, but its most similar definitions point to
+      <strong>{{ selected.predicted or "another measure type" }}</strong>.</p>
+    {% else %}
+    <p><a href="{{ url_for('definition', definition_id=selected.a_id) }}">{{ selected.a_name }}</a> ({{ selected.a_division }}) and
+      <a href="{{ url_for('definition', definition_id=selected.b_id) }}">{{ selected.b_name }}</a> ({{ selected.b_division }}),
+      similarity {{ "%.2f"|format(selected.score) }}.</p>
+    {% endif %}
+    {% if selected.status == "open" %}
+    <form method="post" action="{{ url_for('governance_resolve') }}" class="resolve-form">
+      <input type="hidden" name="flag_id" value="{{ selected.flag_id }}">
+      <fieldset>
+        <legend>Decision</legend>
+        {% for key, label, _ in selected.options %}
+        <label class="check"><input type="radio" name="option" value="{{ key }}"{% if loop.first %} checked{% endif %}> {{ label }}</label>
+        {% if key == "fix_unit" %}
+        <label class="indent">Correct unit
+          <select name="unit">{% for u in units %}<option value="{{ u }}"{% if u == selected.suggested_unit %} selected{% endif %}>{{ u }}</option>{% endfor %}</select>
+        </label>
+        {% endif %}
+        {% endfor %}
+      </fieldset>
+      {% if selected.type == "possible_synonym" %}<p class="muted small">Merging records the decision; the KPI Glossary's alternative label is added when the vocabulary is exported.</p>{% endif %}
+      <label for="comment">Comment <span class="hint">optional</span></label>
+      <textarea id="comment" name="comment" rows="3"></textarea>
+      <div class="form-actions">
+        <a class="button" href="{{ url_for('governance_flags', tab=tab) }}">Cancel</a>
+        <button type="submit" class="button button-primary">Resolve</button>
+      </div>
+    </form>
+    {% endif %}
+  </aside>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -7,7 +7,7 @@ from flask import Flask, render_template, request
 
 from kpi_catalog import db
 from kpi_catalog.auth import require
-from kpi_catalog.web import account, editor, home, kpis
+from kpi_catalog.web import account, curation, editor, governance, home, kpis, review
 
 # The PRD §10 site map: (endpoint, URL rule, page title, what the page will do).
 # Pages without an entry in VIEWS are placeholders. Database access: db.get_db().
@@ -49,17 +49,25 @@ VIEWS = {
     "new_definition": editor.new_definition,
     "edit_definition": editor.edit_definition,
     "my_definitions": editor.my_definitions,
+    "review": review.review_queue,
+    "curate_tags": curation.tag_queue,
+    "governance_flags": governance.dashboard,
 }
+
+# Form posts behind the pages above: (endpoint, URL rule, view). Each view checks its own permission.
+ACTIONS = [
+    ("review_decide", "/review/decide", review.decide),
+    ("curate_tags_accept", "/curate/tags/accept", curation.accept_all),
+    ("curate_tags_save", "/curate/tags/save", curation.save_tags),
+    ("governance_resolve", "/governance/flags/resolve", governance.resolve),
+]
 
 # Pages that take form posts.
 POST_PAGES = {"new_definition", "edit_definition"}
 
 # Placeholder pages already guarded by the permission they will need (PRD §10). Real views check their own.
 PLACEHOLDER_PERMISSIONS = {
-    "review": "definition.approve",
-    "curate_tags": "tag.manage",
     "curate_community_tags": "tag.manage",
-    "governance_flags": "governance.manage",
 }
 
 
@@ -83,6 +91,8 @@ def create_app(config: dict | None = None) -> Flask:
         methods = ["GET", "POST"] if endpoint in POST_PAGES else ["GET"]
         app.add_url_rule(rule, endpoint, view, methods=methods)
 
+    for endpoint, rule, view in ACTIONS:
+        app.add_url_rule(rule, endpoint, view, methods=["POST"])
     app.add_url_rule("/login-as", "login_as", account.login_as, methods=["POST"])
     app.add_url_rule("/logout", "logout", account.logout, methods=["POST"])
     app.register_error_handler(403, account.forbidden)

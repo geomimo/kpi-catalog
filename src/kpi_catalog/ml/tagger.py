@@ -114,6 +114,20 @@ def unit_flag_id(definition_id: str) -> str:
     return f"FLAG-UNIT-{definition_id}"
 
 
+def unit_vote(similarities: np.ndarray, own: Sequence[str], k: int = K_UNIT) -> tuple[str | None, float]:
+    """T3's vote for one definition: `similarities` to every definition (its own entry -inf), `own` their measure
+    types. The k most similar vote, weighted by similarity. Returns (winning measure type, its share), or
+    (None, 0.0) if nobody votes. Also used by the governance page to show a flag's prediction (W17)."""
+    votes = Counter()
+    for j in np.argsort(-similarities, kind="stable")[:k]:
+        votes[own[j]] += max(float(similarities[j]), 0.0)
+    total = sum(votes.values())
+    if not total:
+        return None, 0.0
+    predicted, weight = votes.most_common(1)[0]
+    return predicted, weight / total
+
+
 def check_units(con: sqlite3.Connection, ids: Sequence[str], vectors: np.ndarray, g=None,
                 k: int = K_UNIT, min_share: float = MIN_SHARE) -> list[dict]:
     """T3: raise a unit_mismatch flag where a definition's neighbours disagree with its unit. Returns the mismatches.
@@ -128,14 +142,9 @@ def check_units(con: sqlite3.Connection, ids: Sequence[str], vectors: np.ndarray
     np.fill_diagonal(sims, -np.inf)  # a definition doesn't vote for itself
     found = []
     for a, row in enumerate(sims):
-        votes = Counter()
-        for j in np.argsort(-row, kind="stable")[:k]:
-            votes[own[j]] += max(float(row[j]), 0.0)
-        total = sum(votes.values())
-        if not total:
+        predicted, share = unit_vote(row, own, k)
+        if predicted is None:
             continue
-        predicted, weight = votes.most_common(1)[0]
-        share = weight / total
         if predicted != own[a] and share >= min_share:
             found.append({"definition_id": ids[a], "unit": units[ids[a]], "measure_type": own[a],
                           "predicted": predicted, "share": round(share, 4)})

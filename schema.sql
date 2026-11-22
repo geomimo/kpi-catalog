@@ -211,6 +211,7 @@ CREATE TABLE similarity_flags (
     status           TEXT NOT NULL CHECK (status IN ('open', 'merged', 'related', 'dismissed', 'fixed')),
     resolved_by      TEXT REFERENCES users (user_id),
     resolved_at      TEXT,
+    resolution_comment TEXT,         -- optional note from the Admin who resolved it (W17)
     CHECK ((type = 'unit_mismatch') = (b_definition_id IS NULL)),
     CHECK ((status = 'open') = (resolved_at IS NULL)),
     CHECK (resolved_by IS NULL OR resolved_at IS NOT NULL)

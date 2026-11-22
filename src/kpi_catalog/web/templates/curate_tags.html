@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_kpi_macros.html" import status_chip %}
+{% macro tag_chip(t) -%}
+<span class="chip{% if t.status == 'rejected' %} chip-rejected{% elif t.status == 'accepted' %} chip-accepted{% endif %}"
+  {% if t.confidence is not none %}title="ML confidence {{ '%.2f'|format(t.confidence) }}{% if t.status != 'auto' %}, {{ t.status }}{% endif %}"{% elif t.source == 'curator' %}title="Added by a curator"{% endif %}>
+  {{ t.label }}{% if t.status == 'auto' %} <span class="auto">auto</span>{% endif %}</span>
+{%- endmacro %}
+{% block content %}
+<div class="page-header">
+  <span class="page-icon">{{ icon("tag", 28) }}</span>
+  <div class="page-title">
+    <h1>Validate ML-Suggested Tags</h1>
+    <p class="subtitle">Theme and business-line tags suggested by the model, lowest confidence first. Accept, change or reject them.</p>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Validation state">
+  {% for key, label in tabs %}
+  <a href="{{ url_for('curate_tags', tab=key) }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }} ({{ counts[key] }})</a>
+  {% endfor %}
+</nav>
+
+<div class="queue{% if selected %} has-panel{% endif %}">
+  <div class="queue-main">
+    {% if rows %}
+    <div class="table-scroll card flush">
+      <table class="data">
+        <thead><tr><th>KPI</th><th>ML-suggested tags</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr{% if selected and selected.definition_id == r.definition_id %} class="is-selected"{% endif %}>
+            <td><a href="{{ url_for('definition', definition_id=r.definition_id) }}">{{ r.kpi_name }}</a>
+              <div class="muted small"><span class="chip">{{ r.division_name }}</span>{% if r.display_name != r.kpi_name %} “{{ r.display_name }}”{% endif %}</div></td>
+            <td><div class="chips">{% for t in r.tags %}{{ tag_chip(t) }}{% endfor %}</div></td>
+            <td class="actions">
+              {% if r.pending %}
+              <form method="post" action="{{ url_for('curate_tags_accept') }}">
+                <input type="hidden" name="definition_id" value="{{ r.definition_id }}">
+                <input type="hidden" name="tab" value="{{ tab }}">
+                <button type="submit" class="icon-action" title="Accept all suggested tags" aria-label="Accept all tags of {{ r.display_name }}">{{ icon("circle-check") }}</button>
+              </form>
+              {% endif %}
+              <a class="icon-action" href="{{ url_for('curate_tags', tab=tab, id=r.definition_id) }}" title="Edit tags" aria-label="Edit tags of {{ r.display_name }}">{{ icon("pencil") }}</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">{% if tab == "pending" %}No tags waiting for validation.{% else %}Nothing here yet. ML tags appear after <code>kpi-catalog build</code>.{% endif %}</p>
+    {% endif %}
+  </div>
+
+  {% if selected %}
+  <aside class="card detail-panel" aria-labelledby="panel-title">
+    <div class="panel-head">
+      <h2 id="panel-title">Validate Tags – {{ selected.kpi_name }}</h2>
+      <a class="icon-link" href="{{ url_for('curate_tags', tab=tab) }}" aria-label="Cancel">{{ icon("x") }}</a>
+    </div>
+    <p class="muted small">{{ selected.display_name }} · {{ selected.division_name }} · {{ selected.definition_id }}</p>
+    <h3>ML suggestions</h3>
+    <ul class="suggestions">
+      {% for t in selected.tags if t.source == "ml" %}
+      <li>{{ tag_chip(t) }} <span class="muted small">{{ "%.2f"|format(t.confidence) }}</span></li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('curate_tags_save') }}">
+      <input type="hidden" name="definition_id" value="{{ selected.definition_id }}">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <h3>Final Tags</h3>
+      <p class="muted small">Official vocabulary tags only. Unticking a suggestion rejects it.</p>
+      {% for facet, tags in options.items() %}
+      <fieldset class="tag-picker">
+        <legend>{{ facet }}</legend>
+        {% for t in tags %}
+        <label class="check"><input type="checkbox" name="tag_id" value="{{ t.tag_id }}"{% if t.tag_id in selected.chosen %} checked{% endif %}> {{ t.label }}</label>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+      <div class="form-actions">
+        <a class="button" href="{{ url_for('curate_tags', tab=tab) }}">Cancel</a>
+        <button type="submit" class="button button-primary">Save</button>
+      </div>
+    </form>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

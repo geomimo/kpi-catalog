@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "_kpi_macros.html" import status_chip, official_tags %}
+{% block content %}
+<div class="page-header">
+  <span class="page-icon">{{ icon("circle-check", 28) }}</span>
+  <div class="page-title">
+    <h1>Review Queue</h1>
+    <p class="subtitle">Definitions submitted for review in your divisions. You can't review your own.</p>
+  </div>
+</div>
+
+<form class="filters" method="get" action="{{ url_for('review') }}">
+  <label>Status
+    <select name="status">
+      {% for key, (label, _) in filters.items() %}<option value="{{ key }}"{% if params.status == key %} selected{% endif %}>{{ label }} ({{ counts[key] }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Division
+    <select name="division">
+      <option value="">All my divisions</option>
+      {% for d in divisions %}<option value="{{ d.division_id }}"{% if params.division == d.division_id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Sort
+    <select name="sort">
+      <option value="newest"{% if params.sort == "newest" %} selected{% endif %}>Newest first</option>
+      <option value="oldest"{% if params.sort == "oldest" %} selected{% endif %}>Oldest first</option>
+    </select>
+  </label>
+  <button type="submit" class="button">Apply</button>
+</form>
+
+<div class="queue{% if selected %} has-panel{% endif %}">
+  <div class="queue-main">
+    {% if rows %}
+    <form method="post" action="{{ url_for('review_decide') }}" id="bulk">
+      <input type="hidden" name="decision" value="approved">
+      {% for k, v in params.items() %}{% if v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+      <div class="table-scroll card flush">
+        <table class="data">
+          <thead><tr>{% if params.status == "pending" %}<th><span class="visually-hidden">Select</span></th>{% endif %}<th>KPI</th><th>Submitted by</th><th>Division</th><th>{{ "Submitted" if params.status == "pending" else "Last change" }}</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in rows %}
+            {% set own = r.owner_user_id == user.user_id %}
+            <tr{% if selected and selected.definition_id == r.definition_id %} class="is-selected"{% endif %}>
+              {% if params.status == "pending" %}
+              <td>{% if not own %}<input type="checkbox" name="definition_id" value="{{ r.definition_id }}" aria-label="Select {{ r.display_name }}">{% else %}<span class="muted small" title="You can't review your own definition">own</span>{% endif %}</td>
+              {% endif %}
+              <td><a href="{{ url_for('review', id=r.definition_id, **params) }}">{{ r.kpi_name }}</a>
+                {% if r.display_name != r.kpi_name %}<div class="muted small">“{{ r.display_name }}”</div>{% endif %}
+                {% if params.status != "pending" and r.review_comment %}<div class="review-note">{{ r.review_comment }}</div>{% endif %}</td>
+              <td>{{ r.owner_name }}</td>
+              <td><span class="chip">{{ r.division_name }}</span></td>
+              <td><time datetime="{{ r.updated_at }}">{{ r.updated_at[:10] }}</time></td>
+              <td>{{ status_chip(r.status, status_labels) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if params.status == "pending" %}
+      <div class="form-actions start"><button type="submit" class="button">{{ icon("circle-check", 18) }} Approve selected</button></div>
+      {% endif %}
+    </form>
+    {% else %}
+    <p class="empty">{% if params.status == "pending" %}Nothing is waiting for review. Well done.{% else %}No definitions with this status.{% endif %}</p>
+    {% endif %}
+  </div>
+
+  {% if selected %}
+  <aside class="card detail-panel" aria-labelledby="panel-title">
+    <div class="panel-head">
+      <h2 id="panel-title">{{ selected.display_name }}</h2>
+      <a class="icon-link" href="{{ url_for('review', **params) }}" aria-label="Close">{{ icon("x") }}</a>
+    </div>
+    <p class="muted small">{{ selected.kpi_name }} · {{ selected.definition_id }} · {{ status_chip(selected.status, status_labels) }}</p>
+    <p>{{ selected.definition_text }}</p>
+    <table class="kv">
+      <tr><th>Formula</th><td>{% if selected.formula %}<code>{{ selected.formula }}</code>{% else %}<span class="muted">–</span>{% endif %}</td></tr>
+      <tr><th>Unit</th><td>{{ selected.unit }}</td></tr>
+      <tr><th>Owner</th><td>{{ selected.owner_name }}<div class="muted small">{{ selected.owner_title }}</div></td></tr>
+      <tr><th>Division</th><td><span class="chip">{{ selected.division_name }}</span></td></tr>
+    </table>
+    {{ official_tags(selected.tags) }}
+    <p><a href="{{ url_for('definition', definition_id=selected.definition_id) }}">Open the full definition {{ icon("arrow-right", 16) }}</a></p>
+    {% if selected.can_decide %}
+    <form method="post" action="{{ url_for('review_decide') }}" class="decision-form">
+      <input type="hidden" name="definition_id" value="{{ selected.definition_id }}">
+      {% for k, v in params.items() %}{% if v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+      <label for="comment">Comment <span class="hint">required to request changes or reject</span></label>
+      <textarea id="comment" name="comment" rows="3"></textarea>
+      <div class="form-actions start">
+        <button type="submit" name="decision" value="approved" class="button button-primary">Approve</button>
+        <button type="submit" name="decision" value="changes_requested" class="button">Request changes</button>
+        <button type="submit" name="decision" value="rejected" class="button button-danger">Reject</button>
+      </div>
+    </form>
+    {% elif selected.owner_user_id == user.user_id %}
+    <p class="muted">This is your own definition: someone else has to review it.</p>
+    {% elif selected.status != "in_review" %}
+    <p class="muted">Already decided: nothing to review.</p>
+    {% endif %}
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

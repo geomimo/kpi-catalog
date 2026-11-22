@@ -112,8 +112,21 @@ def test_atopu_finance_divides_finance_turnover_by_product_active_users(client):
                    if def_links(s.split("</h2>")[0]) == [fin])
     assert linked(section, "numerator") == (rels["numerator"], "Finance")
     assert linked(section, "denominator") == (rels["denominator"], "Product")
+    # UC6: the definition page draws it: input cards labelled with their role, linked to the inputs.
     detail = html(client, f"/definitions/{fin}?tab=dependencies")
-    assert linked(detail, "denominator") == (rels["denominator"], "Product")
+    diagram = re.search(r'<svg class="lineage-diagram".*?</svg>', detail, re.S).group(0)
+    inputs = {m[0]: (m[1], m[2]) for m in re.findall(
+        r'<g class="dep-input" data-role="(\w+)">\s*<a href="/definitions/(DEF-\d+)">.*?<text class="dep-title"[^>]*>(.*?)</text>',
+        diagram, re.S)}
+    assert inputs["numerator"] == (rels["numerator"], "Turnover (Finance)")
+    assert inputs["denominator"] == (rels["denominator"], "Active Users (Product)")
+    assert "is calculated from:" in detail and DEFS[fin]["formula"] in detail
+
+
+def test_definition_without_lineage_says_so(client):
+    linked_ids = {r[k] for r in rows("kpi_relationships") for k in ("from_definition_id", "to_definition_id")}
+    lonely = next(i for i, d in DEFS.items() if d["status"] == "approved" and i not in linked_ids)
+    assert "No dependencies recorded." in html(client, f"/definitions/{lonely}?tab=dependencies")
 
 
 def test_related_kpis_tab(client):

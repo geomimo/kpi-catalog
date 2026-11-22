@@ -90,7 +90,7 @@ def official_tags(con: sqlite3.Connection, def_ids: list[str]) -> dict[str, list
                    max(dt.status = 'accepted') AS accepted, max(dt.confidence) AS confidence
               FROM definition_tags dt JOIN tags t ON t.tag_id = dt.tag_id
              WHERE t.kind = 'official' AND dt.status != 'rejected' AND dt.definition_id IN ({_marks(def_ids)})
-             GROUP BY t.tag_id ORDER BY t.facet, t.label""",
+             GROUP BY t.tag_id ORDER BY t.facet = 'business_line', t.label""",
         def_ids,
     )
     groups: dict[str, list[dict]] = {}
@@ -225,6 +225,45 @@ def version_chain(con: sqlite3.Connection, definition: dict) -> list[dict]:
     return chain
 
 
+# Dependencies diagram (UC6): inputs on the left, the definition on the right, one labelled line per input.
+DIAGRAM_MAX_INPUTS = 5   # more than this: the plain list only
+CARD_W, CARD_H, GAP, RESULT_X, WIDTH = 240, 58, 18, 420, 660
+
+
+def _clip(text: str, n: int = 30) -> str:
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def lineage_diagram(d: dict, inputs: list[dict]) -> dict | None:
+    """Positions for the server-rendered SVG: {width, height, inputs: [{x, y, title, subtitle, href, role, path,
+    label_x, label_y}], result: {...}}. None if there are no inputs or too many to draw."""
+    if not inputs or len(inputs) > DIAGRAM_MAX_INPUTS:
+        return None
+    n = len(inputs)
+    height = max(n * (CARD_H + GAP) - GAP, CARD_H)
+    result_y = (height - CARD_H) / 2
+    drawn = []
+    for i, link in enumerate(inputs):
+        y = i * (CARD_H + GAP)
+        x1, y1 = CARD_W, y + CARD_H / 2
+        x2, y2 = RESULT_X, result_y + CARD_H * (i + 1) / (n + 1)
+        mx = (x1 + x2) / 2
+        role = link["role"] or ("cumulative" if link["relationship_type"] == "cumulative_of" else "input")
+        drawn.append({
+            "x": 0, "y": y, "role": role,
+            "title": _clip(f"{link['kpi_name']} ({link['division_name']})", 27),
+            "subtitle": _clip(f"“{link['display_name']}”") if link["display_name"] != link["kpi_name"] else link["definition_id"],
+            "href": url_for("definition", definition_id=link["definition_id"]),
+            "path": f"M{x1:.0f},{y1:.0f} C{mx:.0f},{y1:.0f} {mx:.0f},{y2:.0f} {x2:.0f},{y2:.0f}",
+            "label_x": mx, "label_y": (y1 + y2) / 2,
+        })
+    title = d["kpi_name"] if d["display_name"] == d["kpi_name"] else f"{d['display_name']} – {d['kpi_name']}"
+    return {
+        "width": WIDTH, "height": height, "card_w": CARD_W, "card_h": CARD_H, "inputs": drawn,
+        "result": {"x": RESULT_X, "y": result_y, "title": _clip(title, 27), "subtitle": d["division_name"]},
+    }
+
+
 def synonyms(kpi_name: str, definitions: list[dict]) -> list[str]:
     """Every other label the divisions use for this KPI."""
     names = {d["display_name"] for d in definitions if d["display_name"].casefold() != kpi_name.casefold()}
@@ -310,6 +349,7 @@ def definition_page(definition_id: str):
         abort(404)
     tab = _tab(DEFINITION_TABS)
     ids = [definition_id]
+    links = lineage(con, ids)[definition_id] if tab == "dependencies" else {}
     return render_template(
         "definition.html",
         title=f"{d['kpi_name']} – {d['division_name']}",
@@ -319,7 +359,8 @@ def definition_page(definition_id: str):
         tabs=DEFINITION_TABS,
         official=official_tags(con, ids),
         community=community_tags(con, ids),
-        lineage=lineage(con, ids)[definition_id] if tab == "dependencies" else {},
+        lineage=links,
+        diagram=lineage_diagram(d, links["built_from"]) if links else None,
         usage=usage(con, definition_id) if tab == "usage" else [],
         reviews=review_history(con, definition_id) if tab == "history" else [],
         versions=version_chain(con, d) if tab == "history" else [],
