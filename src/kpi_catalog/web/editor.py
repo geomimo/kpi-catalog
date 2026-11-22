@@ -244,8 +244,12 @@ def edit_definition(definition_id: str):
 
 # ---- My Definitions (W12) -----------------------------------------------------------------------------------
 
-MY_TABS = [("all", "All"), ("draft", "Draft"), ("in_review", "In review"), ("rejected", "Rejected"),
-           ("approved", "Approved")]
+# Tabs as in the UC7 wireframe; Rejected only appears when there is something in it.
+MY_TABS = [("all", "All"), ("draft", "Draft"), ("in_review", "Pending Review"), ("approved", "Approved"),
+           ("rejected", "Rejected")]
+EMPTY_TABS = {"all": "You don't own any definitions yet.", "draft": "No drafts.",
+              "in_review": "Nothing is waiting for review.", "approved": "None approved yet.",
+              "rejected": "Nothing rejected."}
 SHOW_COMMENT = ("in_review", "rejected")
 
 
@@ -276,6 +280,7 @@ def my_definitions():
         "my_definitions.html",
         title="My Definitions",
         rows=[d for d in rows if tab == "all" or d["status"] == tab],
-        tab=tab, tabs=MY_TABS, counts=counts,
+        tab=tab, tabs=[(k, label) for k, label in MY_TABS if k != "rejected" or counts[k] or tab == k],
+        counts=counts, empty=EMPTY_TABS[tab], can_create=has_permission(user, "definition.propose"),
         status_labels=STATUS_LABELS,
     )

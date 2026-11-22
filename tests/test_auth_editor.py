@@ -407,9 +407,13 @@ def test_my_definitions_tabs_and_review_comments(client, login_as):
     owned = USERS_WITH_OWNED[owner]
     page = html(client, "/my-definitions")
     assert f"All ({len(owned)})" in page
-    for key, label in (("draft", "Draft"), ("in_review", "In review"), ("rejected", "Rejected"), ("approved", "Approved")):
-        assert f"{label} ({sum(1 for i in owned if DEFS[i]['status'] == key)})" in page
-    assert set(re.findall(r'<td><a href="/definitions/(DEF-\d+)">', page)) == set(owned)
+    for key, label in (("draft", "Draft"), ("in_review", "Pending Review"), ("rejected", "Rejected"), ("approved", "Approved")):
+        n = sum(1 for i in owned if DEFS[i]['status'] == key)
+        if key == "rejected" and n == 0:
+            assert "Rejected (" not in page  # the Rejected tab only appears when it has something in it
+        else:
+            assert f"{label} ({n})" in page
+    assert set(re.findall(r'<td><a class="kpi-cell" href="/definitions/(DEF-\d+)">', page)) == set(owned)
     reviews = {}
     for r in sorted(rows("reviews"), key=lambda r: (r["reviewed_at"], r["review_id"])):
         reviews[r["definition_id"]] = r  # latest wins

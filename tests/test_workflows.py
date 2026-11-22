@@ -96,7 +96,7 @@ def site(tagged_db, tmp_path):
 
 def queue_ids(page):
     body = re.search(r"<tbody>.*?</tbody>", page, re.S)
-    return set(re.findall(r'href="/review\?[^"]*id=(DEF-\d+)', body.group(0))) if body else set()
+    return set(re.findall(r'href="/review/(DEF-\d+)"', body.group(0))) if body else set()
 
 
 # ---- Review queue (W13, UC8) ----------------------------------------------------------------------------------
@@ -125,7 +125,7 @@ def test_nobody_decides_their_own_definition(site):
     # Give Dimitris (Reviewer, Commercial; holds a role there, so may own) a Commercial definition in review.
     site.execute("UPDATE definitions SET owner_user_id = ? WHERE definition_id = 'DEF-0090'", DIMITRIS)
     site.login(DIMITRIS)
-    panel = site.get("/review?id=DEF-0090")
+    panel = site.get("/review/DEF-0090")
     assert 'value="changes_requested"' not in panel and "your own definition" in panel
     assert site.post("/review/decide", definition_id="DEF-0090", decision="approved").status_code == 403
     assert site.one("SELECT count(*) FROM reviews WHERE definition_id = 'DEF-0090' AND reviewer_user_id = ?",

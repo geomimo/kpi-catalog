@@ -14,8 +14,9 @@ SITE_MAP = [
     "/definitions/DEF-0310/edit",  # a draft
     "/my-definitions",
     "/review",
+    "/review/DEF-0087",
     "/vocabulary",
-    "/vocabulary/theme-quality",
+    "/vocabulary/Revenue",
     "/curate/tags",
     "/curate/community-tags",
     "/governance/flags",

@@ -118,7 +118,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: ATOPU shows that Finance's version divides Finance turnover by Product active users (UC2), and the Finance Weekly Flash Report appears under "used in".
 - [ ] **W8 · Divergence panel** · by 3 Dec · F5 · needs W6 · *(in progress): banner "Divisions define this KPI differently" from open `definitions_diverge` flags and the compare page are built; tested with a hand-inserted flag, but the built database has no flags yet, so Turnover shows no warning; "similar KPIs" missing*
   - Use a few hand-inserted `similarity_flags` rows until M7 lands. Done when: Turnover shows a "definitions diverge" warning.
-- [ ] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4
+- [x] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4 · *done 22 Nov: `/vocabulary` tree, concept pages, search; all six schemes, the KPI Glossary from V4*
   - Done when: `/vocabulary` lists the schemes, and each concept page shows its definition, broader, narrower and related concepts, and the definitions tagged with it.
 - [ ] **W10 · Home page** · by 3 Dec · §10 · needs W4, W5 · *(in progress): top bar, search box (GET to `/kpis`), "Browse by Category" tiles and "Recently Viewed" built from Ioanna's wireframe on 15 Nov; search results (W5) and "KPIs of <your divisions>" (W3) still missing; the tiles can switch to the SKOS categories now that `kpi-catalog build` tags every live definition (16 Nov)*
   - Done when: it shows search, "KPIs of <your divisions>" for the logged-in user, and facet entry points.
@@ -145,9 +145,9 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: the decision is in the PRD; if it is "go", S1 gets broken into tasks here.
 
 ### Liam
-- [x] **W12 · My definitions** · by 8 Dec · F11 · needs W3 · *done 15 Nov: tabs by status with counts, latest review comment, Edit link on drafts*
+- [x] **W12 · My definitions** · by 8 Dec · F11 · needs W3 · *done 15 Nov: tabs by status with counts, latest review comment, Edit link on drafts; 22 Nov: restyled from the UC7 wireframe (Pending Review, Create New KPI)*
   - Done when: a user's own drafts, in-review and rejected definitions are listed with their review comments.
-- [x] **W13 · Review queue** · by 8 Dec · F12, §4.5 · needs W3 · *done 22 Nov: `/review` with side panel and bulk approve; Noah and the Reviewer role covered in `tests/test_workflows.py`*
+- [x] **W13 · Review queue** · by 8 Dec · F12, §4.5 · needs W3 · *done 22 Nov: `/review` with side panel and bulk approve; Noah and the Reviewer role covered in `tests/test_workflows.py`; 22 Nov: Review Definition Detail `/review/<id>` replaces the side panel*
   - Done when: a Reviewer can approve, reject or request changes with a comment, only in their own divisions and never on their own definitions, and the decision appears in the review history (UC3 as Noah; Dimitris's division-scoped case in pytest).
 - [ ] **W14 · Community tags** · by 8 Dec · F14 · needs W6
   - Done when: any user can add a tag to a definition, and browse shows a tag cloud.

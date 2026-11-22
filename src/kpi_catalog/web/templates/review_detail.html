@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_kpi_macros.html" import status_chip, official_tags %}
+{% block content %}
+<p class="back-link"><a href="{{ url_for('review') }}">{{ icon("arrow-left", 18) }} Review Queue</a></p>
+<div class="page-header">
+  <span class="page-icon">{{ icon("chart-bar", 30) }}</span>
+  <div class="page-title">
+    <h1>Review Definition – {{ d.kpi_name }}</h1>
+    {% if d.display_name != d.kpi_name %}<p class="subtitle">Called “{{ d.display_name }}” in {{ d.division_name }}</p>{% endif %}
+  </div>
+  {{ status_chip(d.status, status_labels) }}
+</div>
+
+{% if errors %}
+<div class="banner banner-error" role="alert">{{ icon("alert-triangle") }}<div><strong>Nothing was saved.</strong> {{ errors.values()|first }}</div></div>
+{% endif %}
+
+<form method="post" class="review-detail">
+  <section class="card">
+    <table class="kv">
+      <tr><th>Division</th><td><span class="chip">{{ d.division_name }}</span></td></tr>
+      <tr><th>Proposed by</th><td>{{ d.owner_name }}<div class="muted small">{{ d.owner_title }}</div></td></tr>
+      <tr><th>Last updated</th><td>{{ d.updated_at|us_date }}</td></tr>
+      <tr><th>Definition</th><td>{{ d.definition_text }}</td></tr>
+      <tr><th>Formula</th><td>{% if d.formula %}<code>{{ d.formula }}</code>{% else %}<span class="muted">No formula recorded</span>{% endif %}</td></tr>
+      <tr><th>Unit</th><td>{{ d.unit }}</td></tr>
+      <tr><th>Data Source</th><td>{% if d.source_table %}<code>{{ d.source_table }}{% if d.source_column %} / {{ d.source_column }}{% endif %}</code>{% else %}<span class="muted">Not recorded</span>{% endif %}</td></tr>
+      <tr><th>Tags</th><td>{% if tags %}{% for facet, ts in tags.items() %}<div class="chips">{% for t in ts %}<a class="chip" href="{{ t.href }}"{% if t.auto %} title="Suggested by ML{% if t.confidence is not none %}, confidence {{ '%.2f'|format(t.confidence) }}{% endif %}"{% endif %}>{{ t.label }}{% if t.auto %} <span class="auto">auto</span>{% endif %}</a>{% endfor %}</div>{% endfor %}{% else %}<span class="muted">No official tags yet</span>{% endif %}</td></tr>
+    </table>
+    <p class="links">
+      <a href="{{ url_for('compare', slug=d.kpi_slug) }}">{{ icon("scale", 18) }} Compare with other definitions of this KPI</a>
+      · <a href="{{ url_for('definition', definition_id=d.definition_id) }}">Open the definition page</a>
+    </p>
+  </section>
+
+  <aside class="card review-notes">
+    <h2>{{ icon("message", 20) }} Review Notes</h2>
+    {% if can_decide %}
+    <label for="comment" class="visually-hidden">Comment</label>
+    <textarea id="comment" name="comment" rows="5" placeholder="Add a comment (required to request changes or reject)…"{% if errors.comment %} aria-invalid="true" aria-describedby="comment-error"{% endif %}>{{ comment }}</textarea>
+    {% if errors.comment %}<p class="field-error" id="comment-error">{{ errors.comment }}</p>{% endif %}
+    {% elif own %}
+    <p class="muted">This is your own definition: someone else has to review it.</p>
+    {% else %}
+    <p class="muted">Not waiting for review ({{ status_labels.get(d.status, d.status) }}): read-only.</p>
+    {% endif %}
+    <h3>Earlier reviews</h3>
+    {% if reviews %}
+    <ol class="timeline">
+      {% for r in reviews %}
+      <li><div><span class="decision decision-{{ r.decision }}">{{ decision_labels.get(r.decision, r.decision) }}</span>
+        by <strong>{{ r.reviewer_name }}</strong> <time class="muted small" datetime="{{ r.reviewed_at }}">· {{ r.reviewed_at|us_date }}</time></div>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="muted small">None yet.</p>
+    {% endif %}
+  </aside>
+
+  {% if can_decide %}
+  <div class="form-actions review-actions">
+    <button type="submit" name="decision" value="approved" class="button button-primary">{{ icon("circle-check", 18) }} Approve</button>
+    <button type="submit" name="decision" value="changes_requested" class="button">{{ icon("message", 18) }} Request Changes</button>
+    <button type="submit" name="decision" value="rejected" class="button button-danger">{{ icon("x", 18) }} Reject</button>
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

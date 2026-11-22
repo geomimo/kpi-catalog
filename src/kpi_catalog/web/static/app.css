@@ -617,3 +617,54 @@ pre.formula code { background: none; padding: 0; }
 .link-list.compact li { display: block; }
 .link-list.compact .role { min-width: 0; margin-right: var(--space-2); }
 td time { white-space: nowrap; }
+
+/* ==== Vocabulary browser, review detail, My Definitions restyle (W9, W13, W12) ================ */
+
+.auto {
+  display: inline-block; padding: 0 0.35rem; border-radius: var(--radius-pill);
+  background: var(--accent-soft); color: var(--accent-strong); font-size: 0.7rem; font-weight: 700;
+}
+.kpi-cell { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--text); text-decoration: none; }
+.kpi-cell .icon { color: var(--accent); }
+.kpi-cell:hover { color: var(--accent-strong); text-decoration: underline; }
+.edit-link { display: inline-flex; align-items: center; gap: 0.2rem; margin-left: var(--space-2); font-size: 0.85rem; }
+.back-link { margin: 0 0 var(--space-3); }
+.back-link a { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text); font-weight: 600; text-decoration: none; }
+.back-link a:hover { color: var(--accent-strong); }
+
+/* Vocabulary: tree on the left, concept on the right */
+.vocab-layout { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr); gap: var(--space-4); align-items: start; }
+@media (max-width: 50rem) { .vocab-layout { grid-template-columns: minmax(0, 1fr); } }
+.vocab-nav { padding: var(--space-3); max-height: 75vh; overflow-y: auto; }
+.vocab-scheme { margin-bottom: var(--space-1); }
+.vocab-scheme > summary { font-weight: 700; }
+.vocab-nav summary { cursor: pointer; padding: 0.2rem var(--space-1); border-radius: var(--radius-sm); }
+.vocab-nav summary::marker { color: var(--accent); }
+.vocab-nav a { color: var(--text); text-decoration: none; }
+.vocab-nav a:hover { color: var(--accent-strong); text-decoration: underline; }
+.vocab-nav a[aria-current="page"] { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--accent-soft-strong); font-weight: 700; }
+.vocab-tree { margin: 0; padding-left: var(--space-4); list-style: none; }
+.vocab-tree li { margin: 0.15rem 0; }
+.vocab-tree .leaf { display: inline-block; padding: 0.1rem var(--space-1) 0.1rem 1.1rem; }
+.vocab-detail > .concept-title { font-size: 1.6rem; margin-bottom: var(--space-3); }
+.concept-fields { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-3) var(--space-4); margin: 0 0 var(--space-4); }
+.concept-fields dt { font-weight: 600; }
+.concept-fields dd { margin: 0; }
+.concept-fields dd.chips { align-items: center; }
+@media (max-width: 34rem) { .concept-fields { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } .concept-fields dd { margin-bottom: var(--space-2); } }
+.search-results, .tagged-list, .scheme-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.search-results li, .tagged-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.tagged-list .icon { color: var(--accent); }
+.scheme-list p { margin: 0.15rem 0 0; }
+
+/* Review Definition Detail */
+.review-detail { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-4); align-items: start; }
+@media (max-width: 50rem) { .review-detail { grid-template-columns: minmax(0, 1fr); } }
+.review-detail table.kv th { width: 8.5rem; vertical-align: top; }
+.review-detail table.kv td .chips + .chips { margin-top: var(--space-1); }
+.review-detail .links { margin: var(--space-3) 0 0; font-size: 0.9rem; }
+.review-detail .links a { display: inline-flex; align-items: center; gap: var(--space-1); }
+.review-notes h2 { display: flex; align-items: center; gap: var(--space-2); }
+.review-notes h3 { font-size: 0.95rem; margin-top: var(--space-4); }
+.review-actions { grid-column: 1 / -1; margin-top: 0; }
+.review-actions .button { display: inline-flex; align-items: center; gap: var(--space-2); }

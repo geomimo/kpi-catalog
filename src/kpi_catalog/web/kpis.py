@@ -13,7 +13,7 @@ from kpi_catalog.db import get_db
 from kpi_catalog.web.home import remember_kpi
 
 STATUS_LABELS = {
-    "approved": "Approved", "in_review": "In review", "draft": "Draft", "rejected": "Rejected", "deprecated": "Deprecated",
+    "approved": "Approved", "in_review": "Pending Review", "draft": "Draft", "rejected": "Rejected", "deprecated": "Deprecated",
 }
 DECISION_LABELS = {"approved": "Approved", "rejected": "Rejected", "changes_requested": "Changes requested"}
 FACET_LABELS = {"category": "Categories", "business_line": "Business line"}

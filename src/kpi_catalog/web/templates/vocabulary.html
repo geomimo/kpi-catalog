@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% macro concept_chip(c) -%}
+<a class="chip" href="{{ url_for('concept', concept_id=c.id) }}">{{ c.label }}</a>
+{%- endmacro %}
+{% macro tree_nodes(nodes) -%}
+<ul class="vocab-tree">
+  {% for n in nodes %}
+  {% set current = selected and selected.id == n.id %}
+  <li>
+    {% if n.children %}
+    <details{% if n.id in open_ids %} open{% endif %}>
+      <summary><a href="{{ url_for('concept', concept_id=n.id) }}"{% if current %} aria-current="page"{% endif %}>{{ n.label }}</a></summary>
+      {{ tree_nodes(n.children) }}
+    </details>
+    {% else %}
+    <a class="leaf" href="{{ url_for('concept', concept_id=n.id) }}"{% if current %} aria-current="page"{% endif %}>{{ n.label }}</a>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+{% block content %}
+<div class="page-header">
+  <span class="page-icon">{{ icon("book", 28) }}</span>
+  <div class="page-title"><h1>Controlled Vocabulary <span class="muted">(SKOS)</span></h1></div>
+</div>
+
+<form class="search" action="{{ url_for('vocabulary') }}" method="get" role="search">
+  <label for="vq" class="visually-hidden">Search terms</label>
+  {{ icon("search") }}
+  <input id="vq" name="q" type="search" value="{{ q }}" placeholder="Search terms (e.g., Revenue…)">
+</form>
+
+<div class="vocab-layout">
+  <nav class="card vocab-nav" aria-label="Concept schemes">
+    {% for s in schemes %}
+    <details class="vocab-scheme"{% if open_scheme == s.id %} open{% endif %}>
+      <summary><a href="{{ url_for('concept', concept_id=s.id) }}"{% if selected and selected.id == s.id %} aria-current="page"{% endif %}>{{ s.label }}</a> <span class="muted small">{{ s.count }}</span></summary>
+      {{ tree_nodes(s.nodes) }}
+    </details>
+    {% endfor %}
+  </nav>
+
+  <section class="card vocab-detail">
+    {% if results is not none %}
+    <h2>{{ results|length }} match{{ "" if results|length == 1 else "es" }} for “{{ q }}”</h2>
+    {% if results %}
+    <ul class="search-results">
+      {% for r in results %}
+      <li><a href="{{ url_for('concept', concept_id=r.id) }}">{{ r.label }}</a> <span class="chip">{{ r.scheme }}</span>
+        {% if r.where == "synonym" %}<span class="muted small">synonym “{{ r.matched }}”</span>{% elif r.where == "definition" %}<span class="muted small">in the definition</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No term, synonym or definition contains “{{ q }}”.</p>
+    {% endif %}
+
+    {% elif selected and selected.is_scheme %}
+    <p class="muted small">Concept scheme</p>
+    <h2 class="concept-title">{{ selected.label }}</h2>
+    <p>{{ selected.description }}</p>
+    <h3>Top concepts</h3>
+    <div class="chips">{% for n in selected.top %}{{ concept_chip(n) }}{% endfor %}</div>
+
+    {% elif selected %}
+    {% if selected.scheme %}<p class="muted small"><a href="{{ url_for('concept', concept_id=selected.scheme.id) }}">{{ selected.scheme.label }}</a></p>{% endif %}
+    <h2 class="concept-title">{{ selected.label }}</h2>
+    <dl class="concept-fields">
+      <dt>Definition</dt>
+      <dd>{{ selected.definition or "No definition recorded." }}{% if selected.scope_note %}<p class="muted small">{{ selected.scope_note }}</p>{% endif %}</dd>
+      {% if selected.broader %}<dt>Broader term</dt><dd class="chips">{% for c in selected.broader %}{{ concept_chip(c) }}{% endfor %}</dd>{% endif %}
+      {% if selected.narrower %}<dt>Narrower terms</dt><dd class="chips">{% for c in selected.narrower %}{{ concept_chip(c) }}{% endfor %}</dd>{% endif %}
+      {% if selected.alt_labels %}<dt>Synonyms</dt><dd class="chips">{% for a in selected.alt_labels %}<span class="chip chip-outline">{{ a }}</span>{% endfor %}</dd>{% endif %}
+      {% if selected.notations %}<dt>Notation</dt><dd>{% for value, system in selected.notations %}<code>{{ value }}</code>{% if system %} <span class="muted small">{{ system }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      {% for name, url in selected.matches %}<dt>{{ name }}</dt><dd><a href="{{ url }}" rel="noopener" target="_blank">{{ url }}</a></dd>{% endfor %}
+      {% if selected.related %}<dt>Related</dt><dd class="chips">{% for c in selected.related %}<a class="chip" href="{{ url_for('concept', concept_id=c.id) }}" title="{{ c.relation }}">{{ c.label }}{% if c.relation != "Related" %} <span class="muted small">{{ c.relation }}</span>{% endif %}</a>{% endfor %}</dd>{% endif %}
+      {% if selected.subjects %}<dt>Subjects</dt><dd class="chips">{% for c in selected.subjects %}{{ concept_chip(c) }}{% endfor %}</dd>{% endif %}
+    </dl>
+    {% if selected.kpi_slug %}<p><a class="button" href="{{ url_for('kpi', slug=selected.kpi_slug) }}">{{ icon("chart-bar", 18) }} Open the KPI page</a></p>{% endif %}
+
+    {% if selected.tagged is defined and (selected.tagged or not selected.kpi_slug) %}
+    <h3>KPIs tagged with this concept</h3>
+    {% if selected.tagged %}
+    <ul class="tagged-list">
+      {% for d in selected.tagged %}
+      <li>{{ icon("chart-bar", 16) }} <a href="{{ url_for('definition', definition_id=d.definition_id) }}">{{ d.kpi_name }}</a>
+        <span class="chip">{{ d.division_name }}</span>{% if d.display_name != d.kpi_name %} <span class="muted small">“{{ d.display_name }}”</span>{% endif %}
+        {% if d.tag_status == "auto" %}<span class="auto" title="Suggested by ML{% if d.confidence is not none %}, confidence {{ '%.2f'|format(d.confidence) }}{% endif %}; not checked yet">auto</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <p class="muted small">Tagged definitions aren't narrower terms: tags link definitions to the vocabulary, the hierarchy is only between concepts.</p>
+    {% else %}
+    <p class="muted">No definitions are tagged with this concept yet.</p>
+    {% endif %}
+    {% endif %}
+
+    {% else %}
+    <h2>Concept schemes</h2>
+    <ul class="scheme-list">
+      {% for s in schemes %}
+      <li><a href="{{ url_for('concept', concept_id=s.id) }}"><strong>{{ s.label }}</strong></a> <span class="muted small">{{ s.count }} concepts{% if s.generated %} · generated from the catalog{% endif %}</span>
+        <p class="muted">{{ s.description }}</p></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
