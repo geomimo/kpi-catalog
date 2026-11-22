@@ -9,6 +9,7 @@
     {% if d.display_name != d.kpi_name %}<p class="subtitle">Called “{{ d.display_name }}” in {{ d.division_name }}</p>{% endif %}
   </div>
   {{ status_chip(d.status, status_labels) }}
+  {% if can_edit %}<a class="button" href="{{ url_for('edit_definition', definition_id=d.definition_id) }}">{{ icon("pencil", 18) }} Edit</a>{% endif %}
 </div>
 
 {% if errors %}

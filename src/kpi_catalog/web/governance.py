@@ -71,7 +71,7 @@ def predicted_measure_type(con, definition_id: str) -> tuple[str | None, str | N
     """(recorded measure type, predicted measure type, vote share) for a unit flag, recomputed from the saved
     embeddings with the unit check's own vote (tagger.unit_vote). No encoding happens. (None, None, None) if the
     database has no embeddings (built with init-db rather than kpi-catalog build)."""
-    lookup = skos.measure_types(skos.load_vocab())
+    lookup = skos.measure_types(skos.effective_vocab(get_db()))
     unit = con.execute("SELECT unit FROM definitions WHERE definition_id = ?", (definition_id,)).fetchone()
     recorded = lookup[unit[0]].label if unit and unit[0] in lookup else None
     path = Path(current_app.config["DATABASE"]).with_name("embeddings.npy")
@@ -124,7 +124,7 @@ def dashboard():
             selected["options"] = OPTIONS[selected["type"]]
             if selected["type"] == "unit_mismatch":
                 selected["recorded"], selected["predicted"], selected["share"] = predicted_measure_type(con, selected["a_id"])
-                lookup = skos.measure_types(skos.load_vocab())
+                lookup = skos.measure_types(skos.effective_vocab(get_db()))
                 selected["suggested_unit"] = next((u for u in UNITS if u in lookup and lookup[u].label == selected["predicted"]
                                                    and u != selected["a_unit"]), selected["a_unit"])
     return render_template(

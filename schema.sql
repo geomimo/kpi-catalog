@@ -217,6 +217,46 @@ CREATE TABLE similarity_flags (
     CHECK (resolved_by IS NULL OR resolved_at IS NOT NULL)
 );
 
+-- ---------------------------------------------------------------------------
+-- 4.6 Changes made in the app (not in the seed)
+-- ---------------------------------------------------------------------------
+
+-- Audit trail of admin edits to published (in_review / approved) definitions, saved in place (W11).
+-- changed_fields: a JSON list of {"field", "old", "new"}.
+CREATE TABLE definition_edits (
+    edit_id         TEXT PRIMARY KEY,
+    definition_id   TEXT NOT NULL REFERENCES definitions (definition_id),
+    edited_by       TEXT NOT NULL REFERENCES users (user_id),
+    edited_at       TEXT NOT NULL,
+    changed_fields  TEXT NOT NULL CHECK (json_valid(changed_fields) AND json_type(changed_fields) = 'array')
+);
+
+-- Vocabulary management (PRD §5 Lifecycle): the hand-authored TTL is never edited by the app. Concepts added in
+-- the app and every change to any concept live here and are applied on top of the TTL (vocab/skos.py).
+CREATE TABLE vocab_concepts (
+    concept_uri  TEXT PRIMARY KEY,
+    scheme_uri   TEXT NOT NULL,
+    broader_uri  TEXT,
+    pref_label   TEXT NOT NULL CHECK (pref_label <> ''),
+    definition   TEXT NOT NULL,
+    created_by   TEXT NOT NULL REFERENCES users (user_id),
+    created_at   TEXT NOT NULL,
+    CHECK (broader_uri IS NULL OR broader_uri <> concept_uri)
+);
+
+-- Applied in edit_id order. pref_label, definition and broader are set (broader '' = no broader concept);
+-- alt_label and related are added or removed (related: value is the other concept's URI).
+CREATE TABLE vocab_label_edits (
+    edit_id      TEXT PRIMARY KEY,
+    concept_uri  TEXT NOT NULL,
+    kind         TEXT NOT NULL CHECK (kind IN ('pref_label', 'alt_label', 'definition', 'broader', 'related')),
+    action       TEXT NOT NULL CHECK (action IN ('set', 'add', 'remove')),
+    value        TEXT NOT NULL,
+    edited_by    TEXT NOT NULL REFERENCES users (user_id),
+    edited_at    TEXT NOT NULL,
+    CHECK ((kind IN ('alt_label', 'related')) = (action IN ('add', 'remove')))
+);
+
 -- Indexes for the lookups the app does most.
 CREATE INDEX definitions_kpi ON definitions (kpi_id);
 CREATE INDEX definitions_division_status ON definitions (division_id, status);

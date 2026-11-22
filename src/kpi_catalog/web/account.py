@@ -25,6 +25,7 @@ def catalog_menu(user: dict | None) -> list[tuple[str, str, str]]:
         items.append(("review", "Review Queue", "circle-check"))
     if has_permission(user, "tag.manage"):
         items.append(("curate_tags", "Tag Curation", "tag"))
+        items.append(("vocab_manage", "Manage vocabulary", "book"))
     return items
 
 

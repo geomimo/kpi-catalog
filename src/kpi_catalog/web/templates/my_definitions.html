@@ -32,7 +32,8 @@
         <td>{{ d.division_name }}</td>
         <td><time datetime="{{ d.updated_at }}">{{ d.updated_at|us_date }}</time></td>
         <td>{{ status_chip(d.status, status_labels) }}
-          {% if d.editable %}<a class="edit-link" href="{{ url_for('edit_definition', definition_id=d.definition_id) }}">{{ icon("pencil", 16) }} Edit</a>{% endif %}</td>
+          {% if d.editable %}<a class="button small-button edit-button" href="{{ url_for('edit_definition', definition_id=d.definition_id) }}">{{ icon("pencil", 16) }} Edit</a>
+          {% elif d.edit_hint %}<div class="muted small edit-hint">{{ d.edit_hint }}</div>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

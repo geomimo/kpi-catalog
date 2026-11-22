@@ -1,7 +1,8 @@
 """Validate ML-suggested tags (UC9, W15, PRD §4.3, §6, §9 F13): /curate/tags, needs tag.manage.
 
 Scope: definitions in the divisions where the user holds tag.manage (Curator: own division; Admin: all). Pending
-rows (at least one ML tag still "auto") come lowest ML confidence first. ✓ accepts all of a definition's auto
+rows (at least one tag still "auto": suggested by ML, or added by a user without tag.manage in the editor) come
+first: user-added ones, then the lowest ML confidence. ✓ accepts all of a definition's auto
 tags; the side panel (?id=) sets the final official tags: kept ML tags → accepted, removed tags → rejected
 (hidden on the KPI pages, kept in the database), new tags → curator tags (accepted). Only official tags created
 from the vocabulary can be chosen; there is no free text and no hard-coded list.
@@ -35,23 +36,27 @@ def ml_tags(con, definition_ids: list[str]) -> dict[str, list[dict]]:
 
 
 def rows_in_scope(con, user) -> list[dict]:
-    """Definitions in the user's tag.manage divisions that carry ML tags, with their tags and validation state."""
+    """Definitions in the user's tag.manage divisions that carry ML or user-added tags, with their tags and
+    validation state."""
     divisions = divisions_with(user, "tag.manage")
     if not divisions:
         return []
     defs = [dict(r) for r in con.execute(
         f"""SELECT {DEF_COLUMNS} FROM definitions d {DEF_JOINS}
              WHERE d.division_id IN ({", ".join("?" * len(divisions))})
-               AND EXISTS (SELECT 1 FROM definition_tags dt WHERE dt.definition_id = d.definition_id
-                            AND dt.source = 'ml')""",
+               AND EXISTS (SELECT 1 FROM definition_tags dt JOIN tags t ON t.tag_id = dt.tag_id
+                            WHERE dt.definition_id = d.definition_id AND t.kind = 'official'
+                              AND dt.source IN ('ml', 'user'))""",
         divisions,
     )]
     tags = ml_tags(con, [d["definition_id"] for d in defs])
     for d in defs:
         d["tags"] = tags[d["definition_id"]]
-        auto = [t for t in d["tags"] if t["source"] == "ml" and t["status"] == "auto"]
+        auto = [t for t in d["tags"] if t["status"] == "auto"]
         d["pending"] = bool(auto)
-        d["min_confidence"] = min((t["confidence"] for t in auto), default=None)
+        # A user-added tag has no confidence: it sorts before every ML one.
+        d["min_confidence"] = min((t["confidence"] if t["confidence"] is not None else -1.0 for t in auto),
+                                  default=None)
     # Pending first, lowest ML confidence first (PRD §6); then by KPI.
     defs.sort(key=lambda d: (not d["pending"], d["min_confidence"] if d["pending"] else 0, d["kpi_name"],
                              d["division_name"], d["definition_id"]))
@@ -106,8 +111,8 @@ def accept_all():
     con = get_db()
     row = _definition_for(current_user(), request.form.get("definition_id", ""))
     with con:
-        n = con.execute("UPDATE definition_tags SET status = 'accepted' WHERE definition_id = ? AND source = 'ml'"
-                        " AND status = 'auto'", (row["definition_id"],)).rowcount
+        n = con.execute("UPDATE definition_tags SET status = 'accepted' WHERE definition_id = ? AND status = 'auto'",
+                        (row["definition_id"],)).rowcount
         index_definition(con, row["definition_id"])
     flash(f"Accepted {n} tag{'' if n == 1 else 's'} on {row['display_name']}.")
     return _back()

@@ -73,7 +73,7 @@ def pick(scores: np.ndarray, k: int, tau_min: float) -> list[int]:
 def tag(con: sqlite3.Connection, encode: Encoder, g=None, embeddings: Path | None = None,
         now: str | None = None, tau_min: float = TAU_MIN) -> dict[str, Counter]:
     """Write theme and business-line rows for every non-deprecated definition. Returns tag counts per facet."""
-    g = g if g is not None else skos.load_vocab()
+    g = g if g is not None else skos.effective_vocab(con)
     now = now or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     skos.ensure_official_tags(con, g, now)
     cur = con.cursor()
@@ -134,7 +134,7 @@ def check_units(con: sqlite3.Connection, ids: Sequence[str], vectors: np.ndarray
 
     A rerun replaces the open flags and keeps every flag the Admin has already resolved (dismissed, fixed).
     """
-    g = g if g is not None else skos.load_vocab()
+    g = g if g is not None else skos.effective_vocab(con)
     lookup = skos.measure_types(g)
     units = dict(con.execute("SELECT definition_id, unit FROM definitions"))
     own = [lookup[units[i]].name for i in ids]
@@ -160,7 +160,7 @@ def run(con: sqlite3.Connection, encode: Encoder, embeddings: Path, g=None) -> t
     """The whole ML batch on a built database: T1/T2 tags, the T3 unit check, then the search index again (its
     tag labels now include the ML tags). The embeddings are saved to `embeddings` (+ `.ids.txt`). Returns the tag
     counts per facet and the unit mismatches."""
-    g = g if g is not None else skos.load_vocab()
+    g = g if g is not None else skos.effective_vocab(con)
     counts = tag(con, encode, g, embeddings=embeddings)
     mismatches = check_units(con, *load_embeddings(embeddings), g)
     db.build_search_index(con)

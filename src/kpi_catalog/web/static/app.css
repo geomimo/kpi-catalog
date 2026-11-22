@@ -668,3 +668,48 @@ td time { white-space: nowrap; }
 .review-notes h3 { font-size: 0.95rem; margin-top: var(--space-4); }
 .review-actions { grid-column: 1 / -1; margin-top: 0; }
 .review-actions .button { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* ==== Edit KPI Definition, Vocabulary Management (W11, W21) ================================== */
+
+.status-badge { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: 0.9rem; }
+.page-actions { margin: 0 0 var(--space-4); }
+.page-actions .button, .page-header > .button { display: inline-flex; align-items: center; gap: var(--space-2); }
+.field > .label { font-weight: 600; font-size: 0.92rem; }
+.inline-form { display: inline; }
+.edit-button { display: inline-flex; align-items: center; gap: 0.2rem; margin-left: var(--space-2); }
+.edit-hint { margin-top: var(--space-1); max-width: 16rem; }
+
+/* Removable chips: a checked box keeps the item; unticking it (the ×) strikes it through and drops it on save. */
+.chips.removable { align-items: center; }
+.chip-toggle { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; padding-right: 0.45rem; }
+.chip-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip-toggle .x { font-weight: 700; color: var(--muted); }
+.chip-toggle:hover .x { color: var(--error); }
+.chip-toggle:has(input:not(:checked)) { text-decoration: line-through; opacity: 0.5; background: var(--neutral-bg); }
+.chip-toggle:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.add-inline { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.1rem 0.5rem; border: 1px dashed var(--accent); border-radius: var(--radius-pill); }
+.add-inline input { width: 10rem; height: 1.8rem; padding: 0 var(--space-1); border: 0; background: none; box-shadow: none; }
+.add-tag { position: relative; }
+.add-tag summary { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; list-style: none; padding: 0.15rem 0.7rem; }
+.add-tag summary::-webkit-details-marker { display: none; }
+.add-tag-menu {
+  position: absolute; z-index: 15; top: calc(100% + var(--space-1)); left: 0; width: min(30rem, 80vw);
+  max-height: 22rem; overflow-y: auto; padding: var(--space-3);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(30 27 58 / 0.12);
+}
+
+/* Change Summary */
+.sent-back { margin: var(--space-3) 0; padding: var(--space-3); border-left: 4px solid var(--warn-fg); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--warn-bg); color: var(--warn-fg); }
+.sent-back p { margin: 0 0 var(--space-1); }
+.mini-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0; font-size: 0.9rem; }
+.mini-facts dt { font-weight: 600; }
+.mini-facts dd { margin: 0; }
+.edit-entry .decision { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--accent-strong); }
+
+/* Vocabulary management */
+.concept-form .form-row { margin-bottom: 0; }
+.vocab-detail .form-actions { align-items: center; }
+.vocab-detail .form-actions .muted { margin-right: auto; }
+.add-related { margin-top: var(--space-4); }
+button[disabled] { opacity: 0.5; cursor: not-allowed; }
+input:disabled, select:disabled { background: var(--neutral-bg); color: var(--muted); cursor: not-allowed; }

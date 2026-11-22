@@ -2,7 +2,7 @@
 {% from "_kpi_macros.html" import status_chip %}
 {% macro tag_chip(t) -%}
 <span class="chip{% if t.status == 'rejected' %} chip-rejected{% elif t.status == 'accepted' %} chip-accepted{% endif %}"
-  {% if t.confidence is not none %}title="ML confidence {{ '%.2f'|format(t.confidence) }}{% if t.status != 'auto' %}, {{ t.status }}{% endif %}"{% elif t.source == 'curator' %}title="Added by a curator"{% endif %}>
+  {% if t.confidence is not none %}title="ML confidence {{ '%.2f'|format(t.confidence) }}{% if t.status != 'auto' %}, {{ t.status }}{% endif %}"{% elif t.source == 'curator' %}title="Added by a curator"{% elif t.source == 'user' %}title="Added by a user in the editor; waiting for a curator"{% endif %}>
   {{ t.label }}{% if t.status == 'auto' %} <span class="auto">auto</span>{% endif %}</span>
 {%- endmacro %}
 {% block content %}
@@ -59,10 +59,10 @@
       <a class="icon-link" href="{{ url_for('curate_tags', tab=tab) }}" aria-label="Cancel">{{ icon("x") }}</a>
     </div>
     <p class="muted small">{{ selected.display_name }} · {{ selected.division_name }} · {{ selected.definition_id }}</p>
-    <h3>ML suggestions</h3>
+    <h3>Suggestions</h3>
     <ul class="suggestions">
-      {% for t in selected.tags if t.source == "ml" %}
-      <li>{{ tag_chip(t) }} <span class="muted small">{{ "%.2f"|format(t.confidence) }}</span></li>
+      {% for t in selected.tags if t.source in ("ml", "user") %}
+      <li>{{ tag_chip(t) }} <span class="muted small">{% if t.confidence is not none %}{{ "%.2f"|format(t.confidence) }}{% else %}added by a user{% endif %}</span></li>
       {% endfor %}
     </ul>
     <form method="post" action="{{ url_for('curate_tags_save') }}">

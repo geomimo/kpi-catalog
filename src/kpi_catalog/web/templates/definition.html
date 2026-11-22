@@ -5,10 +5,12 @@
 {{ page_header(d.kpi_name ~ " – " ~ d.division_name, "KPI Definition", url_for("compare", slug=d.kpi_slug),
                subtitle=("Called “" ~ d.display_name ~ "” in " ~ d.division_name) if d.display_name|lower != d.kpi_name|lower else None) }}
 
+{% if can_edit %}
+<p class="page-actions"><a class="button" href="{{ url_for('edit_definition', definition_id=d.definition_id) }}">{{ icon("pencil", 18) }} Edit</a></p>
+{% endif %}
 {% if d.status in ("draft", "in_review", "rejected") %}
 <div class="banner" role="status">{{ icon("info-circle") }}
-  <div>This definition is <strong>{{ status_labels[d.status]|lower }}</strong>: only its owner, its division and admins can see it.
-    {% if can_edit %}<a class="button" href="{{ url_for('edit_definition', definition_id=d.definition_id) }}">{{ icon("pencil", 18) }} Edit draft</a>{% endif %}</div>
+  <div>This definition is <strong>{{ status_labels[d.status]|lower }}</strong>: only its owner, its division and admins can see it.</div>
 </div>
 {% endif %}
 
@@ -132,20 +134,26 @@
 {% elif tab == "history" %}
 <div class="split">
   <section class="card">
-    <h2>Review history</h2>
-    {% if reviews %}
+    <h2>History</h2>
+    {% if timeline %}
     <ol class="timeline">
-      {% for r in reviews %}
+      {% for r in timeline %}
       <li>
+        {% if r.kind == "review" %}
         <div><span class="decision decision-{{ r.decision }}">{{ decision_labels.get(r.decision, r.decision) }}</span>
           by <strong>{{ r.reviewer_name }}</strong> <span class="muted small">{{ r.reviewer_title }}</span>
           <time class="muted small" datetime="{{ r.reviewed_at }}">· {{ r.reviewed_at[:10] }}</time></div>
-        <p>{{ r.comment }}</p>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+        {% else %}
+        <div class="edit-entry"><span class="decision">{{ icon("pencil", 16) }} Edited</span> by <strong>{{ r.editor_name }}</strong>
+          <time class="muted small" datetime="{{ r.edited_at }}">· {{ r.edited_at[:10] }}</time></div>
+        <p>Edited by {{ r.editor_name }}: {{ r.summary }}</p>
+        {% endif %}
       </li>
       {% endfor %}
     </ol>
     {% else %}
-    <p class="muted">Not reviewed yet.</p>
+    <p class="muted">Not reviewed or edited yet.</p>
     {% endif %}
   </section>
   <aside class="card">

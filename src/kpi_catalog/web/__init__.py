@@ -7,7 +7,7 @@ from flask import Flask, render_template, request
 
 from kpi_catalog import db
 from kpi_catalog.auth import require
-from kpi_catalog.web import account, curation, editor, governance, home, kpis, review, vocabulary
+from kpi_catalog.web import account, curation, editor, governance, home, kpis, review, vocab_manage, vocabulary
 
 # The PRD §10 site map: (endpoint, URL rule, page title, what the page will do).
 # Pages without an entry in VIEWS are placeholders. Database access: db.get_db().
@@ -23,6 +23,7 @@ PAGES = [
     ("review", "/review", "Review queue", "Definitions awaiting review in the reviewer's divisions."),
     ("review_detail", "/review/<definition_id>", "Review definition", "One submitted definition: approve, request changes or reject."),
     ("vocabulary", "/vocabulary", "Vocabulary", "SKOS concept schemes."),
+    ("vocab_manage", "/vocabulary/manage", "Manage vocabulary", "Edit Category and Business line concepts, synonyms and relations."),
     ("concept", "/vocabulary/<concept_id>", "Concept", "Broader, narrower and related concepts; tagged definitions."),
     ("curate_tags", "/curate/tags", "Validate auto tags", 'Accept or reject "auto" (ML) tags.'),
     ("curate_community_tags", "/curate/community-tags", "Community tags", "Community tags by frequency: merge or promote into the vocabulary."),
@@ -37,7 +38,7 @@ NAV_SECTION = {
     "browse": "catalog", "kpi": "catalog", "compare": "catalog", "definition": "catalog",
     "new_definition": "catalog", "edit_definition": "catalog", "my_definitions": "catalog",
     "review": "catalog", "review_detail": "catalog", "curate_tags": "catalog", "curate_community_tags": "catalog",
-    "vocabulary": "vocabulary", "concept": "vocabulary",
+    "vocabulary": "vocabulary", "concept": "vocabulary", "vocab_manage": "vocabulary",
     "governance_flags": "governance",
 }
 
@@ -56,6 +57,7 @@ VIEWS = {
     "governance_flags": governance.dashboard,
     "vocabulary": vocabulary.index,
     "concept": vocabulary.concept_page,
+    "vocab_manage": vocab_manage.manage,
 }
 
 # Form posts behind the pages above: (endpoint, URL rule, view). Each view checks its own permission.
@@ -64,6 +66,11 @@ ACTIONS = [
     ("curate_tags_accept", "/curate/tags/accept", curation.accept_all),
     ("curate_tags_save", "/curate/tags/save", curation.save_tags),
     ("governance_resolve", "/governance/flags/resolve", governance.resolve),
+    ("vocab_manage_save", "/vocabulary/manage/concept", vocab_manage.save_concept),
+    ("vocab_manage_new", "/vocabulary/manage/new", vocab_manage.create_concept),
+    ("vocab_manage_delete", "/vocabulary/manage/delete", vocab_manage.delete_concept),
+    ("vocab_manage_synonym_remove", "/vocabulary/manage/synonym/remove", vocab_manage.remove_synonym),
+    ("vocab_manage_related", "/vocabulary/manage/related", vocab_manage.related),
 ]
 
 # Pages that take form posts.

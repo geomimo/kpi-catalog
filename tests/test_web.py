@@ -17,6 +17,7 @@ SITE_MAP = [
     "/review/DEF-0087",
     "/vocabulary",
     "/vocabulary/Revenue",
+    "/vocabulary/manage",
     "/curate/tags",
     "/curate/community-tags",
     "/governance/flags",

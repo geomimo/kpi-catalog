@@ -4,11 +4,12 @@ Every query that lists, counts or opens a definition applies `auth.visible()` (P
 end of a lineage link, so a draft never shows up, not even in a count.
 """
 
+import json
 import sqlite3
 
 from flask import abort, render_template, request, url_for
 
-from kpi_catalog.auth import current_user, has_permission, visible
+from kpi_catalog.auth import can_edit_definition, current_user, has_permission, visible
 from kpi_catalog.db import get_db
 from kpi_catalog.web.home import remember_kpi
 
@@ -191,6 +192,36 @@ def usage(con: sqlite3.Connection, definition_id: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+# Admin edits of published definitions (definition_edits): the fields and their names in the History tab.
+AUDIT_NAMES = {"display_name": "name", "definition_text": "definition", "formula": "formula", "unit": "unit",
+               "grain": "grain", "metric_type": "metric type", "source_table": "source table",
+               "source_column": "source column", "tags": "tags"}
+LONG_FIELDS = ("definition_text", "formula")  # shown as "changed", not old → new
+
+
+def describe_edit(fields: list[dict]) -> str:
+    """"unit EUR → USD, formula changed"."""
+    parts = []
+    for f in fields:
+        name = AUDIT_NAMES.get(f["field"], f["field"])
+        if f["field"] in LONG_FIELDS:
+            parts.append(f"{name} changed")
+        elif f["field"] == "tags":
+            old, new = set(f["old"] or []), set(f["new"] or [])
+            parts.append("tags " + " ".join([f"+{t}" for t in sorted(new - old)] + [f"−{t}" for t in sorted(old - new)]))
+        else:
+            parts.append(f"{name} {f['old'] or '–'} → {f['new'] or '–'}")
+    return ", ".join(parts)
+
+
+def edit_history(con: sqlite3.Connection, definition_id: str) -> list[dict]:
+    rows = con.execute(
+        """SELECT e.edited_at, e.changed_fields, u.full_name AS editor_name FROM definition_edits e
+             JOIN users u ON u.user_id = e.edited_by WHERE e.definition_id = ? ORDER BY e.edited_at DESC, e.edit_id DESC""",
+        (definition_id,))
+    return [{**dict(r), "summary": describe_edit(json.loads(r["changed_fields"]))} for r in rows]
+
+
 def review_history(con: sqlite3.Connection, definition_id: str) -> list[dict]:
     rows = con.execute(
         """SELECT r.decision, r.comment, r.reviewed_at, u.full_name AS reviewer_name, u.job_title AS reviewer_title
@@ -354,7 +385,7 @@ def definition_page(definition_id: str):
         "definition.html",
         title=f"{d['kpi_name']} – {d['division_name']}",
         d=d,
-        can_edit=d["status"] == "draft" and has_permission(current_user(), "definition.propose", d["division_id"]),
+        can_edit=can_edit_definition(current_user(), d),
         tab=tab,
         tabs=DEFINITION_TABS,
         official=official_tags(con, ids),
@@ -363,6 +394,9 @@ def definition_page(definition_id: str):
         diagram=lineage_diagram(d, links["built_from"]) if links else None,
         usage=usage(con, definition_id) if tab == "usage" else [],
         reviews=review_history(con, definition_id) if tab == "history" else [],
+        timeline=sorted([{**r, "kind": "review", "at": r["reviewed_at"]} for r in review_history(con, definition_id)]
+                        + [{**e, "kind": "edit", "at": e["edited_at"]} for e in edit_history(con, definition_id)],
+                        key=lambda x: x["at"], reverse=True) if tab == "history" else [],
         versions=version_chain(con, d) if tab == "history" else [],
         status_labels=STATUS_LABELS,
         decision_labels=DECISION_LABELS,

@@ -177,7 +177,8 @@ def test_katerina_my_definitions(site):
     pending = site.get("/my-definitions?tab=in_review")
     shown = set(re.findall(r'class="kpi-cell" href="/definitions/(DEF-\d+)"', pending))
     assert shown == {i for i in owned if DEFS[i]["status"] == "in_review"}
-    assert "In review" not in pending and "Pending Review" in pending
+    assert '<span class="status status-in_review">Pending Review</span>' in pending
+    assert '<span class="status status-in_review">In review</span>' not in pending
 
 
 def test_create_button_not_for_emma(site):

@@ -11,7 +11,7 @@ their own definition.
 
 from flask import abort, flash, redirect, render_template, request, url_for
 
-from kpi_catalog.auth import current_user, divisions_with, forbid, has_permission, require
+from kpi_catalog.auth import can_edit_definition, current_user, divisions_with, forbid, has_permission, require
 from kpi_catalog.db import get_db, index_definition
 from kpi_catalog.web.editor import _next_id, _now
 from kpi_catalog.web.kpis import DEF_COLUMNS, DEF_JOINS, STATUS_LABELS, official_tags, review_history
@@ -183,5 +183,6 @@ def review_detail(definition_id: str):
         "review_detail.html", title=f"Review Definition – {d['kpi_name']}", d=d,
         tags=official_tags(con, [definition_id]), reviews=review_history(con, definition_id),
         can_decide=d["status"] == "in_review" and not own, own=own, errors=errors, comment=comment,
+        can_edit=can_edit_definition(user, d),
         status_labels=STATUS_LABELS, decision_labels=DECISION_LABELS,
     ), (422 if errors else 200)

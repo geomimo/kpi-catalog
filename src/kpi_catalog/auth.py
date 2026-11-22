@@ -123,3 +123,16 @@ def require(code: str):
             return view(*args, **kwargs)
         return wrapped
     return decorator
+
+
+def can_edit_definition(user: dict | None, d) -> bool:
+    """Who may open a definition's edit page (and see its Edit buttons): a draft → its owner, users with
+    definition.propose in its division, Admins; in_review and approved → Admins only (edited in place, audited);
+    rejected and deprecated → nobody. Curators editing approved definitions is versioning (W20, PRD §14 Q7)."""
+    if user is None:
+        return False
+    if d["status"] == "draft":
+        return d["owner_user_id"] == user["user_id"] or has_permission(user, "definition.propose", d["division_id"])
+    if d["status"] in ("in_review", "approved"):
+        return user["admin"]
+    return False

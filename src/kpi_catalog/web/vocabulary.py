@@ -1,7 +1,8 @@
 """Controlled vocabulary browser (UC10, W9, PRD §5, §9 F8): /vocabulary and /vocabulary/<concept_id>, open to everyone.
 
-The hand-authored TTL is parsed once per app start (and per file, so tests can point VOCAB at another one); each
-request adds the Division and KPI Glossary schemes generated from the database (`glossary.combined`). The tree,
+The hand-authored TTL is parsed once (per file); each request applies the changes made in Vocabulary Management
+(`skos.effective_vocab`) and adds the Division and KPI Glossary schemes generated from the database
+(`glossary.combined`). The tree,
 the concept page and search all read the graph; no concept is listed in code.
 """
 
@@ -10,25 +11,28 @@ from pathlib import Path
 from flask import abort, current_app, g, render_template, request
 from rdflib import URIRef
 
-from kpi_catalog.auth import visible
+from kpi_catalog.auth import current_user, has_permission, visible
 from kpi_catalog.db import get_db
 from kpi_catalog.vocab import browse, glossary, skos
 from kpi_catalog.web.kpis import DEF_COLUMNS, DEF_JOINS, STATUS_LABELS
 
 
-def seed_graph():
-    """The parsed TTL, cached per app and file."""
-    path = Path(current_app.config.get("VOCAB") or skos.VOCAB)
-    cache = current_app.extensions.setdefault("kpi_vocab", {})
-    if path not in cache:
-        cache[path] = skos.load_vocab(path)
-    return cache[path]
+def vocab_path() -> Path:
+    """The hand-authored TTL (tests point VOCAB at another file)."""
+    return Path(current_app.config.get("VOCAB") or skos.VOCAB)
+
+
+def effective():
+    """The effective hand-authored schemes for this request: the TTL (parsed once, cached) plus the app's edits."""
+    if "vocab_effective" not in g:
+        g.vocab_effective = skos.effective_vocab(get_db(), vocab_path())
+    return g.vocab_effective
 
 
 def graph():
-    """The whole vocabulary for this request: the cached TTL plus the generated schemes."""
+    """The whole vocabulary for this request: the effective schemes plus the generated Division and KPI Glossary."""
     if "vocab" not in g:
-        g.vocab = glossary.combined(get_db(), seed_graph())
+        g.vocab = glossary.combined(get_db(), effective())
     return g.vocab
 
 
@@ -70,6 +74,7 @@ def _page(selected=None, results=None, q=""):
         "vocabulary.html", title=selected["label"] if selected else "Controlled Vocabulary",
         schemes=trees, selected=selected, open_ids=open_ids, open_scheme=open_scheme,
         results=results, q=q, status_labels=STATUS_LABELS,
+        can_manage=has_permission(current_user(), "tag.manage"),
     )
 
 

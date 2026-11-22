@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_kpi_macros.html" import status_chip %}
 {% macro error(field) -%}
 {% if errors[field] %}<p class="field-error" id="{{ field }}-error">{{ errors[field] }}</p>{% endif %}
 {%- endmacro %}
@@ -6,14 +7,25 @@
 {% if errors[field] %} aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}
 {%- endmacro %}
 {% block content %}
+{% if definition %}
+<p class="back-link"><a href="{{ url_for('definition', definition_id=definition.definition_id) }}">{{ icon("arrow-left", 18) }} {{ definition.kpi_name }} – {{ definition.division_name }} Definition</a></p>
+{% else %}
+<p class="back-link"><a href="{{ url_for('my_definitions') }}">{{ icon("arrow-left", 18) }} My Definitions</a></p>
+{% endif %}
 <div class="page-header">
   <span class="page-icon">{{ icon("pencil" if definition else "plus", 28) }}</span>
   <div class="page-title">
-    <h1>{% if definition %}Edit Draft {{ definition.definition_id }}{% else %}Create New KPI Definition{% endif %}</h1>
-    {% if definition and definition.kpi_name %}<p class="subtitle">{{ definition.kpi_name }} – {{ definition.division_name }}</p>{% endif %}
+    <h1>{% if definition %}Edit KPI Definition{% else %}Create New KPI Definition{% endif %}</h1>
+    {% if definition %}<p class="subtitle">{{ definition.display_name }} · {{ definition.definition_id }}</p>{% endif %}
   </div>
+  {% if definition %}<span class="status-badge">Status: {{ status_chip(definition.status, status_labels) }}</span>{% endif %}
 </div>
 
+{% if published %}
+<div class="banner banner-warning" role="status">{{ icon("alert-triangle") }}
+  <div><strong>You are editing a published definition.</strong> Changes take effect immediately and are recorded in its history.</div>
+</div>
+{% endif %}
 {% if errors %}
 <div class="banner banner-error" role="alert">{{ icon("alert-triangle") }}
   <div><strong>Nothing was saved.</strong> Fix the {{ errors|length }} field{{ "" if errors|length == 1 else "s" }} marked below.</div>
@@ -25,83 +37,139 @@
     <div class="form-row">
       <div class="field">
         <label for="kpi_name">KPI Concept <span class="req">*</span></label>
+        {% if published %}
+        <input id="kpi_name" value="{{ definition.kpi_name }}" disabled>
+        <p class="muted small">Can't change on a published definition.</p>
+        {% else %}
         <input id="kpi_name" name="kpi_name" list="kpi-names" value="{{ form.kpi_name }}" autocomplete="off" placeholder="Start typing, e.g. Turnover"{{ invalid("kpi_name") }}>
         <datalist id="kpi-names">{% for n in kpi_names %}<option value="{{ n }}">{% endfor %}</datalist>
         {{ error("kpi_name") }}
         <label class="check"><input type="checkbox" name="new_kpi" value="1"{% if form.new_kpi == "1" %} checked{% endif %}> This is a new KPI concept</label>
+        {% endif %}
       </div>
       <div class="field">
-        <label for="division_id">Division <span class="req">*</span></label>
-        <select id="division_id" name="division_id"{{ invalid("division_id") }}>
-          <option value="">Choose a division</option>
-          {% for d in divisions %}<option value="{{ d.division_id }}"{% if form.division_id == d.division_id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-        </select>
-        {{ error("division_id") }}
+        <label for="display_name">Name used in your division <span class="req">*</span></label>
+        <input id="display_name" name="display_name" value="{{ form.display_name }}" placeholder="Leave empty to use the KPI's name"{{ invalid("display_name") }}>
+        {{ error("display_name") }}
       </div>
     </div>
-
+    {% if not published %}
     <div class="field">
       <label for="new_kpi_description">Description of the new KPI concept <span class="hint">only for a new concept: one neutral line, no division's view</span></label>
       <input id="new_kpi_description" name="new_kpi_description" value="{{ form.new_kpi_description }}"{{ invalid("new_kpi_description") }}>
       {{ error("new_kpi_description") }}
     </div>
+    {% endif %}
 
     <div class="field">
-      <label for="display_name">Name used in your division <span class="req">*</span> <span class="hint">leave empty to use the KPI's name</span></label>
-      <input id="display_name" name="display_name" value="{{ form.display_name }}"{{ invalid("display_name") }}>
-      {{ error("display_name") }}
-    </div>
-
-    <div class="field">
-      <label for="definition_text">Definition (Full Text) <span class="req">*</span></label>
+      <label for="definition_text">Definition <span class="req">*</span></label>
       <textarea id="definition_text" name="definition_text" rows="5"{{ invalid("definition_text") }}>{{ form.definition_text }}</textarea>
       {{ error("definition_text") }}
     </div>
 
     <div class="field">
-      <label for="formula">Formula / Calculation <span class="req">*</span> <span class="hint">not needed when the metric type is “base”</span></label>
+      <label for="formula">Formula <span class="req">*</span> <span class="hint">not needed when the metric type is “base”</span></label>
       <input id="formula" name="formula" class="mono" value="{{ form.formula }}" placeholder="e.g. sum(order_item_revenue_excl_tax)"{{ invalid("formula") }}>
       {{ error("formula") }}
     </div>
 
     <div class="form-row three">
-      {% for field, label, options in [("unit", "Unit", units), ("grain", "Grain", grains), ("metric_type", "Metric Type", metric_types)] %}
       <div class="field">
-        <label for="{{ field }}">{{ label }} <span class="req">*</span></label>
-        <select id="{{ field }}" name="{{ field }}"{{ invalid(field) }}>
+        <label for="unit">Unit <span class="req">*</span></label>
+        <select id="unit" name="unit"{{ invalid("unit") }}>
           <option value="">Choose…</option>
-          {% for o in options %}<option value="{{ o }}"{% if form[field] == o %} selected{% endif %}>{{ o if field == "unit" else o|capitalize }}</option>{% endfor %}
+          {% for o in units %}<option value="{{ o }}"{% if form.unit == o %} selected{% endif %}>{{ o }}</option>{% endfor %}
         </select>
-        {{ error(field) }}
+        {{ error("unit") }}
       </div>
-      {% endfor %}
-    </div>
-
-    <div class="form-row">
       <div class="field">
-        <label for="source_table">Source table</label>
+        <label for="source_table">Data Source <span class="hint">table</span></label>
         <input id="source_table" name="source_table" class="mono" value="{{ form.source_table }}" placeholder="e.g. sales_revenue"{{ invalid("source_table") }}>
         {{ error("source_table") }}
       </div>
       <div class="field">
-        <label for="source_column">Source column</label>
+        <label for="source_column">Column</label>
         <input id="source_column" name="source_column" class="mono" value="{{ form.source_column }}" placeholder="e.g. amount"{{ invalid("source_column") }}>
         {{ error("source_column") }}
       </div>
+    </div>
+
+    <div class="form-row three">
+      <div class="field">
+        <label for="division_id">Division <span class="req">*</span></label>
+        {% if division_locked %}
+        <input id="division_id" value="{{ definition.division_name }}" disabled>
+        <p class="muted small">Fixed once the definition has been submitted.</p>
+        {% else %}
+        <select id="division_id" name="division_id"{{ invalid("division_id") }}>
+          <option value="">Choose a division</option>
+          {% for d in divisions %}<option value="{{ d.division_id }}"{% if form.division_id == d.division_id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        {{ error("division_id") }}
+        {% endif %}
+      </div>
+      <div class="field">
+        <label for="grain">Grain <span class="req">*</span></label>
+        <select id="grain" name="grain"{{ invalid("grain") }}>
+          <option value="">Choose…</option>
+          {% for o in grains %}<option value="{{ o }}"{% if form.grain == o %} selected{% endif %}>{{ o|capitalize }}</option>{% endfor %}
+        </select>
+        {{ error("grain") }}
+      </div>
+      <div class="field">
+        <label for="metric_type">Metric Type <span class="req">*</span></label>
+        <select id="metric_type" name="metric_type"{{ invalid("metric_type") }}>
+          <option value="">Choose…</option>
+          {% for o in metric_types %}<option value="{{ o }}"{% if form.metric_type == o %} selected{% endif %}>{{ o|capitalize }}</option>{% endfor %}
+        </select>
+        {{ error("metric_type") }}
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">Tags <span class="hint">official vocabulary tags only; untick × to remove</span></span>
+      <div class="chips removable" id="tags">
+        {% for t in chosen_tags %}
+        <label class="chip chip-toggle"><input type="checkbox" name="tag_id" value="{{ t.tag_id }}" checked> {{ t.label }}{% if t.tag_id in auto_tags %} <span class="auto">auto</span>{% endif %} <span class="x" aria-hidden="true">×</span><span class="visually-hidden">(untick to remove)</span></label>
+        {% endfor %}
+        <details class="dropdown add-tag">
+          <summary class="chip chip-outline">{{ icon("plus", 16) }} Add Tag</summary>
+          <div class="add-tag-menu">
+            {% for facet, tags in tag_options.items() %}
+            <fieldset class="tag-picker">
+              <legend>{{ facet }}</legend>
+              {% for t in tags if t not in chosen_tags %}
+              <label class="check"><input type="checkbox" name="tag_id" value="{{ t.tag_id }}"> {{ t.label }}</label>
+              {% endfor %}
+            </fieldset>
+            {% endfor %}
+          </div>
+        </details>
+      </div>
+      {{ error("tags") }}
     </div>
   </div>
 
   <aside class="editor-side">
     <div class="card side-panel">
-      <h2>Suggested Tags (ML) <span title="Theme and business line suggested from the definition text">{{ icon("info-circle", 18) }}</span></h2>
-      {% if suggestions.tags %}
-      <div class="chips">{% for s in suggestions.tags %}<span class="chip">{{ s.label }}</span>{% endfor %}</div>
-      {% else %}
-      <p class="muted small">Tag suggestions arrive with the ML model.</p>
+      <h2>Change Summary {{ icon("info-circle", 18) }}</h2>
+      <p class="small">Edit the definition, formula or metadata, and save your changes{% if published %}. They apply straight away{% else %} as a draft or submit them for review{% endif %}.</p>
+      {% if sent_back %}
+      <div class="sent-back">
+        <p><strong>Changes requested</strong> by {{ sent_back.reviewer_name }}, {{ sent_back.reviewed_at|us_date }}:</p>
+        <p>“{{ sent_back.comment }}”</p>
+      </div>
+      {% endif %}
+      {% if definition %}
+      <dl class="mini-facts">
+        <dt>Version</dt><dd>v{{ definition.version }}</dd>
+        <dt>Last updated</dt><dd>{{ definition.updated_at|us_date }}</dd>
+        <dt>Owner</dt><dd>{{ definition.owner_name }}</dd>
+      </dl>
       {% endif %}
 
-      <h2>Owner</h2>
       {% if can_pick_owner %}
+      <h2>Owner</h2>
       <select id="owner_user_id" name="owner_user_id" aria-label="Owner"{{ invalid("owner_user_id") }}>
         <option value="">{% if user.admin %}Choose an owner{% else %}Me ({{ user.full_name }}){% endif %}</option>
         {% for division, members in owner_groups %}
@@ -111,15 +179,25 @@
         {% endfor %}
       </select>
       <p class="muted small">The owner must hold a role in the definition's division.</p>
-      {% else %}
-      <p class="owner-fixed">{{ icon("user", 18) }} {{ user.full_name }}</p>
       {% endif %}
       {{ error("owner_user_id") }}
+
+      <h2>Suggested Tags (ML)</h2>
+      {% if suggestions.tags %}
+      <div class="chips">{% for s in suggestions.tags %}<span class="chip">{{ s.label }}</span>{% endfor %}</div>
+      {% else %}
+      <p class="muted small">Tag suggestions arrive with the ML model.</p>
+      {% endif %}
     </div>
     <div class="form-actions">
       {{ error("action") }}
+      <a class="button" href="{{ url_for('definition', definition_id=definition.definition_id) if definition else url_for('my_definitions') }}">Cancel</a>
+      {% if published %}
+      <button type="submit" name="action" value="save" class="button button-primary">Save changes</button>
+      {% else %}
       <button type="submit" name="action" value="draft" class="button">Save Draft</button>
-      <button type="submit" name="action" value="submit" class="button button-primary">Submit for Review</button>
+      <button type="submit" name="action" value="submit" class="button button-primary">{{ icon("arrow-right", 18) }} Submit for Review</button>
+      {% endif %}
     </div>
   </aside>
 </form>

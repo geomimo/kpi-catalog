@@ -50,7 +50,7 @@ def build(db_path: Path = DATABASE, seed_dir: Path = SEED, schema: Path = SCHEMA
             con.executescript(schema.read_text(encoding="utf-8"))
             fill_from_seed(con, seed_dir)
             with con:
-                skos.ensure_official_tags(con, skos.load_vocab())
+                skos.ensure_official_tags(con, skos.effective_vocab(con))
             build_search_index(con)
         finally:
             con.close()
