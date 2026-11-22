@@ -7,7 +7,7 @@ from flask import Flask, render_template, request
 
 from kpi_catalog import db
 from kpi_catalog.auth import require
-from kpi_catalog.web import account, curation, editor, governance, home, kpis, review, vocab_manage, vocabulary
+from kpi_catalog.web import account, catalog, curation, editor, governance, home, kpis, review, vocab_manage, vocabulary
 
 # The PRD §10 site map: (endpoint, URL rule, page title, what the page will do).
 # Pages without an entry in VIEWS are placeholders. Database access: db.get_db().
@@ -45,6 +45,7 @@ NAV_SECTION = {
 # Pages with a real view; every other page in PAGES is still a placeholder.
 VIEWS = {
     "home": home.index,
+    "browse": catalog.browse_page,
     "kpi": kpis.kpi_page,
     "compare": kpis.compare_page,
     "definition": kpis.definition_page,

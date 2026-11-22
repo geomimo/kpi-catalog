@@ -108,9 +108,9 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ### Liam
 - [ ] **R2 · Report skeleton** · by 26 Nov · §13
   - Done when: the ACM two-column Overleaf project has every section the assignment requires, with a page budget per section (5–6 pages in total).
-- [ ] **W4 · Browse with facets** · by 27 Nov · F2 · needs W3, V3, M2, U4
+- [ ] **W4 · Browse with facets** · by 27 Nov · F2 · needs W3, V3, M2, U4 · *(in progress): `/kpis` built on 22 Nov with every facet, counts, A–Z and the community-tag filter (Category: Financial → Revenue works for UC1 step 3); tick once U2 describes what the user sees in UC1's browse steps*
   - Division, Category (two levels), Business line, Measure Type, Metric Type, Grain, Status; a separate community-tag filter; A–Z index. Done when: UC1's browse steps work as described in U2.
-- [ ] **W5 · Search** · by 1 Dec · F3 · needs W4, V4
+- [x] **W5 · Search** · by 1 Dec · F3 · needs W4, V4 · *done 22 Nov: FTS5 + expansion through the vocabulary's labels; "stock turnover" finds Inventory Turnover via a synonym (`tests/test_browse.py`)*
   - FTS5 over KPI names, labels, definition text and both kinds of tag, with altLabel expansion; each result says why it matched. Done when: "stock turnover" finds Inventory Turnover and the result says it matched an altLabel.
 - [ ] **W6 · KPI page** · by 1 Dec · F4 · needs W3, V3, M2, U4 · *(in progress): concept page (overview, definitions, dependencies, related KPIs) and definition page built from Ioanna's wireframes on 15 Nov; official-tag chips grouped by facet with "auto" work but are only tested with hand-inserted tags until V3/M2; visibility is Observer-only until W3*
   - Done when: definitions are grouped by division with every field, official tags show as chips grouped by facet (ML ones marked "auto", with the confidence on hover), and community tags sit in their own row with counts.
@@ -120,7 +120,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Use a few hand-inserted `similarity_flags` rows until M7 lands. Done when: Turnover shows a "definitions diverge" warning.
 - [x] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4 · *done 22 Nov: `/vocabulary` tree, concept pages, search; all six schemes, the KPI Glossary from V4*
   - Done when: `/vocabulary` lists the schemes, and each concept page shows its definition, broader, narrower and related concepts, and the definitions tagged with it.
-- [ ] **W10 · Home page** · by 3 Dec · §10 · needs W4, W5 · *(in progress): top bar, search box (GET to `/kpis`), "Browse by Category" tiles and "Recently Viewed" built from Ioanna's wireframe on 15 Nov; search results (W5) and "KPIs of <your divisions>" (W3) still missing; the tiles can switch to the SKOS categories now that `kpi-catalog build` tags every live definition (16 Nov)*
+- [ ] **W10 · Home page** · by 3 Dec · §10 · needs W4, W5 · *(in progress): top bar, search box (GET to `/kpis`), "Browse by Category" tiles and "Recently Viewed" built from Ioanna's wireframe on 15 Nov; search results (W5) and "KPIs of <your divisions>" (W3) still missing; the tiles can switch to the SKOS categories now that `kpi-catalog build` tags every live definition (16 Nov); 22 Nov: the search box and category tiles lead to real results (W4, W5); "KPIs of your divisions" still missing*
   - Done when: it shows search, "KPIs of <your divisions>" for the logged-in user, and facet entry points.
 - [ ] **R3 · Dataset and data-quality section** · Liam + George · by 3 Dec · §3, §13 · needs D8
 - [ ] **R4 · Six-question case study** · by 3 Dec · §13
