@@ -9,6 +9,8 @@ database always gives the same file. Used by `kpi-catalog export`; the export bu
 import sqlite3
 from pathlib import Path
 
+from rdflib import Graph
+
 from kpi_catalog.vocab import glossary, skos
 from kpigen.paths import ROOT
 
@@ -17,9 +19,9 @@ HEADER = ("# Generated from the catalog database by `uv run kpi-catalog export`.
           "# the hand-authored schemes are in vocab/kpi-vocabulary.ttl.\n\n")
 
 
-def turtle(con: sqlite3.Connection) -> str:
-    """The whole vocabulary as Turtle."""
-    return HEADER + glossary.combined(con).serialize(format="turtle")
+def turtle(con: sqlite3.Connection, g: Graph | None = None) -> str:
+    """The whole vocabulary as Turtle (`g`: the combined graph, if the caller already has it)."""
+    return HEADER + (g if g is not None else glossary.combined(con)).serialize(format="turtle")
 
 
 def export(con: sqlite3.Connection, path: Path = EXPORT) -> Path:

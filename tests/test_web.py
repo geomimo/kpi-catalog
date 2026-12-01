@@ -2,7 +2,7 @@
 
 import pytest
 
-from kpi_catalog.web import create_app
+from kpi_catalog.web import FILES, create_app
 
 SITE_MAP = [
     "/",
@@ -47,5 +47,6 @@ def test_protected_pages_forbidden_to_anonymous(client, path):
 
 def test_site_map_covers_every_page_route():
     app = create_app()
-    pages = {r.rule for r in app.url_map.iter_rules() if r.endpoint != "static" and "GET" in r.methods}
+    files = {rule for _, rule, _ in FILES}  # downloads, not pages (tests/test_annotated.py)
+    pages = {r.rule for r in app.url_map.iter_rules() if r.endpoint != "static" and "GET" in r.methods} - files
     assert len(pages) == len(SITE_MAP)

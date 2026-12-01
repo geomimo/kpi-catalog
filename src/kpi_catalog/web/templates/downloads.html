@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <span class="page-icon">{{ icon("file-text", 28) }}</span>
+  <div class="page-title"><h1>Downloads</h1></div>
+</div>
+
+<section class="card">
+  <h2>Annotated dataset (CSV)</h2>
+  <p>One row per KPI definition: KPI, division, unit, measure type, theme and business line with their vocabulary URIs, and community tags. Each theme and business line also has its source, its status (“auto” means no curator has checked it) and, if the ML set it, its confidence.</p>
+  <p class="muted">{{ count }} approved and deprecated definitions. {% if hidden %}{{ hidden }} unpublished ones (draft, in review or rejected) are left out, because only their division may read them.{% endif %}</p>
+  <p><a class="button button-primary" href="{{ url_for('download_definitions') }}">Download definitions_annotated.csv</a></p>
+</section>
+
+<section class="card">
+  <h2>Controlled vocabulary (SKOS, Turtle)</h2>
+  <p>All six schemes, with the changes made in <a href="{{ url_for('vocabulary') }}">the vocabulary</a> and the KPI Glossary's synonyms, subjects and lineage.</p>
+  <p><a class="button button-primary" href="{{ url_for('download_vocabulary') }}">Download kpi-vocabulary.export.ttl</a></p>
+</section>
+{% endblock %}

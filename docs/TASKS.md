@@ -180,7 +180,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ### George
 - [ ] **M9 · Final ML metrics** · by 15 Dec · §6 · needs M5, M7
   - Done when: `reports/ml_eval.md` has the final numbers and the chosen thresholds are recorded in PRD §14 Q3.
-- [ ] **D9 · Annotated dataset and downloads page** · by 17 Dec · F17, §4.5 · needs M6, V6
+- [x] **D9 · Annotated dataset and downloads page** · by 17 Dec · F17, §4.5 · needs M6, V6 · *done 1 Dec: `kpi-catalog annotate`, `annotated.py`, `data/annotated/README.md`; `/downloads` serves the 85 public definitions and the TTL; clean build, no curator decisions*
   - Done when: `data/annotated/` has the seed's CSV layout after ML and curation plus `definitions_annotated.csv`, and `/downloads` serves it along with the TTL.
 
 ### Liam
@@ -202,7 +202,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [ ] **U8 · Report screenshots** · Ioanna · by 18 Dec · §8 success criteria · needs W19
   - Done when: every use-case step has a screenshot for the report and the slides.
 - [ ] **P6 · Fresh-clone check** · George + Liam · by 19 Dec · §11
-  - Done when: following the README on a fresh clone builds the database, runs the site, and produces the TTL and the annotated dataset; `vocab/kpi-vocabulary.export.ttl` is re-exported from that build and the committed file is up to date.
+  - Done when: following the README on a fresh clone builds the database, runs the site, and produces the TTL and the annotated dataset; `vocab/kpi-vocabulary.export.ttl` and `data/annotated/` are re-exported from that build and the committed files are up to date (timestamps aside).
 - [ ] **R10 · Presentation slides** · owner from P4 · by 19 Dec · §13
   - Done when: the slides cover the problem, the organization approaches and how they fit together, and the ML results, and lead into the live demo (U7).
 - [ ] **R11 · Demo rehearsal** · all · by 20 Dec · needs R10, U7

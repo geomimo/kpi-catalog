@@ -7,7 +7,7 @@ from flask import Flask, render_template, request
 
 from kpi_catalog import db
 from kpi_catalog.auth import require
-from kpi_catalog.web import account, catalog, curation, editor, governance, home, kpis, review, vocab_manage, vocabulary
+from kpi_catalog.web import account, catalog, curation, downloads, editor, governance, home, kpis, review, vocab_manage, vocabulary
 
 # The PRD §10 site map: (endpoint, URL rule, page title, what the page will do).
 # Pages without an entry in VIEWS are placeholders. Database access: db.get_db().
@@ -59,6 +59,7 @@ VIEWS = {
     "vocabulary": vocabulary.index,
     "concept": vocabulary.concept_page,
     "vocab_manage": vocab_manage.manage,
+    "downloads": downloads.index,
 }
 
 # Form posts behind the pages above: (endpoint, URL rule, view). Each view checks its own permission.
@@ -72,6 +73,12 @@ ACTIONS = [
     ("vocab_manage_delete", "/vocabulary/manage/delete", vocab_manage.delete_concept),
     ("vocab_manage_synonym_remove", "/vocabulary/manage/synonym/remove", vocab_manage.remove_synonym),
     ("vocab_manage_related", "/vocabulary/manage/related", vocab_manage.related),
+]
+
+# Files served by the Downloads page: (endpoint, URL rule, view).
+FILES = [
+    ("download_definitions", "/downloads/definitions_annotated.csv", downloads.definitions_csv),
+    ("download_vocabulary", "/downloads/kpi-vocabulary.export.ttl", downloads.vocabulary_ttl),
 ]
 
 # Pages that take form posts.
@@ -103,6 +110,8 @@ def create_app(config: dict | None = None) -> Flask:
         methods = ["GET", "POST"] if endpoint in POST_PAGES else ["GET"]
         app.add_url_rule(rule, endpoint, view, methods=methods)
 
+    for endpoint, rule, view in FILES:
+        app.add_url_rule(rule, endpoint, view)
     for endpoint, rule, view in ACTIONS:
         app.add_url_rule(rule, endpoint, view, methods=["POST"])
     app.add_url_rule("/login-as", "login_as", account.login_as, methods=["POST"])
