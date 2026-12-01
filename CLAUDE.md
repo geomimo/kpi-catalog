@@ -31,7 +31,7 @@ University group project for *Information Organization*: a website that organize
 - `uv run kpigen`: generate `data/seed/` and validate it (`schema.sql` + `tests/test_seed_rules.py`); `--strict` also fails on any `TODO(george)` placeholder
 - `uv run pytest`: generator, seed, vocabulary (with Skosify), gold-set, tagger, similarity, suggestion, evaluation, database, build and web tests (the tagger and build tests use a fake encoder, not the model)
 - `uv run kpi-catalog build`: build the demo database `instance/catalog.sqlite` from the seed (schema, seed, official tags), run T1/T2 tagging (M2), the T3 unit check (M4) and the similarity flags (M7), then rebuild the search index (M6; deletes definitions made in the app)
-- `uv run kpi-catalog export`: write the database's whole vocabulary to `vocab/kpi-vocabulary.export.ttl` (V6; `--db`, `--out`; commit the file only at final delivery, P6)
+- `uv run kpi-catalog export`: write the database's whole vocabulary to `vocab/kpi-vocabulary.export.ttl` (V6; `--db`, `--out`; the file is committed: re-export from a clean build and commit it whenever the seed, the TTL or the tags change, and in P6)
 - `uv run python -m kpi_catalog.ml.tagger`: re-run the ML batch (tags, unit check, similarity flags, search index) on an existing database, e.g. after definitions were added in the app
 - `uv run python -m kpi_catalog.ml.evaluate`: score the tagger against the gold sets and baselines, write `reports/ml_eval.md` (M5; never edit that file by hand)
 - `uv run python -m kpi_catalog.ml.gold prepare|finalize`: gold-set sample, blank annotator sheet and T2 gold / check the sheet and write `t1_gold.csv` (M3; one annotator, George; see `data/gold/README.md`)

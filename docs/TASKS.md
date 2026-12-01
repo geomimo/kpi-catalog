@@ -202,7 +202,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [ ] **U8 · Report screenshots** · Ioanna · by 18 Dec · §8 success criteria · needs W19
   - Done when: every use-case step has a screenshot for the report and the slides.
 - [ ] **P6 · Fresh-clone check** · George + Liam · by 19 Dec · §11
-  - Done when: following the README on a fresh clone builds the database, runs the site, and produces the TTL and the annotated dataset; `vocab/kpi-vocabulary.export.ttl` is exported and committed.
+  - Done when: following the README on a fresh clone builds the database, runs the site, and produces the TTL and the annotated dataset; `vocab/kpi-vocabulary.export.ttl` is re-exported from that build and the committed file is up to date.
 - [ ] **R10 · Presentation slides** · owner from P4 · by 19 Dec · §13
   - Done when: the slides cover the problem, the organization approaches and how they fit together, and the ML results, and lead into the live demo (U7).
 - [ ] **R11 · Demo rehearsal** · all · by 20 Dec · needs R10, U7

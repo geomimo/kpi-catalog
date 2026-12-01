@@ -1,0 +1,1095 @@
+# Generated from the catalog database by `uv run kpi-catalog export`. Do not edit:
+# the hand-authored schemes are in vocab/kpi-vocabulary.ttl.
+
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix kpi: <https://example.org/kpi-catalog/kpi/> .
+@prefix kv: <https://example.org/kpi-catalog/vocab/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+kv:DivisionCode a rdfs:Datatype ;
+    rdfs:label "Division code"@en ;
+    rdfs:comment "Values of divisions.code in schema.sql (FIN, COM, ...); used by the generated Division scheme."@en .
+
+kv:MetricTypeCode a rdfs:Datatype ;
+    rdfs:label "Metric type code"@en ;
+    rdfs:comment "Values of definitions.metric_type in schema.sql (dbt Semantic Layer types plus base)."@en .
+
+kv:NAICS2022 a rdfs:Datatype ;
+    rdfs:label "NAICS 2022 code"@en ;
+    rdfs:comment "Code from the North American Industry Classification System, 2022 edition (US Census Bureau)."@en .
+
+kv:UnitCode a rdfs:Datatype ;
+    rdfs:label "Unit code"@en ;
+    rdfs:comment "Values of definitions.unit in schema.sql."@en .
+
+kv:composedOf a rdf:Property ;
+    rdfs:label "composed of"@en ;
+    rdfs:comment "The KPI is calculated from the other KPI, e.g. as numerator or denominator (composed_of)."@en ;
+    rdfs:subPropertyOf skos:related .
+
+kv:cumulativeOf a rdf:Property ;
+    rdfs:label "cumulative of"@en ;
+    rdfs:comment "The KPI accumulates the other KPI over a time window (cumulative_of)."@en ;
+    rdfs:subPropertyOf skos:related .
+
+kv:subsetOf a rdf:Property ;
+    rdfs:label "subset of"@en ;
+    rdfs:comment "The KPI counts a filtered part of what the other KPI counts (subset_of)."@en ;
+    rdfs:subPropertyOf skos:related .
+
+kpi:accounts-payable-due a skos:Concept ;
+    dct:subject kv:BalanceSheet,
+        kv:Membership ;
+    skos:definition "Unpaid amounts owed to suppliers or to internal cost centres that are due for payment."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Accounts Payable Due"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:accounts-receivable-outstanding a skos:Concept ;
+    dct:subject kv:BalanceSheet,
+        kv:Membership ;
+    skos:altLabel "Accounts Receivable Balance Outstanding"@en ;
+    skos:definition "Amounts owed to the organisation by customers or tenants that have not yet been paid."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Accounts Receivable Outstanding"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:advertising-spend a skos:Concept ;
+    dct:subject kv:Cost,
+        kv:Mobile ;
+    skos:definition "Amount spent on advertising across all channels in a period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Advertising Spend"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:subsetOf kpi:total-marketing-expenditure .
+
+kpi:atopu a skos:Concept ;
+    dct:subject kv:Membership,
+        kv:Revenue,
+        kv:Stores ;
+    skos:altLabel "ATOPU"@en ;
+    skos:definition "Turnover divided by active users for the same period: average turnover per active user."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Average Turnover per Active User"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:composedOf kpi:active-users,
+        kpi:turnover .
+
+kpi:capital-expenditure a skos:Concept ;
+    dct:subject kv:Banking,
+        kv:Cost,
+        kv:Mobile,
+        kv:OwnBrandProduction ;
+    skos:altLabel "Capital Expenditure Spending"@en ;
+    skos:definition "Spending to acquire, upgrade or maintain long-term physical assets such as property, equipment and infrastructure."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Capital Expenditure"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:claims-settled a skos:Concept ;
+    dct:subject kv:BalanceSheet,
+        kv:Insurance,
+        kv:Risk ;
+    skos:definition "Number of insurance claims settled and paid out in a period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Claims Settled"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:cumulative-revenue a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:altLabel "Cumulative Revenue (All Time)"@en ;
+    skos:definition "Running total of revenue since the start of records."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Cumulative Revenue"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:customer-churn-rate a skos:Concept ;
+    dct:subject kv:CustomerRelationship,
+        kv:Membership,
+        kv:Mobile,
+        kv:Stores ;
+    skos:definition "Share of customers or subscribers who stop buying or cancel in a period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Customer Churn Rate"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:digital-marketing-budget a skos:Concept ;
+    dct:subject kv:Cost,
+        kv:Online ;
+    skos:definition "Budget for online marketing such as search, social media and content."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Digital Marketing Budget"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:subsetOf kpi:total-marketing-expenditure .
+
+kpi:facility-operating-costs a skos:Concept ;
+    dct:subject kv:Cost,
+        kv:Property ;
+    skos:definition "Running costs of buildings and sites, such as utilities, maintenance, insurance and property taxes."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Facility Operating Costs"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:food-orders a skos:Concept ;
+    dct:subject kv:FoodToGo,
+        kv:Quality ;
+    skos:definition "Number of orders that contain at least one food item."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Food Orders"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:subsetOf kpi:orders .
+
+kpi:food-revenue-pct a skos:Concept ;
+    dct:subject kv:FoodToGo,
+        kv:Revenue ;
+    skos:definition "Share of order revenue that comes from food items."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Food Revenue %"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:composedOf kpi:food-revenue .
+
+kpi:food-safety-incident-rate a skos:Concept ;
+    dct:subject kv:FoodToGo,
+        kv:Quality ;
+    skos:definition "Share of food sites that recorded at least one food-safety incident in a period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Food Safety Incident Rate"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:gross-margin-pct a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Gross profit as a percentage of sales: sales minus the cost of the goods sold, divided by sales; divisions differ on which costs and supplier rebates count."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Gross Margin %"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:interest-income a skos:Concept ;
+    dct:subject kv:BalanceSheet,
+        kv:Banking,
+        kv:Mobile,
+        kv:Revenue,
+        kv:Risk ;
+    skos:altLabel "Interest Income from Loans"@en ;
+    skos:definition "Interest earned on loans, deposits, bonds or leases."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Interest Income"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:inventory-amount a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:SupplyChain ;
+    skos:definition "Value of goods and materials held in stock at a point in time."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Inventory Amount"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:inventory-turnover a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue,
+        kv:Stores,
+        kv:SupplyChain ;
+    skos:altLabel "Inventory Stock Turnover"@en,
+        "Inventory Turnover Rate"@en,
+        "Inventory Turnover Ratio"@en,
+        "Product Turnover Ratio"@en,
+        "Stock Turnover Rate"@en ;
+    skos:definition "Number of times stock is sold and replaced in a period, usually cost of goods sold divided by average inventory."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Inventory Turnover"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:investment-amount a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Total money placed in financial assets or investment projects."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Investment Amount"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:invoice-amount a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Total amount due on issued invoices, including charges and taxes."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Invoice Amount"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:large-orders a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:SupplyChain ;
+    skos:definition "Number of orders whose total is above a set threshold."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Large Orders"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:subsetOf kpi:orders .
+
+kpi:loan-default-rate a skos:Concept ;
+    dct:subject kv:Banking,
+        kv:Risk ;
+    skos:definition "Share of loans in a portfolio that have defaulted."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Loan Default Rate"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:median-revenue a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Median product revenue per order line, excluding tax."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Median Revenue"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:net-income a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Earnings left after deducting all expenses, interest and taxes from revenue."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Net Income"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:new-customers a skos:Concept ;
+    dct:subject kv:CustomerRelationship,
+        kv:Stores ;
+    skos:definition "Number of distinct customers placing their first order."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "New Customers"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:subsetOf kpi:customers-with-orders .
+
+kpi:operating-expenses a skos:Concept ;
+    dct:subject kv:Cost,
+        kv:GroupWide ;
+    skos:definition "Costs of running the core business, such as rent, salaries and administration, excluding cost of goods sold."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Operating Expenses"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:order-gross-profit a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Order revenue minus the cost of the items sold."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Order Gross Profit"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:composedOf kpi:order-cost .
+
+kpi:order-total a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Total value of orders including tax."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Order Total"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:orders-last-7-days a skos:Concept ;
+    dct:subject kv:Online,
+        kv:Revenue ;
+    skos:definition "Rolling number of orders placed over the last seven days."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Orders Last 7 Days"@en ;
+    skos:topConceptOf kv:KpiGlossary ;
+    kv:cumulativeOf kpi:orders .
+
+kpi:portfolio-equity a skos:Concept ;
+    dct:subject kv:BalanceSheet,
+        kv:GroupWide ;
+    skos:definition "Ownership value held in a specific investment portfolio or fund."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Portfolio Equity"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:product-revenue a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Income earned from selling a specific product line or service."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Product Revenue"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:project-net-income a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Profit of a single project or contract after its direct and allocated indirect costs."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Project Net Income"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:quick-ratio a skos:Concept ;
+    dct:subject kv:BalanceSheet,
+        kv:Banking,
+        kv:GroupWide ;
+    skos:altLabel "Quick Assets Ratio"@en,
+        "Quick Assets to Liabilities Ratio"@en ;
+    skos:definition "Liquid assets (cash, receivables, marketable securities) divided by current liabilities; excludes inventory."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Quick Ratio"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:revenue-growth-mom a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Percentage change in revenue compared with the previous month."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Revenue Growth % M/M"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:sales-revenue a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Online,
+        kv:Revenue,
+        kv:Stores ;
+    skos:definition "Revenue from selling goods, by channel or combined across channels."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Sales Revenue"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:tax-liability a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Tax ;
+    skos:altLabel "Corporate Tax Liability"@en ;
+    skos:definition "Taxes owed to tax authorities, such as income, payroll and sales taxes, for the period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Tax Liability"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:total-equity a skos:Concept ;
+    dct:subject kv:BalanceSheet,
+        kv:GroupWide ;
+    skos:definition "Residual value of the organisation's assets after deducting all liabilities."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Total Equity"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:total-liabilities a skos:Concept ;
+    dct:subject kv:BalanceSheet,
+        kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Total financial obligations owed to external creditors or allocated to an internal unit at the end of the period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Total Liabilities"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:total-product-sales a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Overall revenue from selling products over a period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Total Product Sales"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:total-revenue a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Total income earned from all operating activities in the period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Total Revenue"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:website-traffic a skos:Concept ;
+    dct:subject kv:Engagement,
+        kv:GroupWide,
+        kv:Online ;
+    skos:definition "Number of visits or visitors to websites and landing pages in a period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Website Traffic"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kv:BaseMetric a skos:Concept ;
+    skos:altLabel "No formula"@en ;
+    skos:definition "A definition with no recorded formula: the text describes the measure, but not how it is computed from other measures."@en ;
+    skos:inScheme kv:MetricTypeScheme ;
+    skos:notation "base"^^kv:MetricTypeCode ;
+    skos:prefLabel "Base measure"@en ;
+    skos:scopeNote "Our addition, not a dbt type. Most definitions from the Hugging Face source are base measures."@en ;
+    skos:topConceptOf kv:MetricTypeScheme .
+
+kv:CommercialDivision a skos:Concept ;
+    skos:definition "Buying, pricing and sales across stores, online, food-to-go and mobile."@en ;
+    skos:inScheme kv:DivisionScheme ;
+    skos:notation "COM"^^kv:DivisionCode ;
+    skos:prefLabel "Commercial"@en ;
+    skos:topConceptOf kv:DivisionScheme .
+
+kv:Count a skos:Concept ;
+    skos:altLabel "Number"@en,
+        "Volume"@en ;
+    skos:definition "A number of things counted, such as orders, customers, visits, active users or claims."@en ;
+    skos:inScheme kv:MeasureTypeScheme ;
+    skos:notation "count"^^kv:UnitCode ;
+    skos:prefLabel "Count"@en ;
+    skos:topConceptOf kv:MeasureTypeScheme .
+
+kv:CumulativeMetric a skos:Concept ;
+    dct:source "dbt Semantic Layer: cumulative metrics" ;
+    skos:altLabel "Rolling metric"@en,
+        "Running total"@en ;
+    skos:definition "A measure accumulated over a time window or since the start of records, such as a running total or a rolling seven-day count."@en ;
+    skos:inScheme kv:MetricTypeScheme ;
+    skos:notation "cumulative"^^kv:MetricTypeCode ;
+    skos:prefLabel "Cumulative metric"@en ;
+    skos:topConceptOf kv:MetricTypeScheme .
+
+kv:DataAnalyticsDivision a skos:Concept ;
+    skos:definition "The data platform, the semantic layer and data governance."@en ;
+    skos:inScheme kv:DivisionScheme ;
+    skos:notation "DAT"^^kv:DivisionCode ;
+    skos:prefLabel "Data & Analytics"@en ;
+    skos:topConceptOf kv:DivisionScheme .
+
+kv:DerivedMetric a skos:Concept ;
+    dct:source "dbt Semantic Layer: derived metrics" ;
+    skos:definition "A metric computed by an expression over other metrics, such as revenue minus cost or growth compared with an earlier period."@en ;
+    skos:inScheme kv:MetricTypeScheme ;
+    skos:notation "derived"^^kv:MetricTypeCode ;
+    skos:prefLabel "Derived metric"@en ;
+    skos:topConceptOf kv:MetricTypeScheme .
+
+kv:FinanceDivision a skos:Concept ;
+    skos:definition "Group finance: accounting, controlling, treasury, tax and the banking arm's finance."@en ;
+    skos:inScheme kv:DivisionScheme ;
+    skos:notation "FIN"^^kv:DivisionCode ;
+    skos:prefLabel "Finance"@en ;
+    skos:topConceptOf kv:DivisionScheme .
+
+kv:MarketingDivision a skos:Concept ;
+    skos:definition "Brand, campaigns, media spend and loyalty communication."@en ;
+    skos:inScheme kv:DivisionScheme ;
+    skos:notation "MKT"^^kv:DivisionCode ;
+    skos:prefLabel "Marketing"@en ;
+    skos:topConceptOf kv:DivisionScheme .
+
+kv:MonetaryAmount a skos:Concept ;
+    skos:altLabel "Currency Amount"@en,
+        "Money"@en ;
+    skos:definition "An amount of money in a currency, such as revenue, cost, spend, profit, a balance or a price."@en ;
+    skos:inScheme kv:MeasureTypeScheme ;
+    skos:notation "EUR"^^kv:UnitCode,
+        "USD"^^kv:UnitCode ;
+    skos:prefLabel "Monetary Amount"@en ;
+    skos:topConceptOf kv:MeasureTypeScheme .
+
+kv:OperationsDivision a skos:Concept ;
+    skos:definition "Stores operations, supply chain, logistics and own-brand production."@en ;
+    skos:inScheme kv:DivisionScheme ;
+    skos:notation "OPS"^^kv:DivisionCode ;
+    skos:prefLabel "Operations"@en ;
+    skos:topConceptOf kv:DivisionScheme .
+
+kv:PeopleDivision a skos:Concept ;
+    skos:definition "HR: workforce, engagement and wellbeing."@en ;
+    skos:inScheme kv:DivisionScheme ;
+    skos:notation "PPL"^^kv:DivisionCode ;
+    skos:prefLabel "People"@en ;
+    skos:topConceptOf kv:DivisionScheme .
+
+kv:Percentage a skos:Concept ;
+    skos:altLabel "Percent"@en,
+        "Rate"@en,
+        "Share"@en ;
+    skos:definition "A share of a whole or a rate of change expressed in percent, such as a churn rate, a default rate, a growth rate or the share of revenue from one product."@en ;
+    skos:inScheme kv:MeasureTypeScheme ;
+    skos:notation "%"^^kv:UnitCode ;
+    skos:prefLabel "Percentage"@en ;
+    skos:topConceptOf kv:MeasureTypeScheme .
+
+kv:ProductDivision a skos:Concept ;
+    skos:definition "The online shop, the app and the paid membership."@en ;
+    skos:inScheme kv:DivisionScheme ;
+    skos:notation "PRD"^^kv:DivisionCode ;
+    skos:prefLabel "Product"@en ;
+    skos:topConceptOf kv:DivisionScheme .
+
+kv:Ratio a skos:Concept ;
+    skos:altLabel "Multiple"@en,
+        "Times"@en ;
+    skos:definition "One quantity divided by another and not expressed in percent, such as a liquidity ratio, an efficiency ratio or how many times stock turns over."@en ;
+    skos:inScheme kv:MeasureTypeScheme ;
+    skos:notation "ratio"^^kv:UnitCode,
+        "times"^^kv:UnitCode ;
+    skos:prefLabel "Ratio"@en ;
+    skos:topConceptOf kv:MeasureTypeScheme .
+
+kv:RatioMetric a skos:Concept ;
+    dct:source "dbt Semantic Layer: ratio metrics" ;
+    skos:definition "One metric divided by another: a numerator metric over a denominator metric."@en ;
+    skos:inScheme kv:MetricTypeScheme ;
+    skos:notation "ratio"^^kv:MetricTypeCode ;
+    skos:prefLabel "Ratio metric"@en ;
+    skos:topConceptOf kv:MetricTypeScheme .
+
+kv:RiskComplianceDivision a skos:Concept ;
+    skos:definition "Risk, compliance and the insurance arm."@en ;
+    skos:inScheme kv:DivisionScheme ;
+    skos:notation "RSK"^^kv:DivisionCode ;
+    skos:prefLabel "Risk & Compliance"@en ;
+    skos:topConceptOf kv:DivisionScheme .
+
+kv:Score a skos:Concept ;
+    skos:altLabel "Index"@en,
+        "Rating"@en ;
+    skos:definition "A value on a survey or rating scale, such as a satisfaction score, Net Promoter Score, an engagement score or a wellbeing index."@en ;
+    skos:inScheme kv:MeasureTypeScheme ;
+    skos:notation "score"^^kv:UnitCode ;
+    skos:prefLabel "Score"@en ;
+    skos:topConceptOf kv:MeasureTypeScheme .
+
+kv:SimpleMetric a skos:Concept ;
+    dct:source "dbt Semantic Layer: simple metrics" ;
+    skos:definition "An aggregation of one measure, such as a sum or a count, optionally filtered."@en ;
+    skos:inScheme kv:MetricTypeScheme ;
+    skos:notation "simple"^^kv:MetricTypeCode ;
+    skos:prefLabel "Simple metric"@en ;
+    skos:topConceptOf kv:MetricTypeScheme .
+
+kpi:active-users a skos:Concept ;
+    dct:subject kv:Engagement,
+        kv:Membership,
+        kv:Online ;
+    skos:definition "Number of customers or users counted as active over a recent window; divisions differ on what counts as activity."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Active Users"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:customer-experience-rating a skos:Concept ;
+    dct:subject kv:CustomerRelationship,
+        kv:GroupWide ;
+    skos:definition "Overall rating of customers' experience across their interactions with the organisation."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Customer Experience Rating"@en ;
+    skos:related kpi:net-promoter-score ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:customers-with-orders a skos:Concept ;
+    dct:subject kv:CustomerRelationship,
+        kv:GroupWide ;
+    skos:altLabel "Customers w/ Orders"@en ;
+    skos:definition "Number of distinct customers who placed at least one order."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Customers with Orders"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:food-revenue a skos:Concept ;
+    dct:subject kv:FoodToGo,
+        kv:Revenue ;
+    skos:definition "Revenue from food items in orders."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Food Revenue"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:freight-costs a skos:Concept ;
+    dct:subject kv:Cost,
+        kv:Stores ;
+    skos:definition "Costs of transporting goods between locations, such as from suppliers to warehouses and stores."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Freight Costs"@en ;
+    skos:related kpi:shipping-expenses ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:gross-product-revenue a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Product sales revenue before returns, allowances and discounts."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Gross Revenue from Product Sales"@en ;
+    skos:related kpi:net-product-revenue ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:net-product-revenue a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Revenue ;
+    skos:definition "Product sales revenue after returns, allowances and discounts."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Net Product Revenue"@en ;
+    skos:related kpi:gross-product-revenue ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:net-promoter-score a skos:Concept ;
+    dct:subject kv:CustomerRelationship,
+        kv:GroupWide ;
+    skos:altLabel "Net Promoter Score (NPS)"@en ;
+    skos:definition "Percentage of promoters minus percentage of detractors among customers asked how likely they are to recommend us."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Net Promoter Score"@en ;
+    skos:related kpi:customer-experience-rating ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:order-cost a skos:Concept ;
+    dct:subject kv:Cost,
+        kv:Online ;
+    skos:definition "Cost of the items sold in orders."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Order Cost"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:shipping-expenses a skos:Concept ;
+    dct:subject kv:Cost,
+        kv:GroupWide ;
+    skos:definition "Costs incurred to ship products to customers."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Total Shipping Expenses"@en ;
+    skos:related kpi:freight-costs ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:turnover a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Online,
+        kv:Revenue ;
+    skos:definition "Money taken from sales in a period; divisions differ on tax, refunds and when a sale counts."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Turnover"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kv:Insurance a skos:Concept ;
+    skos:altLabel "Insurance Arm"@en ;
+    skos:closeMatch <https://www.census.gov/naics/?input=524126&year=2022&details=524126> ;
+    skos:definition "Konfusio's insurance arm: home, car and pet insurance policies, with premiums, claims filed and claims settled."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:notation "524126"^^kv:NAICS2022 ;
+    skos:prefLabel "Insurance"@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:LearningGrowthPerspective a skos:Concept ;
+    dct:source "Kaplan & Norton (1992), The Balanced Scorecard" ;
+    skos:altLabel "Innovation and Learning"@en ;
+    skos:definition "Measures of the people and capabilities the group needs to improve: employee satisfaction, engagement and wellbeing."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:narrower kv:Workforce ;
+    skos:prefLabel "Learning & Growth"@en ;
+    skos:topConceptOf kv:CategoryScheme .
+
+kv:OwnBrandProduction a skos:Concept ;
+    skos:altLabel "Manufacturing"@en,
+        "Own Brand"@en,
+        "Private Label"@en ;
+    skos:closeMatch <https://www.census.gov/naics/?input=311&year=2022&details=311> ;
+    skos:definition "Konfusio's own factories and bakeries that make own-brand food products: production output, defects and plant efficiency."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:notation "311"^^kv:NAICS2022 ;
+    skos:prefLabel "Own-brand Production"@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:Property a skos:Concept ;
+    skos:altLabel "Real Estate"@en,
+        "Shopping Centres"@en ;
+    skos:closeMatch <https://www.census.gov/naics/?input=531120&year=2022&details=531120> ;
+    skos:definition "Konfusio's property business: shopping centres and retail units leased to tenants, with rent, occupancy and tenant receivables."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:notation "531120"^^kv:NAICS2022 ;
+    skos:prefLabel "Property"@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:Tax a skos:Concept ;
+    skos:altLabel "Taxation"@en,
+        "VAT"@en ;
+    skos:broader kv:FinancialPerspective ;
+    skos:definition "Measures of taxes owed or paid to tax authorities, such as income, payroll and sales taxes."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Tax"@en .
+
+kpi:employee-engagement-score a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Workforce ;
+    skos:definition "Survey-based score of how engaged employees are with their work and company culture."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Employee Engagement Score"@en ;
+    skos:related kpi:employee-satisfaction-index,
+        kpi:staff-wellbeing-index ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:employee-satisfaction-index a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Workforce ;
+    skos:definition "Survey-based index of how satisfied employees are with their work and employer."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Employee Satisfaction Index"@en ;
+    skos:related kpi:employee-engagement-score,
+        kpi:staff-wellbeing-index ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:operational-efficiency-ratio a skos:Concept ;
+    dct:subject kv:Efficiency,
+        kv:GroupWide ;
+    skos:definition "How effectively resources are turned into output, usually operating costs relative to output or revenue."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Operational Efficiency Ratio"@en ;
+    skos:related kpi:productivity-rate,
+        kpi:resource-utilization-rate ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:productivity-rate a skos:Concept ;
+    dct:subject kv:Efficiency,
+        kv:GroupWide ;
+    skos:definition "Output produced per unit of input, such as per hour worked."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Productivity Rate"@en ;
+    skos:related kpi:operational-efficiency-ratio,
+        kpi:resource-utilization-rate ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:resource-utilization-rate a skos:Concept ;
+    dct:subject kv:Efficiency,
+        kv:GroupWide ;
+    skos:definition "Share of available resources, such as labour, machines or materials, that is used productively."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Resource Utilization Rate"@en ;
+    skos:related kpi:operational-efficiency-ratio,
+        kpi:productivity-rate ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:staff-wellbeing-index a skos:Concept ;
+    dct:subject kv:GroupWide,
+        kv:Workforce ;
+    skos:definition "Index of employee health and wellbeing, based on wellness surveys and programmes."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Staff Wellbeing Index"@en ;
+    skos:related kpi:employee-engagement-score,
+        kpi:employee-satisfaction-index ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kpi:total-marketing-expenditure a skos:Concept ;
+    dct:subject kv:Cost,
+        kv:Stores ;
+    skos:definition "Total budget or spend on marketing activities in a fiscal period."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Total Marketing Expenditure"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kv:CustomerPerspective a skos:Concept ;
+    dct:source "Kaplan & Norton (1992), The Balanced Scorecard" ;
+    skos:definition "Measures of how customers and users see, choose and stay with the group."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:narrower kv:CustomerRelationship,
+        kv:Engagement ;
+    skos:prefLabel "Customer"@en ;
+    skos:topConceptOf kv:CategoryScheme .
+
+kv:Engagement a skos:Concept ;
+    skos:altLabel "Customer Engagement"@en,
+        "Traffic"@en,
+        "User Activity"@en ;
+    skos:broader kv:CustomerPerspective ;
+    skos:definition "Measures of how actively customers and users interact with the online shop, the app and campaigns: website traffic, visits, sessions and active users."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Engagement"@en ;
+    skos:scopeNote "Customer and user activity. Employee engagement belongs to Workforce."@en .
+
+kv:Quality a skos:Concept ;
+    skos:altLabel "Food Safety"@en,
+        "Product Quality"@en ;
+    skos:broader kv:InternalProcessPerspective ;
+    skos:definition "Measures of product and process quality and safety: food-safety incidents, defects and compliance with quality standards."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Quality"@en ;
+    skos:scopeNote "How well operations meet quality and safety standards. How customers rate their experience belongs to Customer Relationship."@en .
+
+kpi:orders a skos:Concept ;
+    dct:subject kv:FoodToGo,
+        kv:SupplyChain ;
+    skos:definition "Number of orders placed."@en ;
+    skos:inScheme kv:KpiGlossary ;
+    skos:prefLabel "Orders"@en ;
+    skos:topConceptOf kv:KpiGlossary .
+
+kv:Efficiency a skos:Concept ;
+    skos:altLabel "Productivity"@en,
+        "Utilization"@en ;
+    skos:broader kv:InternalProcessPerspective ;
+    skos:definition "Measures of how well resources are turned into output: operational efficiency ratios, resource utilization and productivity per hour or per unit of input."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Efficiency"@en ;
+    skos:scopeNote "Ratios of output to input. Plain amounts of money spent belong to Cost."@en .
+
+kv:InternalProcessPerspective a skos:Concept ;
+    dct:source "Kaplan & Norton (1992), The Balanced Scorecard" ;
+    skos:altLabel "Internal Business Process"@en ;
+    skos:definition "Measures of how well the group's operations run: moving and stocking goods, keeping products safe, and using resources efficiently."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:narrower kv:Efficiency,
+        kv:Quality,
+        kv:SupplyChain ;
+    skos:prefLabel "Internal Process"@en ;
+    skos:topConceptOf kv:CategoryScheme .
+
+kv:Risk a skos:Concept ;
+    skos:altLabel "Credit Risk"@en,
+        "Insurance Risk"@en ;
+    skos:broader kv:FinancialPerspective ;
+    skos:definition "Measures of financial risk and losses in the banking and insurance arms: loan defaults, credit losses and insurance claims settled."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Risk"@en ;
+    skos:scopeNote "Financial risk only. Food-safety incidents belong to Quality."@en .
+
+kv:Workforce a skos:Concept ;
+    skos:altLabel "Employee Engagement"@en,
+        "Employees"@en,
+        "People"@en ;
+    skos:broader kv:LearningGrowthPerspective ;
+    skos:definition "Measures of the group's employees: employee satisfaction, engagement and wellbeing, usually from staff surveys."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Workforce"@en .
+
+kv:Banking a skos:Concept ;
+    skos:altLabel "Bank"@en,
+        "Retail Banking"@en ;
+    skos:closeMatch <https://www.census.gov/naics/?input=522110&year=2022&details=522110> ;
+    skos:definition "Konfusio's banking arm: savings accounts, credit cards and personal loans, with deposits, loan portfolios, interest and defaults."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:notation "522110"^^kv:NAICS2022 ;
+    skos:prefLabel "Banking"@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:Mobile a skos:Concept ;
+    skos:altLabel "Mobile Network"@en,
+        "Telecommunications"@en ;
+    skos:closeMatch <https://www.census.gov/naics/?input=517121&year=2022&details=517121> ;
+    skos:definition "Konfusio's mobile phone service, resold on another operator's network: SIM plans, subscribers, data usage and airtime."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:notation "517121"^^kv:NAICS2022 ;
+    skos:prefLabel "Mobile"@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:SupplyChain a skos:Concept ;
+    skos:altLabel "Inventory Management"@en,
+        "Logistics"@en ;
+    skos:broader kv:InternalProcessPerspective ;
+    skos:definition "Measures of how goods are bought, stocked, moved and delivered: inventory turnover, stock levels, freight, shipping and delivery."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Supply Chain"@en ;
+    skos:scopeNote "Use together with Cost for freight and shipping costs."@en .
+
+kv:CustomerRelationship a skos:Concept ;
+    skos:altLabel "Customer Base"@en,
+        "Customer Retention"@en,
+        "Customer Satisfaction"@en ;
+    skos:broader kv:CustomerPerspective ;
+    skos:definition "Measures of the customer base and how customers feel about the group: new customers, customers with orders, churn and retention, satisfaction scores, Net Promoter Score and experience ratings."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Customer Relationship"@en ;
+    skos:scopeNote "Who the customers are and how satisfied they are. How actively they use the website and app belongs to Engagement."@en .
+
+kv:FinancialPerspective a skos:Concept ;
+    dct:source "Kaplan & Norton (1992), The Balanced Scorecard" ;
+    skos:definition "Measures of the group's financial results and position: income, costs, assets and liabilities, tax and financial risk."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:narrower kv:BalanceSheet,
+        kv:Cost,
+        kv:Revenue,
+        kv:Risk,
+        kv:Tax ;
+    skos:prefLabel "Financial"@en ;
+    skos:topConceptOf kv:CategoryScheme .
+
+kv:FoodToGo a skos:Concept ;
+    skos:altLabel "Food to Go"@en,
+        "Quick Service"@en,
+        "Takeaway"@en ;
+    skos:closeMatch <https://www.census.gov/naics/?input=722513&year=2022&details=722513> ;
+    skos:definition "Konfusio's food-to-go counters and cafes: ready-to-eat food and drinks ordered and paid for before eating, including food orders and food revenue."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:notation "722513"^^kv:NAICS2022 ;
+    skos:prefLabel "Food-to-go"@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:Membership a skos:Concept ;
+    skos:altLabel "Paid Membership"@en,
+        "Subscription"@en ;
+    skos:definition "Konfusio's paid membership: a subscription that gives customers benefits such as free delivery and discounts, with subscribers, renewals and cancellations."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:prefLabel "Membership"@en ;
+    skos:scopeNote "No NAICS 2022 industry matches a paid retail membership, so this concept has no NAICS link."@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:Online a skos:Concept ;
+    skos:altLabel "E-commerce"@en,
+        "Online Shop"@en,
+        "Web Shop"@en ;
+    skos:broadMatch <https://www.census.gov/naics/?input=445110&year=2022&details=445110> ;
+    skos:definition "Konfusio's online shop and app: orders placed on the website or app and delivered or collected, with website traffic and conversion."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:prefLabel "Online"@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:Stores a skos:Concept ;
+    skos:altLabel "Retail Stores"@en,
+        "Supermarkets"@en ;
+    skos:closeMatch <https://www.census.gov/naics/?input=445110&year=2022&details=445110> ;
+    skos:definition "Konfusio's physical supermarkets and shops: in-store retail sales of groceries and general merchandise."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:notation "445110"^^kv:NAICS2022 ;
+    skos:prefLabel "Stores"@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:BalanceSheet a skos:Concept ;
+    skos:altLabel "Financial Position"@en,
+        "Liquidity"@en ;
+    skos:broader kv:FinancialPerspective ;
+    skos:definition "Measures of what the group owns and owes at a point in time: assets, liabilities, equity, investments, inventory value, accounts payable and receivable, invoices due, and liquidity ratios."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Balance Sheet"@en ;
+    skos:scopeNote "Stocks of value at a point in time, not flows over a period. Taxes owed belong to Tax."@en .
+
+kv:Cost a skos:Concept ;
+    skos:altLabel "Expenditure"@en,
+        "Expenses"@en,
+        "Spend"@en ;
+    skos:broader kv:FinancialPerspective ;
+    skos:definition "Measures of money spent: operating expenses, facility running costs, marketing and advertising spend and budgets, shipping and freight costs, cost of goods sold and capital expenditure."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Cost"@en ;
+    skos:scopeNote "Amounts of money spent or budgeted. Ratios of output to input belong to Efficiency; amounts owed belong to Balance Sheet."@en .
+
+kv:MeasureTypeScheme a skos:ConceptScheme ;
+    rdfs:label "Measure Type"@en ;
+    dct:created "2026-11-11"^^xsd:date ;
+    dct:description "The kind of number a KPI definition gives, derived from its unit."@en ;
+    dct:title "Measure Type"@en ;
+    skos:hasTopConcept kv:Count,
+        kv:MonetaryAmount,
+        kv:Percentage,
+        kv:Ratio,
+        kv:Score .
+
+kv:MetricTypeScheme a skos:ConceptScheme ;
+    rdfs:label "Metric Type"@en ;
+    dct:created "2026-11-11"^^xsd:date ;
+    dct:description "How a KPI is computed, using the metric types of the dbt Semantic Layer plus base for definitions without a recorded formula."@en ;
+    dct:source "dbt Labs, dbt Semantic Layer documentation: metric types (simple, ratio, derived, cumulative)." ;
+    dct:title "Metric Type"@en ;
+    skos:hasTopConcept kv:BaseMetric,
+        kv:CumulativeMetric,
+        kv:DerivedMetric,
+        kv:RatioMetric,
+        kv:SimpleMetric .
+
+kv:DivisionScheme a skos:ConceptScheme ;
+    rdfs:label "Division"@en ;
+    dct:description "Konfusio's divisions. Each division keeps its own definitions of a KPI."@en ;
+    dct:title "Division"@en ;
+    skos:hasTopConcept kv:CommercialDivision,
+        kv:DataAnalyticsDivision,
+        kv:FinanceDivision,
+        kv:MarketingDivision,
+        kv:OperationsDivision,
+        kv:PeopleDivision,
+        kv:ProductDivision,
+        kv:RiskComplianceDivision .
+
+kv:CategoryScheme a skos:ConceptScheme ;
+    rdfs:label "KPI Category"@en ;
+    dct:created "2026-11-11"^^xsd:date ;
+    dct:description "What a KPI is about: the four Balanced Scorecard perspectives, each divided into themes. Every definition gets one or two themes; its perspective follows from skos:broader."@en ;
+    dct:source "Kaplan, R. S. and Norton, D. P. (1992). The Balanced Scorecard: Measures That Drive Performance. Harvard Business Review 70(1), 71-79." ;
+    dct:title "KPI Category"@en ;
+    skos:hasTopConcept kv:CustomerPerspective,
+        kv:FinancialPerspective,
+        kv:InternalProcessPerspective,
+        kv:LearningGrowthPerspective .
+
+kv:BusinessLineScheme a skos:ConceptScheme ;
+    rdfs:label "Business line"@en ;
+    dct:created "2026-11-11"^^xsd:date ;
+    dct:description "Konfusio's lines of business, the industries a KPI applies to. Group-wide covers KPIs not tied to one line."@en ;
+    dct:source "Executive Office of the President, Office of Management and Budget (2022). North American Industry Classification System, United States, 2022. Codes checked against the US Census Bureau's 2022 NAICS code list and 2022-to-2017 concordance (census.gov/naics)." ;
+    dct:title "Business line"@en ;
+    skos:hasTopConcept kv:Banking,
+        kv:FoodToGo,
+        kv:GroupWide,
+        kv:Insurance,
+        kv:Membership,
+        kv:Mobile,
+        kv:Online,
+        kv:OwnBrandProduction,
+        kv:Property,
+        kv:Stores .
+
+kv:Revenue a skos:Concept ;
+    skos:altLabel "Income"@en,
+        "Sales"@en,
+        "Turnover"@en ;
+    skos:broader kv:FinancialPerspective ;
+    skos:definition "Measures of money earned from selling goods and services and of the sales behind it: revenue, sales, turnover, orders and order value, interest income, and the profit or net income left after costs."@en ;
+    skos:inScheme kv:CategoryScheme ;
+    skos:prefLabel "Revenue"@en ;
+    skos:scopeNote "Includes profit and net income, and order counts as a measure of sales volume. Spend and expense amounts belong to Cost."@en .
+
+kv:GroupWide a skos:Concept ;
+    skos:altLabel "All Business Lines"@en,
+        "Corporate"@en,
+        "Group"@en ;
+    skos:closeMatch <https://www.census.gov/naics/?input=551114&year=2022&details=551114> ;
+    skos:definition "KPIs of the group as a whole rather than one line of business: group finance and accounting, corporate functions, marketing, human resources and the shared supply chain."@en ;
+    skos:inScheme kv:BusinessLineScheme ;
+    skos:notation "551114"^^kv:NAICS2022 ;
+    skos:prefLabel "Group-wide"@en ;
+    skos:scopeNote "Use when a KPI covers several business lines or none in particular."@en ;
+    skos:topConceptOf kv:BusinessLineScheme .
+
+kv:KpiGlossary a skos:ConceptScheme ;
+    rdfs:label "KPI Glossary"@en ;
+    dct:description "One concept per KPI: its name, the names divisions use for it, its subjects and its lineage."@en ;
+    dct:title "KPI Glossary"@en ;
+    skos:hasTopConcept kpi:accounts-payable-due,
+        kpi:accounts-receivable-outstanding,
+        kpi:active-users,
+        kpi:advertising-spend,
+        kpi:atopu,
+        kpi:capital-expenditure,
+        kpi:claims-settled,
+        kpi:cumulative-revenue,
+        kpi:customer-churn-rate,
+        kpi:customer-experience-rating,
+        kpi:customers-with-orders,
+        kpi:digital-marketing-budget,
+        kpi:employee-engagement-score,
+        kpi:employee-satisfaction-index,
+        kpi:facility-operating-costs,
+        kpi:food-orders,
+        kpi:food-revenue,
+        kpi:food-revenue-pct,
+        kpi:food-safety-incident-rate,
+        kpi:freight-costs,
+        kpi:gross-margin-pct,
+        kpi:gross-product-revenue,
+        kpi:interest-income,
+        kpi:inventory-amount,
+        kpi:inventory-turnover,
+        kpi:investment-amount,
+        kpi:invoice-amount,
+        kpi:large-orders,
+        kpi:loan-default-rate,
+        kpi:median-revenue,
+        kpi:net-income,
+        kpi:net-product-revenue,
+        kpi:net-promoter-score,
+        kpi:new-customers,
+        kpi:operating-expenses,
+        kpi:operational-efficiency-ratio,
+        kpi:order-cost,
+        kpi:order-gross-profit,
+        kpi:order-total,
+        kpi:orders,
+        kpi:orders-last-7-days,
+        kpi:portfolio-equity,
+        kpi:product-revenue,
+        kpi:productivity-rate,
+        kpi:project-net-income,
+        kpi:quick-ratio,
+        kpi:resource-utilization-rate,
+        kpi:revenue-growth-mom,
+        kpi:sales-revenue,
+        kpi:shipping-expenses,
+        kpi:staff-wellbeing-index,
+        kpi:tax-liability,
+        kpi:total-equity,
+        kpi:total-liabilities,
+        kpi:total-marketing-expenditure,
+        kpi:total-product-sales,
+        kpi:total-revenue,
+        kpi:turnover,
+        kpi:website-traffic .
+
