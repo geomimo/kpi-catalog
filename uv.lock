@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -1094,6 +1094,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
+    { name = "skosify" },
 ]
 
 [package.metadata]
@@ -1111,7 +1112,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+dev = [
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "skosify", specifier = ">=2.3.0" },
+]
 
 [[package]]
 name = "lark"
@@ -2276,6 +2280,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz", hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81", size = 34031, upload-time = "2024-12-04T17:35:28.174Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
+]
+
+[[package]]
+name = "skosify"
+version = "2.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "rdflib" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c7/61/066294d0711ddf554e67e8185006b9e67530e59f11f96a3e9120ac3ff148/skosify-2.3.0.tar.gz", hash = "sha256:012beee78f23038edbb5783f7163afb3fedd2d8a0b68cfc2408566df59bb5611", size = 25631, upload-time = "2021-08-31T10:51:52.158Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b6/5f/8bb413d47d091d7f0ee3940a7429daf82a54a68a89ca3f295b8e7b8d48fb/skosify-2.3.0-py2.py3-none-any.whl", hash = "sha256:c147043c2abe9ca64489eca0f8a5ca891b84118d298027e40287bdd6819668d4", size = 23012, upload-time = "2021-08-31T10:51:50.597Z" },
 ]
 
 [[package]]

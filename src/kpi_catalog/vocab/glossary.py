@@ -22,7 +22,7 @@ import sqlite3
 from collections import defaultdict
 from dataclasses import dataclass
 
-from rdflib import RDF, Graph, Literal, Namespace, URIRef
+from rdflib import RDF, RDFS, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, SKOS
 
 from kpi_catalog.vocab.skos import KV, effective_vocab
@@ -60,6 +60,7 @@ def _new_graph() -> Graph:
 def _scheme(g: Graph, scheme: URIRef, title: str, description: str) -> None:
     g.add((scheme, RDF.type, SKOS.ConceptScheme))
     g.add((scheme, DCTERMS.title, Literal(title, lang="en")))
+    g.add((scheme, RDFS.label, Literal(title, lang="en")))  # Skosify (V5) reads only this one
     g.add((scheme, DCTERMS.description, Literal(description, lang="en")))
 
 

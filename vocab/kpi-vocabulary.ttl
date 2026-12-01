@@ -10,6 +10,7 @@
 # Conventions (checked by tests/test_vocabulary.py):
 #   - Local names are stable identifiers, like the seed IDs: never rename them once something uses them.
 #   - Every concept has one prefLabel@en, one skos:definition@en and exactly one skos:inScheme.
+#   - Every scheme has its title twice, as dct:title and as rdfs:label (Skosify only reads the label; tests/test_skosify.py).
 #   - Hierarchies are written in both directions (broader AND narrower, topConceptOf AND hasTopConcept),
 #     because rdflib does not infer inverses.
 #   - Each theme has exactly one broader perspective (no polyhierarchy), so the perspective of a theme is
@@ -79,6 +80,7 @@ kv:cumulativeOf a rdf:Property ;
 
 kv:CategoryScheme a skos:ConceptScheme ;
     dct:title "KPI Category"@en ;
+    rdfs:label "KPI Category"@en ;
     dct:description "What a KPI is about: the four Balanced Scorecard perspectives, each divided into themes. Every definition gets one or two themes; its perspective follows from skos:broader."@en ;
     dct:source "Kaplan, R. S. and Norton, D. P. (1992). The Balanced Scorecard: Measures That Drive Performance. Harvard Business Review 70(1), 71-79." ;
     dct:created "2026-11-11"^^xsd:date ;
@@ -231,6 +233,7 @@ kv:Workforce a skos:Concept ;
 
 kv:BusinessLineScheme a skos:ConceptScheme ;
     dct:title "Business line"@en ;
+    rdfs:label "Business line"@en ;
     dct:description "Konfusio's lines of business, the industries a KPI applies to. Group-wide covers KPIs not tied to one line."@en ;
     dct:source "Executive Office of the President, Office of Management and Budget (2022). North American Industry Classification System, United States, 2022. Codes checked against the US Census Bureau's 2022 NAICS code list and 2022-to-2017 concordance (census.gov/naics)." ;
     dct:created "2026-11-11"^^xsd:date ;
@@ -338,6 +341,7 @@ kv:GroupWide a skos:Concept ;
 
 kv:MeasureTypeScheme a skos:ConceptScheme ;
     dct:title "Measure Type"@en ;
+    rdfs:label "Measure Type"@en ;
     dct:description "The kind of number a KPI definition gives, derived from its unit."@en ;
     dct:created "2026-11-11"^^xsd:date ;
     skos:hasTopConcept kv:MonetaryAmount, kv:Percentage, kv:Ratio, kv:Count, kv:Score .
@@ -385,6 +389,7 @@ kv:Score a skos:Concept ;
 
 kv:MetricTypeScheme a skos:ConceptScheme ;
     dct:title "Metric Type"@en ;
+    rdfs:label "Metric Type"@en ;
     dct:description "How a KPI is computed, using the metric types of the dbt Semantic Layer plus base for definitions without a recorded formula."@en ;
     dct:source "dbt Labs, dbt Semantic Layer documentation: metric types (simple, ratio, derived, cumulative)." ;
     dct:created "2026-11-11"^^xsd:date ;

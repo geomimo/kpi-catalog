@@ -98,7 +98,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Generate the Division and KPI Glossary schemes from the database (altLabels from `display_name`, `dct:subject`, lineage properties), plus an altLabel lookup for search expansion (W5). Done when: rdflib parses the combined vocabulary and "Stock Turnover Rate" resolves to Inventory Turnover.
 - [x] **M4 · Unit check (T3)** · by 1 Dec · F9, §6 · needs M2, V3 · *done 15 Nov: neighbour vote (5 nearest definitions, ≥ 80%); Operating Expenses flagged at 100%; the 3 other flags reviewed and logged as C10*
   - Done when: *Operating Expenses* gets a `unit_mismatch` flag, and every other mismatch has been reviewed and logged in the quality log.
-- [ ] **V5 · Validate the vocabulary** · by 3 Dec · §5 · needs V4
+- [x] **V5 · Validate the vocabulary** · by 3 Dec · §5 · needs V4 · *done 1 Dec: Skosify: no errors, one explained warning (`reports/vocab_validation.md`, `tests/test_skosify.py`); SKOS Play trees of KPI Category and KPI Glossary in `reports/figures/`*
   - Done when: Skosify or SKOS Play reports no errors (any remaining warnings are explained), and its visualizations are saved as report figures.
 - [x] **M5 · ML evaluation** · by 3 Dec · §6 · needs M2, M3 · *done 15 Nov: T1 85.0% / macro-F1 0.707 (keyword 57.5%, majority 37.5%); T2 48.1% / 0.506 (majority 46.9% / 0.071); `τ_min` tuned to 0.54; T2 fallback measured, not adopted*
   - `ml/evaluate.py`: accuracy and macro-F1 per task (T1 at theme and perspective level) against majority-class and keyword baselines; tune `τ_min`. Done when: the script generates `reports/ml_eval.md`.
