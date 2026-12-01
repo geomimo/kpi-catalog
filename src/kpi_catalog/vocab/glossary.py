@@ -15,9 +15,9 @@ submitted. A KPI whose definitions are all drafts has no glossary concept yet.
 
 Two kinds of change made in the app are applied to the generated concepts (V6): altLabels added through
 `vocab_label_edits` (promoted community tags, W16) and the Admin's decisions on `possible_synonym` flags (W17).
-A merged pair keeps both concepts: each gets the other's name as altLabel, and `skos:exactMatch` links them. A pair
-marked as related gets `skos:related`. Each decision counts for its own pair only. `skos:exactMatch` is transitive,
-so a SKOS reader may chain merges (A = B, B = C); we write no altLabels along such a chain.
+A merged pair keeps both concepts: each gets the other's name as altLabel, and `skos:closeMatch` links them. A pair
+marked as related gets `skos:related`. Each decision counts for its own pair only: `skos:closeMatch` isn't transitive, as
+`skos:exactMatch` is, so merging A with B and B with C doesn't make A and C the same.
 
 `combined(con)` is the whole vocabulary; `label_index(g)` maps every pref- and altLabel to its concepts, for search
 expansion (W5) and the vocabulary browser (W9).
@@ -172,7 +172,7 @@ def apply_synonym_decisions(con: sqlite3.Connection, g: Graph) -> None:
     for a, b in pairs["merged"]:
         for c, other in ((a, b), (b, a)):
             _add_alt_label(g, c, str(g.value(other, SKOS.prefLabel)))
-            g.add((c, SKOS.exactMatch, other))
+            g.add((c, SKOS.closeMatch, other))
     for a, b in pairs["related"] - pairs["merged"]:
         g.add((a, SKOS.related, b))
         g.add((b, SKOS.related, a))

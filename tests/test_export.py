@@ -66,7 +66,7 @@ def test_merge_gives_each_concept_the_others_name(con):
     flag(con, TOTAL_DEF, PRODUCT_DEF, "merged")
     g = parsed(con)
     assert "Product Revenue" in alts(g, TOTAL) and "Total Revenue" in alts(g, PRODUCT)
-    assert set(g.subject_objects(SKOS.exactMatch)) >= {(TOTAL, PRODUCT), (PRODUCT, TOTAL)}
+    assert set(g.subject_objects(SKOS.closeMatch)) >= {(TOTAL, PRODUCT), (PRODUCT, TOTAL)}
     assert set(before) < set(g) and len(g) == len(before) + 4  # nothing else changes
     assert {m.uri for m in gl.label_index(g)["total revenue"]} == {str(TOTAL), str(PRODUCT)}
 
@@ -75,7 +75,10 @@ def test_merges_apply_to_their_own_pair_only(con):
     flag(con, TOTAL_DEF, PRODUCT_DEF, "merged", 1)
     flag(con, PRODUCT_DEF, SALES_DEF, "merged", 2)
     g = parsed(con)
-    assert (TOTAL, SKOS.exactMatch, SALES) not in g
+    assert (TOTAL, SKOS.closeMatch, SALES) not in g
+    inferred = skosify(g, infer=True)  # nor for a SKOS reader: exactMatch would chain the two merges
+    assert (TOTAL, SKOS.closeMatch, PRODUCT) in inferred and (TOTAL, SKOS.closeMatch, SALES) not in inferred
+    assert (TOTAL, SKOS.exactMatch, None) not in inferred
     assert "Sales Revenue" not in alts(g, TOTAL)
 
 
@@ -90,7 +93,7 @@ def test_merge_wins_over_related(con):
     flag(con, TOTAL_DEF, PRODUCT_DEF, "related", 1)
     flag(con, PRODUCT_DEF, TOTAL_DEF, "merged", 2)
     g = parsed(con)
-    assert (TOTAL, SKOS.exactMatch, PRODUCT) in g
+    assert (TOTAL, SKOS.closeMatch, PRODUCT) in g
     assert (TOTAL, SKOS.related, PRODUCT) not in g and (PRODUCT, SKOS.related, TOTAL) not in g
 
 
@@ -170,7 +173,7 @@ def test_a_merge_in_the_app_shows_in_browser_and_search(con, path):
         s["user_id"] = NOAH
     client.post("/governance/flags/resolve", data={"flag_id": "FLAG-TEST-1", "option": "merge"})
     page = client.get("/vocabulary/total-revenue").get_data(as_text=True)
-    assert '<dt>Exact match</dt><dd><a href="/vocabulary/product-revenue">Product Revenue</a>' in page
+    assert '<dt>Close match</dt><dd><a href="/vocabulary/product-revenue">Product Revenue</a>' in page
     assert "synonym “Total Revenue” of Product Revenue" in client.get("/kpis?q=total revenue").get_data(as_text=True)
     stores = client.get("/vocabulary/Stores").get_data(as_text=True)
     assert 'target="_blank">https://' in stores
