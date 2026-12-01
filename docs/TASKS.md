@@ -116,7 +116,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: definitions are grouped by division with every field, official tags show as chips grouped by facet (ML ones marked "auto", with the confidence on hover), and community tags sit in their own row with counts.
 - [x] **W7 · Lineage, used-in, versions, review history** · by 3 Dec · F6, F7 · needs W6 · versions and history are cut #5 · *done 15 Nov: Dependencies, Usage and History tabs; ATOPU and the Flash Report checked in `tests/test_kpis.py`; 22 Nov: Dependencies tab draws the lineage as a diagram*
   - Done when: ATOPU shows that Finance's version divides Finance turnover by Product active users, and the Finance Weekly Flash Report appears under "used in".
-- [ ] **W8 · Divergence panel** · by 3 Dec · F5 · needs W6 · *(in progress): banner "Divisions define this KPI differently" from open `definitions_diverge` flags and the compare page are built; tested with a hand-inserted flag, but the built database has no flags yet, so Turnover shows no warning; "similar KPIs" missing*
+- [ ] **W8 · Divergence panel** · by 3 Dec · F5 · needs W6 · *(in progress): banner "Divisions define this KPI differently" from open `definitions_diverge` flags and the compare page are built; since M7 (1 Dec) the built database has flags and Turnover shows the warning; "similar KPIs" missing*
   - Use a few hand-inserted `similarity_flags` rows until M7 lands. Done when: Turnover shows a "definitions diverge" warning.
 - [x] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4 · *done 22 Nov: `/vocabulary` tree, concept pages, search; all six schemes, the KPI Glossary from V4*
   - Done when: `/vocabulary` lists the schemes, and each concept page shows its definition, broader, narrower and related concepts, and the definitions tagged with it.
@@ -135,7 +135,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ## Workflows · 4–12 Dec
 
 ### George
-- [ ] **M7 · Similarity flags** · by 7 Dec · F9, §6, §14 Q3 · needs M2
+- [x] **M7 · Similarity flags** · by 7 Dec · F9, §6, §14 Q3 · needs M2 · *done 1 Dec: 11 synonym and 11 divergence flags, every expected hit, false friend not flagged (0.573); `τ_high` = `τ_low` = 0.74; divergence also by differing formulas; `tests/test_similarity.py`*
   - `ml/similarity.py`: `possible_synonym` (above `τ_high`) and `definitions_diverge` (below `τ_low`). Done when: the expected hits listed in §6 are flagged, the false friend (*Inventory Amount* vs *Investment Amount*) is not, and the thresholds are recorded.
 - [ ] **M8 · Suggestions for new submissions** · by 8 Dec · F10, §6 · needs M2, M7
   - One function the editor calls, `ml/suggest.py: suggest_for_definition(form)` (interface fixed 16 Nov, stub until now): theme and business-line suggestions, the measure type from the unit, and "a similar KPI already exists". It encodes only the new text, built like the batch's input (`tagger.definition_input`). Done when: W11 can call it and Katerina's scenario draft gets the near-duplicate warning (UC4).
@@ -158,7 +158,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: a Curator (own division) or the Admin (all divisions) can accept, change or reject "auto" tags, lowest confidence first, and rejected tags are hidden.
 - [ ] **W16 · Community-tag promotion and TTL export button** · by 12 Dec · F15 · needs W14, V6 · cut #4
   - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it, and the export contains the new label.
-- [ ] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2 · *(in progress): dashboard and every resolve option built on 22 Nov, Operating Expenses fixable; conflicts and duplicates only tested with hand-inserted flags until M7*
+- [ ] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2 · *(in progress): dashboard and every resolve option built on 22 Nov, Operating Expenses fixable; since M7 (1 Dec) conflicts and duplicates come from the build; tick once each flag type is resolved on real flags*
   - Done when: Noah can merge, relate, dismiss or mark each flag fixed, including fixing the *Operating Expenses* unit.
 - [ ] **W20 · Supersede a definition in the app** · Liam · by 12 Dec · F7, §4.5, §14 Q7 · needs W11, W13 · cut #5
   - The PRD shows `approved → deprecated (superseded_by_id)`, but no task builds it. First settle §14 Q7. Done when: either a Curator can submit a new version of an approved definition, and approving it deprecates the old one and moves its dashboard links, lineage and community tags to the new one (the same rule as `test_nothing_links_to_a_superseded_definition`); or Q7 decides versioning stays seed-only and this task is dropped.

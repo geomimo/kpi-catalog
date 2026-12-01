@@ -2,8 +2,8 @@
 
 Tabs: Conflicts (definitions_diverge), Duplicates (possible_synonym), Inconsistencies (unit_mismatch) and Tags (ML)
 (a per-division summary that links to the validation queue). A side panel (?flag=) resolves one open flag; each
-option maps onto an existing flag status, and "Fix unit" also corrects the definition's unit. Conflicts and
-Duplicates stay empty until similarity detection (M7) runs; the unit flags come from `kpi-catalog build` (M4).
+option maps onto an existing flag status, and "Fix unit" also corrects the definition's unit. The flags come from
+`kpi-catalog build` (units M4, conflicts and duplicates M7).
 """
 
 from pathlib import Path
@@ -14,7 +14,7 @@ from flask import abort, current_app, flash, redirect, render_template, request,
 from kpi_catalog.auth import current_user, require
 from kpi_catalog.db import get_db, index_definition
 from kpi_catalog.fields import UNITS
-from kpi_catalog.ml import tagger
+from kpi_catalog.ml import similarity, tagger
 from kpi_catalog.vocab import skos
 from kpi_catalog.web.editor import _now
 
@@ -25,8 +25,8 @@ TABS = {
     "tags": ("Tags (ML)", None),
 }
 EMPTY = {
-    "conflicts": "No conflicts detected yet. They appear once similarity detection runs.",
-    "duplicates": "No duplicates detected yet. They appear once similarity detection runs.",
+    "conflicts": "No open conflicts. Similarity detection runs with `kpi-catalog build`.",
+    "duplicates": "No open duplicates. Similarity detection runs with `kpi-catalog build`.",
     "inconsistencies": "No unit inconsistencies. The unit check runs with `kpi-catalog build`.",
 }
 # Resolve options per flag type: (key, label, resulting flag status).
@@ -46,7 +46,8 @@ MAX_COMMENT = 2000
 FLAG_SQL = """
     SELECT f.flag_id, f.type, f.score, f.status, f.resolved_at, f.resolution_comment,
            ru.full_name AS resolved_by_name,
-           a.definition_id AS a_id, a.display_name AS a_name, a.unit AS a_unit, ka.name AS a_kpi, ka.slug AS a_slug,
+           a.definition_id AS a_id, a.display_name AS a_name, a.unit AS a_unit,
+           a.formula AS a_formula, b.formula AS b_formula, ka.name AS a_kpi, ka.slug AS a_slug,
            va.name AS a_division,
            b.definition_id AS b_id, b.display_name AS b_name, kb.name AS b_kpi, kb.slug AS b_slug,
            vb.name AS b_division
@@ -62,9 +63,10 @@ FLAG_SQL = """
 
 
 def flags(con, flag_type: str, resolved: bool) -> list[dict]:
-    rows = con.execute(FLAG_SQL + " WHERE f.type = ? AND (f.status = 'open') = ? ORDER BY f.score DESC, f.flag_id",
+    order = "ASC" if flag_type == "definitions_diverge" else "DESC"  # the clearest case first
+    rows = con.execute(FLAG_SQL + f" WHERE f.type = ? AND (f.status = 'open') = ? ORDER BY f.score {order}, f.flag_id",
                        (flag_type, not resolved))
-    return [dict(r) for r in rows]
+    return [{**dict(r), "formulas_differ": similarity.formulas_differ(r["a_formula"], r["b_formula"])} for r in rows]
 
 
 def predicted_measure_type(con, definition_id: str) -> tuple[str | None, str | None, float | None]:

@@ -7,7 +7,7 @@ import pytest
 from test_tagger import fake_encode
 
 from kpi_catalog import cli, db
-from kpi_catalog.ml import tagger
+from kpi_catalog.ml import similarity, tagger
 from kpi_catalog.vocab import skos
 from kpi_catalog.web import create_app
 
@@ -15,8 +15,8 @@ from kpi_catalog.web import create_app
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     path = tmp_path_factory.mktemp("build") / "catalog.sqlite"
-    counts, mismatches = cli.build(path, encode=fake_encode)
-    return path, counts, mismatches
+    counts, mismatches, similar = cli.build(path, encode=fake_encode)
+    return path, counts, mismatches, similar
 
 
 @pytest.fixture
@@ -52,6 +52,17 @@ def test_build_tags_every_live_definition(built, con):
 def test_build_runs_the_unit_check(built, con):
     flagged = {r[0] for r in con.execute("SELECT a_definition_id FROM similarity_flags WHERE type = 'unit_mismatch'")}
     assert flagged == {m["definition_id"] for m in built[2]}
+
+
+def test_build_raises_the_similarity_flags(built, con):
+    """The ids of M7's flags; which pairs the real model flags is in PRD §6."""
+    rows = {r[0] for r in con.execute("SELECT flag_id FROM similarity_flags WHERE type <> 'unit_mismatch'")}
+    assert rows == {similarity.flag_id(f["type"], f["a"], f["b"]) for f in built[3]}
+    # formulas decide these, whatever the encoder says
+    kpis = {r[0] for r in con.execute("SELECT k.slug FROM similarity_flags f JOIN definitions d"
+                                      " ON d.definition_id = f.a_definition_id JOIN kpis k USING (kpi_id)"
+                                      " WHERE f.type = 'definitions_diverge'")}
+    assert {"turnover", "active-users", "atopu", "gross-margin-pct"} <= kpis
 
 
 def test_search_index_includes_ml_tags(con):

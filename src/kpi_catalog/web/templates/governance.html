@@ -51,7 +51,7 @@
             {% if f.type == "definitions_diverge" %}
             <td>{{ kpi_link(f.a_slug, f.a_kpi) }}</td>
             <td>Divisions define it differently</td>
-            <td><span class="chip">{{ f.a_division }}</span> vs <span class="chip">{{ f.b_division }}</span> <span class="muted small">similarity {{ "%.2f"|format(f.score) }}</span></td>
+            <td><span class="chip">{{ f.a_division }}</span> vs <span class="chip">{{ f.b_division }}</span> <span class="muted small">similarity {{ "%.2f"|format(f.score) }}{% if f.formulas_differ %}, formulas differ{% endif %}</span></td>
             {% elif f.type == "possible_synonym" %}
             <td>{{ kpi_link(f.a_slug, f.a_kpi) }}</td>
             <td>Possible duplicate</td>

@@ -167,7 +167,7 @@ def related_kpis(con: sqlite3.Connection, kpi_id: str, def_ids: list[str]) -> li
 
 
 def diverges(con: sqlite3.Connection, def_ids: list[str]) -> bool:
-    """True if an open "definitions_diverge" flag (PRD §4.4; from M7, hand-inserted until then) involves one of
+    """True if an open "definitions_diverge" flag (PRD §4.4, raised by M7) involves one of
     these definitions."""
     if not def_ids:
         return False

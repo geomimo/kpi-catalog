@@ -3,8 +3,8 @@
     uv run kpi-catalog build [--db instance/catalog.sqlite]
 
 `build` (M6) goes from data/seed/ to the database the app runs on: schema.sql, the seed, the official tags and the
-search index (`db.build`), then the ML batch (`tagger.run`: T1/T2 tags, T3 unit check, search index again). The old
-database is deleted first, so definitions made in the app are lost. The similarity flags (M7) join the batch here.
+search index (`db.build`), then the ML batch (`tagger.run`: T1/T2 tags, T3 unit check, similarity flags, search index
+again). The old database is deleted first, so definitions made in the app are lost.
 """
 
 import argparse

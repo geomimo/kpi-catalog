@@ -38,6 +38,8 @@ def tagged_db(tmp_path_factory):
     cli.build(path, encode=fake_encode)
     con = db.connect(path)
     with con:
+        # M7's flags depend on the (fake) encoder; the tests insert the ones they need
+        con.execute("DELETE FROM similarity_flags WHERE type <> 'unit_mismatch'")
         con.execute("INSERT OR IGNORE INTO similarity_flags (flag_id, type, a_definition_id, b_definition_id, score,"
                     " status) VALUES (?, 'unit_mismatch', ?, NULL, 1.0, 'open')", (tagger.unit_flag_id(OPEX), OPEX))
     con.close()
@@ -282,7 +284,7 @@ def test_inconsistencies_list_operating_expenses(site):
     site.login(NOAH)
     page = site.get("/governance/flags?tab=inconsistencies")
     assert "Operating Expenses" in page and "Recorded <strong>score</strong>" in page
-    assert "No conflicts detected yet" in site.get("/governance/flags?tab=conflicts")
+    assert "No open conflicts" in site.get("/governance/flags?tab=conflicts")
     panel = site.get(f"/governance/flags?tab=inconsistencies&flag={tagger.unit_flag_id(OPEX)}")
     assert "Resolve Inconsistency" in panel and 'value="fix_unit"' in panel
 

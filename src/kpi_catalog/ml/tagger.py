@@ -16,8 +16,8 @@ type other than the one the definition's own unit gives, it gets an open `unit_m
 its score. Comparing the text with the Measure Type concepts directly was tried first and rejected: MiniLM
 captures what a text is about, not what kind of number it gives, so it flagged 33 of 107 definitions (PRD §6).
 
-`run` does all of it on a built database (tagging, unit check, then the search index again, so search sees the
-new tags). `uv run kpi-catalog build` builds the database from the seed and calls it (M6); this module's command
+`run` does all of it on a built database (tagging, unit check, the similarity flags of `ml/similarity.py`, then the
+search index again, so search sees the new tags). `uv run kpi-catalog build` builds the database from the seed and calls it (M6); this module's command
 re-tags an existing database, e.g. after definitions were added in the app:
 
     uv run python -m kpi_catalog.ml.tagger [--db instance/catalog.sqlite]
@@ -34,6 +34,7 @@ from pathlib import Path
 import numpy as np
 
 from kpi_catalog import db
+from kpi_catalog.ml import similarity
 from kpi_catalog.vocab import skos
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -156,24 +157,33 @@ def check_units(con: sqlite3.Connection, ids: Sequence[str], vectors: np.ndarray
     return found
 
 
-def run(con: sqlite3.Connection, encode: Encoder, embeddings: Path, g=None) -> tuple[dict[str, Counter], list[dict]]:
-    """The whole ML batch on a built database: T1/T2 tags, the T3 unit check, then the search index again (its
-    tag labels now include the ML tags). The embeddings are saved to `embeddings` (+ `.ids.txt`). Returns the tag
-    counts per facet and the unit mismatches."""
+def run(con: sqlite3.Connection, encode: Encoder, embeddings: Path,
+        g=None) -> tuple[dict[str, Counter], list[dict], list[dict]]:
+    """The whole ML batch on a built database: T1/T2 tags, the T3 unit check, the similarity flags (M7), then the
+    search index again (its tag labels now include the ML tags). The embeddings are saved to `embeddings` (+
+    `.ids.txt`). Returns the tag counts per facet, the unit mismatches and the open similarity flags."""
     g = g if g is not None else skos.effective_vocab(con)
     counts = tag(con, encode, g, embeddings=embeddings)
-    mismatches = check_units(con, *load_embeddings(embeddings), g)
+    ids, vectors = load_embeddings(embeddings)
+    mismatches = check_units(con, ids, vectors, g)
+    similar = similarity.flag_similar(con, ids, vectors)
     db.build_search_index(con)
-    return counts, mismatches
+    return counts, mismatches, similar
 
 
-def report(counts: dict[str, Counter], mismatches: list[dict]) -> None:
+def report(counts: dict[str, Counter], mismatches: list[dict], similar: list[dict]) -> None:
     for facet, c in counts.items():
         print(f"{facet}: {sum(c.values())} auto tags; {dict(c.most_common())}")
     print(f"unit check: {len(mismatches)} unit_mismatch flag(s)")
     for f in mismatches:
         print(f"  {f['definition_id']}: unit {f['unit']} ({f['measure_type']}), neighbours say {f['predicted']}"
               f" ({f['share']:.0%})")
+    for flag_type in similarity.PREFIX:
+        found = [f for f in similar if f["type"] == flag_type]
+        print(f"{flag_type}: {len(found)} open flag(s)")
+        for f in sorted(found, key=lambda f: f["score"], reverse=flag_type == "possible_synonym"):
+            why = "" if flag_type == "possible_synonym" or f["low_similarity"] else " (formulas differ)"
+            print(f"  {f['a']} ~ {f['b']}: {f['score']:.3f}{why}")
 
 
 def main(argv: list[str] | None = None) -> int:
