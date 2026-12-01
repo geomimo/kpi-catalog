@@ -118,7 +118,11 @@ def concept(g: Graph, uri) -> dict:
         "alt_labels": sorted({str(a) for a in g.objects(uri, SKOS.altLabel)}, key=str.casefold),
         "notations": sorted((str(n), local_id(n.datatype) if getattr(n, "datatype", None) else None)
                             for n in g.objects(uri, SKOS.notation)),
-        "matches": sorted((name, str(o)) for p, name in MATCHES.items() for o in g.objects(uri, p)),
+        # our own concepts (merged synonyms) link to their page, external ones (NAICS) to their URI
+        "matches": sorted(((name, ref(g, o) if (o, RDF.type, SKOS.Concept) in g
+                            else {"id": None, "label": str(o), "uri": str(o)})
+                           for p, name in MATCHES.items() for o in g.objects(uri, p)),
+                          key=lambda m: (m[0], m[1]["label"].casefold())),
         "related": sorted(related, key=lambda r: (r["relation"], r["label"].casefold())),
         "subjects": _sorted_refs(g, g.objects(uri, DCTERMS.subject)),
         "ancestors": ancestors(g, uri),

@@ -73,7 +73,7 @@
       {% if selected.narrower %}<dt>Narrower terms</dt><dd class="chips">{% for c in selected.narrower %}{{ concept_chip(c) }}{% endfor %}</dd>{% endif %}
       {% if selected.alt_labels %}<dt>Synonyms</dt><dd class="chips">{% for a in selected.alt_labels %}<span class="chip chip-outline">{{ a }}</span>{% endfor %}</dd>{% endif %}
       {% if selected.notations %}<dt>Notation</dt><dd>{% for value, system in selected.notations %}<code>{{ value }}</code>{% if system %} <span class="muted small">{{ system }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
-      {% for name, url in selected.matches %}<dt>{{ name }}</dt><dd><a href="{{ url }}" rel="noopener" target="_blank">{{ url }}</a></dd>{% endfor %}
+      {% for name, m in selected.matches %}<dt>{{ name }}</dt><dd>{% if m.id %}<a href="{{ url_for('concept', concept_id=m.id) }}">{{ m.label }}</a>{% else %}<a href="{{ m.uri }}" rel="noopener" target="_blank">{{ m.uri }}</a>{% endif %}</dd>{% endfor %}
       {% if selected.related %}<dt>Related</dt><dd class="chips">{% for c in selected.related %}<a class="chip" href="{{ url_for('concept', concept_id=c.id) }}" title="{{ c.relation }}">{{ c.label }}{% if c.relation != "Related" %} <span class="muted small">{{ c.relation }}</span>{% endif %}</a>{% endfor %}</dd>{% endif %}
       {% if selected.subjects %}<dt>Subjects</dt><dd class="chips">{% for c in selected.subjects %}{{ concept_chip(c) }}{% endfor %}</dd>{% endif %}
     </dl>

@@ -139,7 +139,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - `ml/similarity.py`: `possible_synonym` (above `τ_high`) and `definitions_diverge` (below `τ_low`). Done when: the expected hits listed in §6 are flagged, the false friend (*Inventory Amount* vs *Investment Amount*) is not, and the thresholds are recorded.
 - [x] **M8 · Suggestions for new submissions** · by 8 Dec · F10, §6 · needs M2, M7 · *done 1 Dec: tags, measure type and the 5 closest definitions, "Check suggestions" button, rendered in the editor; Katerina's draft lists five Inventory Turnover definitions (0.60–0.54); `tests/test_suggest.py`*
   - One function the editor calls, `ml/suggest.py: suggest_for_definition(form)` (interface fixed 16 Nov, stub until now): theme and business-line suggestions, the measure type from the unit, and "a similar KPI already exists". It encodes only the new text, built like the batch's input (`tagger.definition_input`). Done when: W11 can call it and Katerina's scenario draft gets the near-duplicate warning (UC4).
-- [ ] **V6 · TTL export** · by 10 Dec · F15, §5 · needs V4
+- [x] **V6 · TTL export** · by 10 Dec · F15, §5 · needs V4 · *done 1 Dec: `kpi-catalog export`, `vocab/export.py`; merged and related synonym flags change the glossary; promoted labels tested with the `vocab_label_edits` rows W16 will write; `tests/test_export.py`*
   - Done when: it writes `vocab/kpi-vocabulary.export.ttl` from the database, including promoted and merged labels, and rdflib parses the result.
 - [ ] **P5 · OWL go/no-go** · 12 Dec · §5 (stretch S1), §14 Q5
   - Done when: the decision is in the PRD; if it is "go", S1 gets broken into tasks here.
@@ -157,7 +157,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [x] **W15 · ML tag validation queue** · by 12 Dec · F13 · needs W6, M2 · cut #3 · *done 22 Nov: `/curate/tags`, lowest confidence first, official tags only*
   - Done when: a Curator (own division) or the Admin (all divisions) can accept, change or reject "auto" tags, lowest confidence first, and rejected tags are hidden.
 - [ ] **W16 · Community-tag promotion and TTL export button** · by 12 Dec · F15 · needs W14, V6 · cut #4
-  - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it, and the export contains the new label.
+  - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it, and the export contains the new label. Write the altLabel as a `vocab_label_edits` row on the concept (`kpi:` or `kv:`); the button serves `vocab/export.turtle(con)`.
 - [ ] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2 · *(in progress): dashboard and every resolve option built on 22 Nov, Operating Expenses fixable; since M7 (1 Dec) conflicts and duplicates come from the build; tick once each flag type is resolved on real flags*
   - Done when: Noah can merge, relate, dismiss or mark each flag fixed, including fixing the *Operating Expenses* unit.
 - [ ] **W20 · Supersede a definition in the app** · Liam · by 12 Dec · F7, §4.5, §14 Q7 · needs W11, W13 · cut #5
@@ -202,7 +202,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [ ] **U8 · Report screenshots** · Ioanna · by 18 Dec · §8 success criteria · needs W19
   - Done when: every use-case step has a screenshot for the report and the slides.
 - [ ] **P6 · Fresh-clone check** · George + Liam · by 19 Dec · §11
-  - Done when: following the README on a fresh clone builds the database, runs the site, and produces the TTL and the annotated dataset.
+  - Done when: following the README on a fresh clone builds the database, runs the site, and produces the TTL and the annotated dataset; `vocab/kpi-vocabulary.export.ttl` is exported and committed.
 - [ ] **R10 · Presentation slides** · owner from P4 · by 19 Dec · §13
   - Done when: the slides cover the problem, the organization approaches and how they fit together, and the ML results, and lead into the live demo (U7).
 - [ ] **R11 · Demo rehearsal** · all · by 20 Dec · needs R10, U7

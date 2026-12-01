@@ -13,6 +13,12 @@ Only definitions in GLOSSARY_STATUSES count: every status except draft (decided 
 not the definition's content, so in-review and rejected names are synonyms too; drafts stay private until
 submitted. A KPI whose definitions are all drafts has no glossary concept yet.
 
+Two kinds of change made in the app are applied to the generated concepts (V6): altLabels added through
+`vocab_label_edits` (promoted community tags, W16) and the Admin's decisions on `possible_synonym` flags (W17).
+A merged pair keeps both concepts: each gets the other's name as altLabel, and `skos:exactMatch` links them. A pair
+marked as related gets `skos:related`. Each decision counts for its own pair only. `skos:exactMatch` is transitive,
+so a SKOS reader may chain merges (A = B, B = C); we write no altLabels along such a chain.
+
 `combined(con)` is the whole vocabulary; `label_index(g)` maps every pref- and altLabel to its concepts, for search
 expansion (W5) and the vocabulary browser (W9).
 """
@@ -25,7 +31,7 @@ from dataclasses import dataclass
 from rdflib import RDF, RDFS, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, SKOS
 
-from kpi_catalog.vocab.skos import KV, effective_vocab
+from kpi_catalog.vocab.skos import KV, _has_vocab_tables, apply_edit, effective_vocab
 
 KPI = Namespace("https://example.org/kpi-catalog/kpi/")
 GLOSSARY_STATUSES = ("approved", "deprecated", "in_review", "rejected")
@@ -128,11 +134,58 @@ def glossary_graph(con: sqlite3.Connection) -> Graph:
     return g
 
 
+def _add_alt_label(g: Graph, c: URIRef, label: str) -> None:
+    """Add an altLabel unless the concept already has the label, pref or alt, in any spelling of its case."""
+    if label.casefold() not in {str(l).casefold() for p in (SKOS.prefLabel, SKOS.altLabel) for l in g.objects(c, p)}:
+        g.add((c, SKOS.altLabel, Literal(label, lang="en")))
+
+
+def apply_label_edits(con: sqlite3.Connection, g: Graph) -> None:
+    """The altLabels added or removed in the app on KPI Glossary concepts, in order. A KPI without a concept (only
+    drafts) is skipped. Names and definitions come from the database, so only altLabels can be edited."""
+    if not _has_vocab_tables(con):  # a database built before W21
+        return
+    for e in con.execute("SELECT concept_uri, action, value FROM vocab_label_edits WHERE kind = 'alt_label'"
+                         " ORDER BY edit_id"):
+        c = URIRef(e["concept_uri"])
+        if (c, SKOS.inScheme, KV.KpiGlossary) not in g:
+            continue
+        if e["action"] == "add":
+            _add_alt_label(g, c, e["value"])
+        else:
+            apply_edit(g, "alt_label", "remove", c, e["value"])
+
+
+def apply_synonym_decisions(con: sqlite3.Connection, g: Graph) -> None:
+    """The resolved `possible_synonym` flags (merged, related) as links between the two KPIs' concepts. A merge wins
+    over "related" on the same pair. `definitions_diverge` flags are within one KPI, so they add nothing."""
+    pairs = {"merged": set(), "related": set()}
+    for r in con.execute("SELECT f.status, ka.slug AS a, kb.slug AS b FROM similarity_flags f"
+                         " JOIN definitions da ON da.definition_id = f.a_definition_id"
+                         " JOIN definitions db ON db.definition_id = f.b_definition_id"
+                         " JOIN kpis ka ON ka.kpi_id = da.kpi_id JOIN kpis kb ON kb.kpi_id = db.kpi_id"
+                         " WHERE f.type = 'possible_synonym' AND f.status IN ('merged', 'related')"
+                         "   AND ka.kpi_id <> kb.kpi_id"):
+        a, b = sorted((kpi_concept(r["a"]), kpi_concept(r["b"])))
+        if all((c, SKOS.inScheme, KV.KpiGlossary) in g for c in (a, b)):
+            pairs[r["status"]].add((a, b))
+    for a, b in pairs["merged"]:
+        for c, other in ((a, b), (b, a)):
+            _add_alt_label(g, c, str(g.value(other, SKOS.prefLabel)))
+            g.add((c, SKOS.exactMatch, other))
+    for a, b in pairs["related"] - pairs["merged"]:
+        g.add((a, SKOS.related, b))
+        g.add((b, SKOS.related, a))
+
+
 def combined(con: sqlite3.Connection, seed: Graph | None = None) -> Graph:
     """The whole vocabulary: the effective hand-authored schemes (TTL + app edits, `skos.effective_vocab`) plus the
-    Division and KPI Glossary schemes from `con`."""
+    Division and KPI Glossary schemes from `con`, with the app's changes to the glossary."""
     g = _new_graph()
-    for part in (seed if seed is not None else effective_vocab(con), divisions_graph(con), glossary_graph(con)):
+    glossary = glossary_graph(con)
+    apply_label_edits(con, glossary)
+    apply_synonym_decisions(con, glossary)
+    for part in (seed if seed is not None else effective_vocab(con), divisions_graph(con), glossary):
         g += part
     return g
 

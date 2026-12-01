@@ -139,7 +139,8 @@ def apply_edit(g: Graph, kind: str, action: str, concept: URIRef, value: str) ->
 def effective_vocab(con: sqlite3.Connection, vocab: Path = VOCAB) -> Graph:
     """The vocabulary the app uses everywhere (browser, tag pickers, search expansion, official tags, ML batch):
     the hand-authored TTL, plus the concepts added in the app (vocab_concepts), plus every change
-    (vocab_label_edits) applied in order. The TTL file itself is never changed; the export is V6."""
+    (vocab_label_edits) applied in order. Edits on KPI Glossary concepts are left to `glossary.combined`, which
+    generates those concepts. The TTL file itself is never changed; `vocab/export.py` writes the result (V6)."""
     g = Graph()
     g.bind("skos", SKOS)
     g.bind("kv", KV)
@@ -155,7 +156,8 @@ def effective_vocab(con: sqlite3.Connection, vocab: Path = VOCAB) -> Graph:
         g.add((uri, SKOS.definition, Literal(c[4], lang="en")))
         _set_broader(g, uri, URIRef(c[2]) if c[2] else None)
     for e in con.execute("SELECT concept_uri, kind, action, value FROM vocab_label_edits ORDER BY edit_id"):
-        apply_edit(g, e[1], e[2], URIRef(e[0]), e[3])
+        if (URIRef(e[0]), RDF.type, SKOS.Concept) in g:
+            apply_edit(g, e[1], e[2], URIRef(e[0]), e[3])
     return g
 
 

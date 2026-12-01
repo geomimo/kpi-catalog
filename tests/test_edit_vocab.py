@@ -362,4 +362,4 @@ def test_relationships(site, ttl_hash):
 def test_details_tab(site):
     site.login(KATERINA)
     page = site.get("/vocabulary/manage?tab=details")
-    assert skos.VOCAB.name in page and "kpi-catalog build" in page and "V6" in page
+    assert skos.VOCAB.name in page and "kpi-catalog build" in page and "kpi-catalog export" in page

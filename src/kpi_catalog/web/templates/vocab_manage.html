@@ -200,7 +200,7 @@
     <tbody>{% for s in all_schemes %}<tr><td><a href="{{ url_for('concept', concept_id=s.id) }}">{{ s.label }}</a></td><td>{{ s.count }}</td><td>{{ "Generated from the catalog" if s.generated else "vocab/" ~ vocab_file }}</td></tr>{% endfor %}</tbody>
   </table>
   <p>Changes made here: <strong>{{ app_concepts }}</strong> concept{{ "" if app_concepts == 1 else "s" }} added, <strong>{{ app_edits }}</strong> edit{{ "" if app_edits == 1 else "s" }} to labels, definitions, broader terms and relations. They live in the catalog database and are applied on top of <code>vocab/{{ vocab_file }}</code>, which the app never changes.</p>
-  <p class="muted">Every page, the tag pickers, search and the ML batch read the vocabulary with these changes applied. But <code>kpi-catalog build</code> starts from an empty database, so a rebuild drops them; keeping them needs the export to a TTL file (task V6).</p>
+  <p class="muted">Every page, the tag pickers, search and the ML batch read the vocabulary with these changes applied. But <code>kpi-catalog build</code> starts from an empty database, so a rebuild drops them. <code>kpi-catalog export</code> writes the vocabulary with these changes to a separate Turtle file; a rebuild doesn't read it back.</p>
 </div>
 {% endif %}
 {% endblock %}

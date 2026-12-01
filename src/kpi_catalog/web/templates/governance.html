@@ -106,7 +106,7 @@
         {% endif %}
         {% endfor %}
       </fieldset>
-      {% if selected.type == "possible_synonym" %}<p class="muted small">Merging records the decision; the KPI Glossary's alternative label is added when the vocabulary is exported.</p>{% endif %}
+      {% if selected.type == "possible_synonym" %}<p class="muted small">Merging keeps both KPIs: in the KPI Glossary each gets the other's name as a synonym. “Mark as related” links them.</p>{% endif %}
       <label for="comment">Comment <span class="hint">optional</span></label>
       <textarea id="comment" name="comment" rows="3"></textarea>
       <div class="form-actions">

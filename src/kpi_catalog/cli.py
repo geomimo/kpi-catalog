@@ -1,10 +1,13 @@
 """The `kpi-catalog` command (PRD §11).
 
     uv run kpi-catalog build [--db instance/catalog.sqlite]
+    uv run kpi-catalog export [--db instance/catalog.sqlite] [--out vocab/kpi-vocabulary.export.ttl]
 
 `build` (M6) goes from data/seed/ to the database the app runs on: schema.sql, the seed, the official tags and the
 search index (`db.build`), then the ML batch (`tagger.run`: T1/T2 tags, T3 unit check, similarity flags, search index
 again). The old database is deleted first, so definitions made in the app are lost.
+
+`export` (V6) writes the whole vocabulary, with the changes made in the app, to one Turtle file (`vocab/export.py`).
 """
 
 import argparse
@@ -13,6 +16,7 @@ from pathlib import Path
 
 from kpi_catalog import db
 from kpi_catalog.ml import tagger
+from kpi_catalog.vocab.export import EXPORT, export
 from kpigen.paths import SEED
 
 
@@ -28,12 +32,32 @@ def build(db_path: Path = db.DATABASE, encode: tagger.Encoder | None = None, see
         con.close()
 
 
+def run_export(db_path: Path, out: Path) -> int:
+    if not db_path.exists():  # sqlite3 would create an empty file
+        print(f"{db_path} doesn't exist; run `uv run kpi-catalog build` first.", file=sys.stderr)
+        return 1
+    con = db.connect(db_path)
+    try:
+        print(f"Wrote the vocabulary to {export(con, out)}.")
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
+    finally:
+        con.close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="kpi-catalog", description="KPI Catalog commands (PRD §11).")
     commands = parser.add_subparsers(dest="command", required=True)
     build_cmd = commands.add_parser("build", help="data/seed/ → tagged and flagged instance/catalog.sqlite (M6)")
     build_cmd.add_argument("--db", type=Path, default=db.DATABASE)
+    export_cmd = commands.add_parser("export", help="the database's whole vocabulary → one Turtle file (V6)")
+    export_cmd.add_argument("--db", type=Path, default=db.DATABASE)
+    export_cmd.add_argument("--out", type=Path, default=EXPORT)
     args = parser.parse_args(argv)
+    if args.command == "export":
+        return run_export(args.db, args.out)
     try:
         result = build(args.db)
     except db.SeedError as e:
