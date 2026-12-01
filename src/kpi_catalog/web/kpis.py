@@ -4,16 +4,17 @@ Every query that lists, counts or opens a definition applies `auth.visible()` (P
 end of a lineage link, so a draft never shows up, not even in a count.
 """
 
+import json
 import sqlite3
 
 from flask import abort, render_template, request, url_for
 
-from kpi_catalog.auth import current_user, has_permission, visible
+from kpi_catalog.auth import can_edit_definition, current_user, has_permission, visible
 from kpi_catalog.db import get_db
 from kpi_catalog.web.home import remember_kpi
 
 STATUS_LABELS = {
-    "approved": "Approved", "in_review": "In review", "draft": "Draft", "rejected": "Rejected", "deprecated": "Deprecated",
+    "approved": "Approved", "in_review": "Pending Review", "draft": "Draft", "rejected": "Rejected", "deprecated": "Deprecated",
 }
 DECISION_LABELS = {"approved": "Approved", "rejected": "Rejected", "changes_requested": "Changes requested"}
 FACET_LABELS = {"category": "Categories", "business_line": "Business line"}
@@ -90,7 +91,7 @@ def official_tags(con: sqlite3.Connection, def_ids: list[str]) -> dict[str, list
                    max(dt.status = 'accepted') AS accepted, max(dt.confidence) AS confidence
               FROM definition_tags dt JOIN tags t ON t.tag_id = dt.tag_id
              WHERE t.kind = 'official' AND dt.status != 'rejected' AND dt.definition_id IN ({_marks(def_ids)})
-             GROUP BY t.tag_id ORDER BY t.facet, t.label""",
+             GROUP BY t.tag_id ORDER BY t.facet = 'business_line', t.label""",
         def_ids,
     )
     groups: dict[str, list[dict]] = {}
@@ -191,6 +192,36 @@ def usage(con: sqlite3.Connection, definition_id: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+# Admin edits of published definitions (definition_edits): the fields and their names in the History tab.
+AUDIT_NAMES = {"display_name": "name", "definition_text": "definition", "formula": "formula", "unit": "unit",
+               "grain": "grain", "metric_type": "metric type", "source_table": "source table",
+               "source_column": "source column", "tags": "tags"}
+LONG_FIELDS = ("definition_text", "formula")  # shown as "changed", not old → new
+
+
+def describe_edit(fields: list[dict]) -> str:
+    """"unit EUR → USD, formula changed"."""
+    parts = []
+    for f in fields:
+        name = AUDIT_NAMES.get(f["field"], f["field"])
+        if f["field"] in LONG_FIELDS:
+            parts.append(f"{name} changed")
+        elif f["field"] == "tags":
+            old, new = set(f["old"] or []), set(f["new"] or [])
+            parts.append("tags " + " ".join([f"+{t}" for t in sorted(new - old)] + [f"−{t}" for t in sorted(old - new)]))
+        else:
+            parts.append(f"{name} {f['old'] or '–'} → {f['new'] or '–'}")
+    return ", ".join(parts)
+
+
+def edit_history(con: sqlite3.Connection, definition_id: str) -> list[dict]:
+    rows = con.execute(
+        """SELECT e.edited_at, e.changed_fields, u.full_name AS editor_name FROM definition_edits e
+             JOIN users u ON u.user_id = e.edited_by WHERE e.definition_id = ? ORDER BY e.edited_at DESC, e.edit_id DESC""",
+        (definition_id,))
+    return [{**dict(r), "summary": describe_edit(json.loads(r["changed_fields"]))} for r in rows]
+
+
 def review_history(con: sqlite3.Connection, definition_id: str) -> list[dict]:
     rows = con.execute(
         """SELECT r.decision, r.comment, r.reviewed_at, u.full_name AS reviewer_name, u.job_title AS reviewer_title
@@ -223,6 +254,45 @@ def version_chain(con: sqlite3.Connection, definition: dict) -> list[dict]:
         chain.append(nxt)
         current = nxt
     return chain
+
+
+# Dependencies diagram (UC2): inputs on the left, the definition on the right, one labelled line per input.
+DIAGRAM_MAX_INPUTS = 5   # more than this: the plain list only
+CARD_W, CARD_H, GAP, RESULT_X, WIDTH = 240, 58, 18, 420, 660
+
+
+def _clip(text: str, n: int = 30) -> str:
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def lineage_diagram(d: dict, inputs: list[dict]) -> dict | None:
+    """Positions for the server-rendered SVG: {width, height, inputs: [{x, y, title, subtitle, href, role, path,
+    label_x, label_y}], result: {...}}. None if there are no inputs or too many to draw."""
+    if not inputs or len(inputs) > DIAGRAM_MAX_INPUTS:
+        return None
+    n = len(inputs)
+    height = max(n * (CARD_H + GAP) - GAP, CARD_H)
+    result_y = (height - CARD_H) / 2
+    drawn = []
+    for i, link in enumerate(inputs):
+        y = i * (CARD_H + GAP)
+        x1, y1 = CARD_W, y + CARD_H / 2
+        x2, y2 = RESULT_X, result_y + CARD_H * (i + 1) / (n + 1)
+        mx = (x1 + x2) / 2
+        role = link["role"] or ("cumulative" if link["relationship_type"] == "cumulative_of" else "input")
+        drawn.append({
+            "x": 0, "y": y, "role": role,
+            "title": _clip(f"{link['kpi_name']} ({link['division_name']})", 27),
+            "subtitle": _clip(f"“{link['display_name']}”") if link["display_name"] != link["kpi_name"] else link["definition_id"],
+            "href": url_for("definition", definition_id=link["definition_id"]),
+            "path": f"M{x1:.0f},{y1:.0f} C{mx:.0f},{y1:.0f} {mx:.0f},{y2:.0f} {x2:.0f},{y2:.0f}",
+            "label_x": mx, "label_y": (y1 + y2) / 2,
+        })
+    title = d["kpi_name"] if d["display_name"] == d["kpi_name"] else f"{d['display_name']} – {d['kpi_name']}"
+    return {
+        "width": WIDTH, "height": height, "card_w": CARD_W, "card_h": CARD_H, "inputs": drawn,
+        "result": {"x": RESULT_X, "y": result_y, "title": _clip(title, 27), "subtitle": d["division_name"]},
+    }
 
 
 def synonyms(kpi_name: str, definitions: list[dict]) -> list[str]:
@@ -310,18 +380,23 @@ def definition_page(definition_id: str):
         abort(404)
     tab = _tab(DEFINITION_TABS)
     ids = [definition_id]
+    links = lineage(con, ids)[definition_id] if tab == "dependencies" else {}
     return render_template(
         "definition.html",
         title=f"{d['kpi_name']} – {d['division_name']}",
         d=d,
-        can_edit=d["status"] == "draft" and has_permission(current_user(), "definition.propose", d["division_id"]),
+        can_edit=can_edit_definition(current_user(), d),
         tab=tab,
         tabs=DEFINITION_TABS,
         official=official_tags(con, ids),
         community=community_tags(con, ids),
-        lineage=lineage(con, ids)[definition_id] if tab == "dependencies" else {},
+        lineage=links,
+        diagram=lineage_diagram(d, links["built_from"]) if links else None,
         usage=usage(con, definition_id) if tab == "usage" else [],
         reviews=review_history(con, definition_id) if tab == "history" else [],
+        timeline=sorted([{**r, "kind": "review", "at": r["reviewed_at"]} for r in review_history(con, definition_id)]
+                        + [{**e, "kind": "edit", "at": e["edited_at"]} for e in edit_history(con, definition_id)],
+                        key=lambda x: x["at"], reverse=True) if tab == "history" else [],
         versions=version_chain(con, d) if tab == "history" else [],
         status_labels=STATUS_LABELS,
         decision_labels=DECISION_LABELS,

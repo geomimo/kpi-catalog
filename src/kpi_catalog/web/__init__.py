@@ -7,7 +7,7 @@ from flask import Flask, render_template, request
 
 from kpi_catalog import db
 from kpi_catalog.auth import require
-from kpi_catalog.web import account, editor, home, kpis
+from kpi_catalog.web import account, catalog, curation, editor, governance, home, kpis, review, vocab_manage, vocabulary
 
 # The PRD §10 site map: (endpoint, URL rule, page title, what the page will do).
 # Pages without an entry in VIEWS are placeholders. Database access: db.get_db().
@@ -21,7 +21,9 @@ PAGES = [
     ("edit_definition", "/definitions/<definition_id>/edit", "Edit definition", "Edit a draft; submit for review."),
     ("my_definitions", "/my-definitions", "My definitions", "Own drafts, in-review and rejected definitions with review comments."),
     ("review", "/review", "Review queue", "Definitions awaiting review in the reviewer's divisions."),
+    ("review_detail", "/review/<definition_id>", "Review definition", "One submitted definition: approve, request changes or reject."),
     ("vocabulary", "/vocabulary", "Vocabulary", "SKOS concept schemes."),
+    ("vocab_manage", "/vocabulary/manage", "Manage vocabulary", "Edit Category and Business line concepts, synonyms and relations."),
     ("concept", "/vocabulary/<concept_id>", "Concept", "Broader, narrower and related concepts; tagged definitions."),
     ("curate_tags", "/curate/tags", "Validate auto tags", 'Accept or reject "auto" (ML) tags.'),
     ("curate_community_tags", "/curate/community-tags", "Community tags", "Community tags by frequency: merge or promote into the vocabulary."),
@@ -35,31 +37,49 @@ NAV_SECTION = {
     "home": "home",
     "browse": "catalog", "kpi": "catalog", "compare": "catalog", "definition": "catalog",
     "new_definition": "catalog", "edit_definition": "catalog", "my_definitions": "catalog",
-    "review": "catalog", "curate_tags": "catalog", "curate_community_tags": "catalog",
-    "vocabulary": "vocabulary", "concept": "vocabulary",
+    "review": "catalog", "review_detail": "catalog", "curate_tags": "catalog", "curate_community_tags": "catalog",
+    "vocabulary": "vocabulary", "concept": "vocabulary", "vocab_manage": "vocabulary",
     "governance_flags": "governance",
 }
 
 # Pages with a real view; every other page in PAGES is still a placeholder.
 VIEWS = {
     "home": home.index,
+    "browse": catalog.browse_page,
     "kpi": kpis.kpi_page,
     "compare": kpis.compare_page,
     "definition": kpis.definition_page,
     "new_definition": editor.new_definition,
     "edit_definition": editor.edit_definition,
     "my_definitions": editor.my_definitions,
+    "review": review.review_queue,
+    "review_detail": review.review_detail,
+    "curate_tags": curation.tag_queue,
+    "governance_flags": governance.dashboard,
+    "vocabulary": vocabulary.index,
+    "concept": vocabulary.concept_page,
+    "vocab_manage": vocab_manage.manage,
 }
 
+# Form posts behind the pages above: (endpoint, URL rule, view). Each view checks its own permission.
+ACTIONS = [
+    ("review_decide", "/review/decide", review.decide),
+    ("curate_tags_accept", "/curate/tags/accept", curation.accept_all),
+    ("curate_tags_save", "/curate/tags/save", curation.save_tags),
+    ("governance_resolve", "/governance/flags/resolve", governance.resolve),
+    ("vocab_manage_save", "/vocabulary/manage/concept", vocab_manage.save_concept),
+    ("vocab_manage_new", "/vocabulary/manage/new", vocab_manage.create_concept),
+    ("vocab_manage_delete", "/vocabulary/manage/delete", vocab_manage.delete_concept),
+    ("vocab_manage_synonym_remove", "/vocabulary/manage/synonym/remove", vocab_manage.remove_synonym),
+    ("vocab_manage_related", "/vocabulary/manage/related", vocab_manage.related),
+]
+
 # Pages that take form posts.
-POST_PAGES = {"new_definition", "edit_definition"}
+POST_PAGES = {"new_definition", "edit_definition", "review_detail"}
 
 # Placeholder pages already guarded by the permission they will need (PRD §10). Real views check their own.
 PLACEHOLDER_PERMISSIONS = {
-    "review": "definition.approve",
-    "curate_tags": "tag.manage",
     "curate_community_tags": "tag.manage",
-    "governance_flags": "governance.manage",
 }
 
 
@@ -83,9 +103,12 @@ def create_app(config: dict | None = None) -> Flask:
         methods = ["GET", "POST"] if endpoint in POST_PAGES else ["GET"]
         app.add_url_rule(rule, endpoint, view, methods=methods)
 
+    for endpoint, rule, view in ACTIONS:
+        app.add_url_rule(rule, endpoint, view, methods=["POST"])
     app.add_url_rule("/login-as", "login_as", account.login_as, methods=["POST"])
     app.add_url_rule("/logout", "logout", account.logout, methods=["POST"])
     app.register_error_handler(403, account.forbidden)
+    app.add_template_filter(us_date)
     return app
 
 
@@ -95,3 +118,12 @@ def _placeholder(title: str, summary: str):
 
     view.__name__ = f"placeholder_{title}"
     return view
+
+
+def us_date(iso: str | None) -> str:
+    """"2026-04-20T10:00:00Z" → "Apr 20, 2026" (as in the wireframes)."""
+    if not iso:
+        return ""
+    from datetime import date
+    d = date.fromisoformat(iso[:10])
+    return f"{d:%b} {d.day}, {d.year}"

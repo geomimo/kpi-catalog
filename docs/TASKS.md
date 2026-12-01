@@ -108,19 +108,19 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ### Liam
 - [ ] **R2 · Report skeleton** · by 26 Nov · §13
   - Done when: the ACM two-column Overleaf project has every section the assignment requires, with a page budget per section (5–6 pages in total).
-- [ ] **W4 · Browse with facets** · by 27 Nov · F2 · needs W3, V3, M2, U4
+- [ ] **W4 · Browse with facets** · by 27 Nov · F2 · needs W3, V3, M2, U4 · *(in progress): `/kpis` built on 22 Nov with every facet, counts, A–Z and the community-tag filter (Category: Financial → Revenue works); tick once Ioanna's UC1 steps (U2, 1 Dec) are tried on it*
   - Division, Category (two levels), Business line, Measure Type, Metric Type, Grain, Status; a separate community-tag filter; A–Z index. Done when: UC1's browse steps work as described in U2.
-- [ ] **W5 · Search** · by 1 Dec · F3 · needs W4, V4
+- [x] **W5 · Search** · by 1 Dec · F3 · needs W4, V4 · *done 22 Nov: FTS5 + expansion through the vocabulary's labels; "stock turnover" finds Inventory Turnover via a synonym (`tests/test_browse.py`)*
   - FTS5 over KPI names, labels, definition text and both kinds of tag, with altLabel expansion; each result says why it matched. Done when: "stock turnover" finds Inventory Turnover and the result says it matched an altLabel.
 - [ ] **W6 · KPI page** · by 1 Dec · F4 · needs W3, V3, M2, U4 · *(in progress): concept page (overview, definitions, dependencies, related KPIs) and definition page built from Ioanna's wireframes on 15 Nov; official-tag chips grouped by facet with "auto" work but are only tested with hand-inserted tags until V3/M2; visibility is Observer-only until W3*
   - Done when: definitions are grouped by division with every field, official tags show as chips grouped by facet (ML ones marked "auto", with the confidence on hover), and community tags sit in their own row with counts.
-- [x] **W7 · Lineage, used-in, versions, review history** · by 3 Dec · F6, F7 · needs W6 · versions and history are cut #5 · *done 15 Nov: Dependencies, Usage and History tabs; ATOPU and the Flash Report checked in `tests/test_kpis.py`*
+- [x] **W7 · Lineage, used-in, versions, review history** · by 3 Dec · F6, F7 · needs W6 · versions and history are cut #5 · *done 15 Nov: Dependencies, Usage and History tabs; ATOPU and the Flash Report checked in `tests/test_kpis.py`; 22 Nov: Dependencies tab draws the lineage as a diagram*
   - Done when: ATOPU shows that Finance's version divides Finance turnover by Product active users, and the Finance Weekly Flash Report appears under "used in".
 - [ ] **W8 · Divergence panel** · by 3 Dec · F5 · needs W6 · *(in progress): banner "Divisions define this KPI differently" from open `definitions_diverge` flags and the compare page are built; tested with a hand-inserted flag, but the built database has no flags yet, so Turnover shows no warning; "similar KPIs" missing*
   - Use a few hand-inserted `similarity_flags` rows until M7 lands. Done when: Turnover shows a "definitions diverge" warning.
-- [ ] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4
+- [x] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4 · *done 22 Nov: `/vocabulary` tree, concept pages, search; all six schemes, the KPI Glossary from V4*
   - Done when: `/vocabulary` lists the schemes, and each concept page shows its definition, broader, narrower and related concepts, and the definitions tagged with it.
-- [ ] **W10 · Home page** · by 3 Dec · §10 · needs W4, W5 · *(in progress): top bar, search box (GET to `/kpis`), "Browse by Category" tiles and "Recently Viewed" built from Ioanna's wireframe on 15 Nov; search results (W5) and "KPIs of <your divisions>" (W3) still missing; the tiles can switch to the SKOS categories now that `kpi-catalog build` tags every live definition (16 Nov)*
+- [ ] **W10 · Home page** · by 3 Dec · §10 · needs W4, W5 · *(in progress): top bar, search box (GET to `/kpis`), "Browse by Category" tiles and "Recently Viewed" built from Ioanna's wireframe on 15 Nov; search results (W5) and "KPIs of <your divisions>" (W3) still missing; the tiles can switch to the SKOS categories now that `kpi-catalog build` tags every live definition (16 Nov); 22 Nov: the search box and category tiles lead to real results (W4, W5); "KPIs of your divisions" still missing*
   - Done when: it shows search, "KPIs of <your divisions>" for the logged-in user, and facet entry points.
 - [ ] **R3 · Dataset and data-quality section** · Liam + George · by 3 Dec · §3, §13 · needs D8
 - [ ] **R4 · Six-question case study** · by 3 Dec · §13
@@ -145,23 +145,25 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: the decision is in the PRD; if it is "go", S1 gets broken into tasks here.
 
 ### Liam
-- [x] **W12 · My definitions** · by 8 Dec · F11 · needs W3 · *done 15 Nov: tabs by status with counts, latest review comment, Edit link on drafts*
+- [x] **W12 · My definitions** · by 8 Dec · F11 · needs W3 · *done 15 Nov: tabs by status with counts, latest review comment, Edit link on drafts; 22 Nov: restyled from the wireframe (Pending Review, Create New KPI)*
   - Done when: a user's own drafts, in-review and rejected definitions are listed with their review comments.
-- [ ] **W13 · Review queue** · by 8 Dec · F12, §4.5 · needs W3
+- [x] **W13 · Review queue** · by 8 Dec · F12, §4.5 · needs W3 · *done 22 Nov: `/review` with side panel and bulk approve; Noah and the Reviewer role covered in `tests/test_workflows.py`; 22 Nov: Review Definition Detail `/review/<id>` replaces the side panel*
   - Done when: a Reviewer can approve, reject or request changes with a comment, only in their own divisions and never on their own definitions, and the decision appears in the review history (as Noah; Dimitris's division-scoped case in pytest).
 - [ ] **W14 · Community tags** · by 8 Dec · F14 · needs W6
   - Done when: any user can add a tag to a definition, and browse shows a tag cloud.
-- [ ] **W11 · Definition editor and submit** · by 10 Dec · F10 · needs M8, U5 · *(in progress): form from Ioanna's wireframe, create and edit drafts, Save Draft / Submit for Review and server-side validation done on 15 Nov; ML suggestions (M8, stub `ml/suggest.py`) and the similar-KPI warning missing; since 16 Nov the editor passes the whole form and the panel reads `suggestions.tags`, so measure type and similar KPIs only need rendering once M8 fills them*
+- [ ] **W11 · Definition editor and submit** · by 10 Dec · F10 · needs M8, U5 · *(in progress): form from Ioanna's wireframe, create and edit drafts, Save Draft / Submit for Review and server-side validation done on 15 Nov; ML suggestions (M8, stub `ml/suggest.py`) and the similar-KPI warning missing; since 16 Nov the editor passes the whole form and the panel reads `suggestions.tags`, so measure type and similar KPIs only need rendering once M8 fills them; 22 Nov: edit page restyled from the wireframe (tags, Change Summary), Admin in-place edits of published definitions with an audit trail; stays in progress until M8*
   - Build the form first; plug in M8 when it is ready. Done when: a Contributor or Curator can create and edit a draft, sees the ML suggestions and the similar-KPI warning, and submits it (draft → in_review).
 - [ ] **R5 · Personas and use cases section** · Liam + Ioanna · by 10 Dec · §7–8 · needs U1, U2
-- [ ] **W15 · ML tag validation queue** · by 12 Dec · F13 · needs W6, M2 · cut #3
+- [x] **W15 · ML tag validation queue** · by 12 Dec · F13 · needs W6, M2 · cut #3 · *done 22 Nov: `/curate/tags`, lowest confidence first, official tags only*
   - Done when: a Curator (own division) or the Admin (all divisions) can accept, change or reject "auto" tags, lowest confidence first, and rejected tags are hidden.
 - [ ] **W16 · Community-tag promotion and TTL export button** · by 12 Dec · F15 · needs W14, V6 · cut #4
   - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it, and the export contains the new label.
-- [ ] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2
+- [ ] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2 · *(in progress): dashboard and every resolve option built on 22 Nov, Operating Expenses fixable; conflicts and duplicates only tested with hand-inserted flags until M7*
   - Done when: Noah can merge, relate, dismiss or mark each flag fixed, including fixing the *Operating Expenses* unit.
 - [ ] **W20 · Supersede a definition in the app** · Liam · by 12 Dec · F7, §4.5, §14 Q7 · needs W11, W13 · cut #5
   - The PRD shows `approved → deprecated (superseded_by_id)`, but no task builds it. First settle §14 Q7. Done when: either a Curator can submit a new version of an approved definition, and approving it deprecates the old one and moves its dashboard links, lineage and community tags to the new one (the same rule as `test_nothing_links_to_a_superseded_definition`); or Q7 decides versioning stays seed-only and this task is dropped.
+- [x] **W21 · Vocabulary management** · Liam · by 12 Dec · F19, §5, §10 · needs W9 · *done 22 Nov: `/vocabulary/manage` (Categories, Relationships, Synonyms, Details), app edits in `vocab_concepts` / `vocab_label_edits`, `skos.effective_vocab` used by every reader*
+  - Done when: Katerina can add a synonym and a new theme that then appear in the vocabulary browser and the tag picker, seed and tagged concepts can't be deleted, broader-term cycles are refused, and the TTL file is never changed.
 - [ ] **R6 · Vocabulary section** · Liam + George · by 12 Dec · §5 · needs V5
   - Includes "What SKOS can't express" with the ATOPU example, whatever P5 decides.
 - [ ] **R7 · ML section** · Liam + George · draft by 12 Dec, final numbers by 17 Dec · §6 · needs M5, M9

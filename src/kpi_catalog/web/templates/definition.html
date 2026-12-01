@@ -5,10 +5,12 @@
 {{ page_header(d.kpi_name ~ " – " ~ d.division_name, "KPI Definition", url_for("compare", slug=d.kpi_slug),
                subtitle=("Called “" ~ d.display_name ~ "” in " ~ d.division_name) if d.display_name|lower != d.kpi_name|lower else None) }}
 
+{% if can_edit %}
+<p class="page-actions"><a class="button" href="{{ url_for('edit_definition', definition_id=d.definition_id) }}">{{ icon("pencil", 18) }} Edit</a></p>
+{% endif %}
 {% if d.status in ("draft", "in_review", "rejected") %}
 <div class="banner" role="status">{{ icon("info-circle") }}
-  <div>This definition is <strong>{{ status_labels[d.status]|lower }}</strong>: only its owner, its division and admins can see it.
-    {% if can_edit %}<a class="button" href="{{ url_for('edit_definition', definition_id=d.definition_id) }}">{{ icon("pencil", 18) }} Edit draft</a>{% endif %}</div>
+  <div>This definition is <strong>{{ status_labels[d.status]|lower }}</strong>: only its owner, its division and admins can see it.</div>
 </div>
 {% endif %}
 
@@ -60,10 +62,58 @@
 </div>
 
 {% elif tab == "dependencies" %}
-<div class="split even">
-  <section class="card"><h2>Built from</h2>{{ lineage_list(lineage.built_from, "Not computed from other definitions.") }}</section>
-  <section class="card"><h2>Used to build</h2>{{ lineage_list(lineage.feeds, "No other definition is computed from it.") }}</section>
+{% if not lineage.built_from and not lineage.feeds %}
+<p class="empty">No dependencies recorded.</p>
+{% else %}
+{% if lineage.built_from %}
+<div class="split dependency-view">
+  <section class="card">
+    <h2>How {{ d.display_name }} is built</h2>
+    {% if diagram %}
+    <svg class="lineage-diagram" viewBox="-2 -2 {{ diagram.width + 4 }} {{ diagram.height + 4 }}" role="img"
+         aria-label="{{ d.display_name }} is calculated from {{ diagram.inputs|map(attribute='title')|join(', ') }}">
+      {% for i in diagram.inputs %}
+      <path class="dep-line" d="{{ i.path }}"/>
+      {% endfor %}
+      {% for i in diagram.inputs %}
+      <g class="dep-input" data-role="{{ i.role }}">
+        <a href="{{ i.href }}">
+          <rect class="dep-card" x="{{ i.x }}" y="{{ i.y }}" width="{{ diagram.card_w }}" height="{{ diagram.card_h }}" rx="10"/>
+          <text class="dep-title" x="{{ i.x + 14 }}" y="{{ i.y + 24 }}">{{ i.title }}</text>
+          <text class="dep-sub" x="{{ i.x + 14 }}" y="{{ i.y + 43 }}">{{ i.subtitle }}</text>
+        </a>
+        <rect class="dep-label-bg" x="{{ i.label_x - 46 }}" y="{{ i.label_y - 11 }}" width="92" height="22" rx="11"/>
+        <text class="dep-label" x="{{ i.label_x }}" y="{{ i.label_y + 4 }}" text-anchor="middle">{{ i.role }}</text>
+      </g>
+      {% endfor %}
+      <g class="dep-result">
+        <rect class="dep-card dep-card-result" x="{{ diagram.result.x }}" y="{{ diagram.result.y }}" width="{{ diagram.card_w }}" height="{{ diagram.card_h }}" rx="10"/>
+        <text class="dep-title" x="{{ diagram.result.x + 14 }}" y="{{ diagram.result.y + 24 }}">{{ diagram.result.title }}</text>
+        <text class="dep-sub" x="{{ diagram.result.x + 14 }}" y="{{ diagram.result.y + 43 }}">{{ diagram.result.subtitle }}</text>
+      </g>
+    </svg>
+    {% else %}
+    {{ lineage_list(lineage.built_from, "Not computed from other definitions.") }}
+    {% endif %}
+  </section>
+  <aside class="card">
+    <h2>Dependency Details</h2>
+    <p><strong>{{ d.display_name }}</strong> is calculated from:</p>
+    <ul class="link-list compact">
+      {% for l in lineage.built_from %}
+      <li><span class="role">{{ l.role or ("cumulative" if l.relationship_type == "cumulative_of" else "input") }}</span>
+        <a href="{{ url_for('definition', definition_id=l.definition_id) }}">{{ l.kpi_name }} ({{ l.division_name }})</a></li>
+      {% endfor %}
+    </ul>
+    <h3>Formula</h3>
+    {% if d.formula %}<pre class="formula"><code>{{ d.formula }}</code></pre>{% else %}<p class="muted">No formula recorded.</p>{% endif %}
+  </aside>
 </div>
+{% endif %}
+<section class="card used-to-build">
+  <h2>Used to build</h2>{{ lineage_list(lineage.feeds, "No other definition is computed from it.") }}
+</section>
+{% endif %}
 
 {% elif tab == "usage" %}
 <div class="table-scroll card flush">
@@ -84,20 +134,26 @@
 {% elif tab == "history" %}
 <div class="split">
   <section class="card">
-    <h2>Review history</h2>
-    {% if reviews %}
+    <h2>History</h2>
+    {% if timeline %}
     <ol class="timeline">
-      {% for r in reviews %}
+      {% for r in timeline %}
       <li>
+        {% if r.kind == "review" %}
         <div><span class="decision decision-{{ r.decision }}">{{ decision_labels.get(r.decision, r.decision) }}</span>
           by <strong>{{ r.reviewer_name }}</strong> <span class="muted small">{{ r.reviewer_title }}</span>
           <time class="muted small" datetime="{{ r.reviewed_at }}">· {{ r.reviewed_at[:10] }}</time></div>
-        <p>{{ r.comment }}</p>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+        {% else %}
+        <div class="edit-entry"><span class="decision">{{ icon("pencil", 16) }} Edited</span> by <strong>{{ r.editor_name }}</strong>
+          <time class="muted small" datetime="{{ r.edited_at }}">· {{ r.edited_at[:10] }}</time></div>
+        <p>Edited by {{ r.editor_name }}: {{ r.summary }}</p>
+        {% endif %}
       </li>
       {% endfor %}
     </ol>
     {% else %}
-    <p class="muted">Not reviewed yet.</p>
+    <p class="muted">Not reviewed or edited yet.</p>
     {% endif %}
   </section>
   <aside class="card">

@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from rdflib import RDF, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, SKOS
 
-from kpi_catalog.vocab.skos import KV, load_vocab
+from kpi_catalog.vocab.skos import KV, effective_vocab
 
 KPI = Namespace("https://example.org/kpi-catalog/kpi/")
 GLOSSARY_STATUSES = ("approved", "deprecated", "in_review", "rejected")
@@ -128,9 +128,10 @@ def glossary_graph(con: sqlite3.Connection) -> Graph:
 
 
 def combined(con: sqlite3.Connection, seed: Graph | None = None) -> Graph:
-    """The whole vocabulary: the hand-authored TTL plus the Division and KPI Glossary schemes from `con`."""
+    """The whole vocabulary: the effective hand-authored schemes (TTL + app edits, `skos.effective_vocab`) plus the
+    Division and KPI Glossary schemes from `con`."""
     g = _new_graph()
-    for part in (seed if seed is not None else load_vocab(), divisions_graph(con), glossary_graph(con)):
+    for part in (seed if seed is not None else effective_vocab(con), divisions_graph(con), glossary_graph(con)):
         g += part
     return g
 

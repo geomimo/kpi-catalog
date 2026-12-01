@@ -14,8 +14,10 @@ SITE_MAP = [
     "/definitions/DEF-0310/edit",  # a draft
     "/my-definitions",
     "/review",
+    "/review/DEF-0087",
     "/vocabulary",
-    "/vocabulary/theme-quality",
+    "/vocabulary/Revenue",
+    "/vocabulary/manage",
     "/curate/tags",
     "/curate/community-tags",
     "/governance/flags",
@@ -45,6 +47,5 @@ def test_protected_pages_forbidden_to_anonymous(client, path):
 
 def test_site_map_covers_every_page_route():
     app = create_app()
-    pages = {r.rule for r in app.url_map.iter_rules()
-             if r.endpoint not in ("static", "login_as", "logout")}
+    pages = {r.rule for r in app.url_map.iter_rules() if r.endpoint != "static" and "GET" in r.methods}
     assert len(pages) == len(SITE_MAP)

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "_kpi_macros.html" import status_chip %}
+{% macro select(name, label, options, current, any_label) -%}
+<label>{{ label }}
+  <select name="{{ name }}">
+    <option value="">{{ any_label }}</option>
+    {{ caller() }}
+  </select>
+</label>
+{%- endmacro %}
+{% block content %}
+<div class="page-header">
+  <span class="page-icon">{{ icon("search" if q else "chart-bar", 28) }}</span>
+  <div class="page-title">
+    <h1>{% if q %}Search results{% else %}Browse KPIs{% endif %}</h1>
+    <p class="subtitle">{{ rows|length }} definition{{ "" if rows|length == 1 else "s" }} of {{ kpi_count }} KPI{{ "" if kpi_count == 1 else "s" }}{% if q %} for “{{ q }}”{% endif %}</p>
+  </div>
+</div>
+
+<form class="search" action="{{ url_for('browse') }}" method="get" role="search">
+  <label for="q" class="visually-hidden">Search KPIs</label>
+  {{ icon("search") }}
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search for a KPI (e.g., Turnover, Active Users…)">
+  {% for k, v in active.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+</form>
+
+<form class="filters browse-filters" method="get" action="{{ url_for('browse') }}">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  {% if active.letter %}<input type="hidden" name="letter" value="{{ active.letter }}">{% endif %}
+  <label>Division
+    <select name="division">
+      <option value="">All divisions</option>
+      {% for d in divisions %}<option value="{{ d.code }}"{% if active.division == d.code %} selected{% endif %}>{{ d.name }} ({{ counts.division[d.code] }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Category
+    <select name="category">
+      <option value="">All categories</option>
+      {% for o in categories %}<option value="{{ o.id }}"{% if active.category == o.id %} selected{% endif %}>{{ o.prefix }}{{ o.label }} ({{ counts.category[o.id] }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Business line
+    <select name="business_line">
+      <option value="">All business lines</option>
+      {% for o in business_lines %}<option value="{{ o.id }}"{% if active.business_line == o.id %} selected{% endif %}>{{ o.prefix }}{{ o.label }} ({{ counts.business_line[o.id] }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Measure type
+    <select name="measure_type">
+      <option value="">Any</option>
+      {% for m in measure %}<option value="{{ m.id }}"{% if active.measure_type == m.id %} selected{% endif %}>{{ m.label }} ({{ counts.measure_type[m.id] }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Metric type
+    <select name="metric_type">
+      <option value="">Any</option>
+      {% for m in metric_types %}<option value="{{ m }}"{% if active.metric_type == m %} selected{% endif %}>{{ m|capitalize }} ({{ counts.metric_type[m] }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Grain
+    <select name="grain">
+      <option value="">Any</option>
+      {% for gr in grains %}<option value="{{ gr }}"{% if active.grain == gr %} selected{% endif %}>{{ gr|capitalize }} ({{ counts.grain[gr] }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">Any</option>
+      {% for s in statuses %}<option value="{{ s }}"{% if active.status == s %} selected{% endif %}>{{ status_labels[s] }} ({{ counts.status[s] }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Community tag
+    <select name="tag">
+      <option value="">Any</option>
+      {% for t in community %}<option value="{{ t }}"{% if active.tag == t %} selected{% endif %}>#{{ t }} ({{ counts.tag[t] }})</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="button">Apply</button>
+</form>
+
+{% if chips %}
+<div class="selection">
+  {% for c in chips %}
+  <span class="chip chip-select">{{ c.label }} <a href="{{ c.remove }}" aria-label="Remove filter {{ c.label }}">{{ icon("x", 16) }}</a></span>
+  {% endfor %}
+  <a class="small" href="{{ url_for('browse', q=q or None) }}">Clear all filters</a>
+</div>
+{% endif %}
+
+<nav class="az" aria-label="A–Z index">
+  {% for l in letters %}
+  {% set n = counts.letter[l] %}
+  {% if active.letter == l %}<a class="az-letter is-current" href="{{ link(letter=None) }}" aria-current="page">{{ l }}</a>
+  {% elif n %}<a class="az-letter" href="{{ link(letter=l) }}">{{ l }}</a>
+  {% else %}<span class="az-letter is-empty">{{ l }}</span>{% endif %}
+  {% endfor %}
+</nav>
+
+{% if rows %}
+<div class="table-scroll card flush">
+  <table class="data browse-table">
+    <thead><tr><th>KPI</th><th>Division</th><th>Tags</th><th>Unit</th><th>Status</th>{% if q %}<th>Why it matched</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for d in rows %}
+      <tr>
+        <td><a class="kpi-cell" href="{{ url_for('definition', definition_id=d.definition_id) }}">{{ icon("chart-bar", 18) }} {{ d.kpi_name }}</a>
+          <div class="muted small">{% if d.display_name != d.kpi_name %}“{{ d.display_name }}” · {% endif %}<a href="{{ url_for('kpi', slug=d.kpi_slug) }}">all definitions</a></div></td>
+        <td><span class="chip">{{ d.division_name }}</span></td>
+        <td><div class="chips">
+          {% for t in d.official %}<span class="chip"{% if t.status == "auto" and t.confidence is not none %} title="Suggested by ML, confidence {{ '%.2f'|format(t.confidence) }}"{% endif %}>{{ t.label }}{% if t.status == "auto" %} <span class="auto">auto</span>{% endif %}</span>{% endfor %}
+          {% for t in d.community %}<span class="chip chip-outline">#{{ t.label }}</span>{% endfor %}
+          {% if not d.official and not d.community %}<span class="muted small">–</span>{% endif %}
+        </div></td>
+        <td>{{ d.unit }}</td>
+        <td>{{ status_chip(d.status, status_labels) }}</td>
+        {% if q %}<td class="small" title="{{ d.reasons|join('; ') }}">{{ d.reasons[:2]|join("; ") }}{% if d.reasons|length > 2 %}; +{{ d.reasons|length - 2 }} more{% endif %}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">{% if q %}Nothing matches “{{ q }}”{% if chips %} with these filters{% endif %}. Try another word, or <a href="{{ url_for('vocabulary', q=q) }}">look it up in the vocabulary</a>.{% else %}No definitions match these filters.{% endif %}</p>
+{% endif %}
+{% endblock %}

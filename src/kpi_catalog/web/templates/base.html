@@ -66,8 +66,10 @@
     </div>
   </header>
   <main>
-    {% with messages = get_flashed_messages() %}{% if messages %}
-    <div class="flashes" role="status">{% for m in messages %}<p class="flash">{{ icon("circle-check", 18) }} {{ m }}</p>{% endfor %}</div>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+    <div class="flashes" role="status">{% for category, m in messages %}
+      <p class="flash{% if category == 'error' %} flash-error{% endif %}">{{ icon("alert-triangle" if category == "error" else "circle-check", 18) }} {{ m }}</p>
+    {% endfor %}</div>
     {% endif %}{% endwith %}
     {% block content %}{% endblock %}
   </main>
