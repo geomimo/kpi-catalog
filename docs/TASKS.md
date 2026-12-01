@@ -178,7 +178,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ## Polish · 13–17 Dec
 
 ### George
-- [ ] **M9 · Final ML metrics** · by 15 Dec · §6 · needs M5, M7
+- [x] **M9 · Final ML metrics** · by 15 Dec · §6 · needs M5, M7 · *done 1 Dec: similarity section, string baselines and settings in the report; thresholds kept; 16 flags judged by George (synonyms: 3 of 11 same, 10 of 11 at least related; divergence: 3 of 5 conflicts)*
   - Done when: `reports/ml_eval.md` has the final numbers and the chosen thresholds are recorded in PRD §14 Q3.
 - [x] **D9 · Annotated dataset and downloads page** · by 17 Dec · F17, §4.5 · needs M6, V6 · *done 1 Dec: `kpi-catalog annotate`, `annotated.py`, `data/annotated/README.md`; `/downloads` serves the 85 public definitions and the TTL; clean build, no curator decisions*
   - Done when: `data/annotated/` has the seed's CSV layout after ML and curation plus `definitions_annotated.csv`, and `/downloads` serves it along with the TTL.

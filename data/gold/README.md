@@ -10,6 +10,7 @@ its own kind of answers (PRD §3.5).
 | `t1_sample.csv` | The 40 definitions to label: 40 of the 57 eligible KPIs at random (seed 42), one definition each | `prepare` |
 | `t1_annotator_a.csv` | The T1 labels, with notes: annotator A, **George** (the only annotator, decided 15 Nov) | George, by hand |
 | `t1_gold.csv` | The T1 gold set M5 reads: `definition_id`, `theme_1`, `theme_2` | `finalize`, from the sheet |
+| `flags_annotator_a.csv` | Judgements of the 16 similarity flags between two real source texts (M9) | George, by hand (blank sheet from `flags`) |
 | `t2_gold.csv` | Business line of every eligible HF definition, from its `domain` via `kpigen/curation/domain_to_division.csv` | `prepare` |
 
 Eligible = real source text (Hugging Face or dbt) and not deprecated: 96 definitions of 57 KPIs. The 11
@@ -20,6 +21,7 @@ no inter-annotator agreement; the report names this as a limitation.
 ```
 uv run python -m kpi_catalog.ml.gold prepare    # regenerate themes, sample and T2; never overwrites the sheet
 uv run python -m kpi_catalog.ml.gold finalize   # check the sheet, write t1_gold.csv
+uv run python -m kpi_catalog.ml.gold flags      # blank sheet for the similarity flags (loads the model)
 ```
 
 ## How to label
@@ -35,3 +37,17 @@ uv run python -m kpi_catalog.ml.gold finalize   # check the sheet, write t1_gold
 6. Edit the sheet in VS Code, or in Excel or Google Sheets saved as CSV UTF-8 with the same columns and row order.
 7. Run `finalize`. It lists every empty, misspelled, unknown or repeated theme; fix them and run it again until
    it reports "T1 gold set complete". Commit both the sheet and `t1_gold.csv`.
+
+## How to judge the similarity flags (M9)
+
+`flags_annotator_a.csv` has one row per flag: two definitions, side `a` and side `b`. Judge only what the row shows,
+and don't look up the scores. Fill in `verdict`, and `note` if you were unsure.
+
+| `type` | Question | `verdict` |
+|---|---|---|
+| `possible_synonym` | Are these two names for one measure? | `same` = one measure, two names · `related` = different measures that are easily confused (a whole and its part, gross and net) · `unrelated` |
+| `definitions_diverge` | Both belong to the same KPI. Would the two divisions report different things? | `conflict` = they measure something different · `wording` = the same measure in other words |
+
+Then run `uv run python -m kpi_catalog.ml.evaluate`. It reports every misspelled verdict, and adds the precision to
+`reports/ml_eval.md` once every row of a type is filled in. Flags on our own GenAI-drafted definitions (six divergence
+flags) aren't judged: we designed those conflicts. `gold flags` never overwrites the sheet.

@@ -5,6 +5,10 @@ HF `domain` mapped through domain_to_division.csv, generated, not labelled.
 
     uv run python -m kpi_catalog.ml.gold prepare    # sample, theme list, blank annotator sheet, T2 gold
     uv run python -m kpi_catalog.ml.gold finalize   # check the sheet and write t1_gold.csv
+    uv run python -m kpi_catalog.ml.gold flags      # M9: blank sheet for judging the similarity flags
+
+Similarity flags (M9): George judges each flag between two real source texts in flags_annotator_a.csv, which gives the
+precision in the report. Flags on our own GenAI-drafted definitions aren't judged: their answers are ours by design.
 
 Labels must be made by people, never by an LLM or the tagger (PRD §3.5): the model is scored against them.
 """
@@ -19,8 +23,10 @@ from pathlib import Path
 from rdflib import Graph, Namespace
 from rdflib.namespace import SKOS
 
+from kpi_catalog.ml import similarity, tagger
 from kpigen.inputs import load_sources, norm_domain, read_csv
 from kpigen.paths import CURATION, RAW, ROOT, SEED
+from kpigen.validate import load_seed
 
 GOLD = ROOT / "data" / "gold"
 VOCAB = ROOT / "vocab" / "kpi-vocabulary.ttl"
@@ -33,6 +39,11 @@ ML_INPUT = ("display_name", "definition_text", "formula")  # what the tagger see
 SHEET_FIELDS = ("definition_id", *ML_INPUT, "theme_1", "theme_2", "note")
 GOLD_FIELDS = ("definition_id", "theme_1", "theme_2")
 SHEET = "t1_annotator_a.csv"  # annotator A = George (data/gold/README.md)
+FLAG_SHEET = "flags_annotator_a.csv"
+FLAG_SIDE = ("division", "display_name", "definition_text", "formula", "unit")
+FLAG_FIELDS = ("flag_id", "type", *(f"{f}_{s}" for s in "ab" for f in FLAG_SIDE), "verdict", "note")
+# What the annotator may answer per flag type; the first is a correct flag.
+VERDICTS = {"possible_synonym": ("same", "related", "unrelated"), "definitions_diverge": ("conflict", "wording")}
 
 
 def local(uri) -> str:
@@ -163,13 +174,70 @@ def finalize(gold: Path = GOLD) -> int:
     return 0
 
 
+def flag_rows(flags: list[dict], definitions: dict[str, dict], seed: int = SAMPLE_SEED) -> list[dict]:
+    """The sheet's rows for `similarity.find_flags`' flags between real source texts: no score, and in random order
+    within each type, so the sheet doesn't show how sure the model is."""
+    rows = []
+    for flag_type in VERDICTS:
+        group = [f for f in flags if f["type"] == flag_type
+                 and all(definitions[f[s]]["origin"] in SCORED_ORIGINS for s in "ab")]
+        random.Random(seed).shuffle(group)
+        for f in group:
+            sides = {f"{k}_{s}": definitions[f[s]][k] or "" for s in "ab" for k in FLAG_SIDE}
+            rows.append({"flag_id": similarity.flag_id(flag_type, f["a"], f["b"]), "type": flag_type, **sides,
+                         "verdict": "", "note": ""})
+    return rows
+
+
+def seed_definitions(con) -> dict[str, dict]:
+    cur = con.execute("SELECT d.*, v.name AS division FROM definitions d JOIN divisions v USING (division_id)")
+    names = [c[0] for c in cur.description]
+    return {r["definition_id"]: r for r in (dict(zip(names, row)) for row in cur)}
+
+
+def prepare_flags(encode, gold: Path = GOLD, seed_dir: Path = SEED) -> int:
+    """Write the blank flag sheet. Never overwrites it."""
+    sheet = gold / FLAG_SHEET
+    if sheet.exists():
+        print(f"kept {sheet} (already exists)")
+        return 0
+    con = load_seed(seed_dir)
+    definitions = seed_definitions(con)
+    ids = sorted(i for i, d in definitions.items() if d["status"] != "deprecated")
+    vectors = encode([tagger.definition_input(definitions[i]) for i in ids])
+    rows = flag_rows(similarity.find_flags(con, ids, vectors), definitions)
+    con.close()
+    write_csv(sheet, FLAG_FIELDS, rows)
+    print(f"wrote {sheet}: {dict(Counter(r['type'] for r in rows))}")
+    return 0
+
+
+def flag_verdicts(gold: Path = GOLD) -> dict[str, str]:
+    """flag_id → verdict, for the rows that are filled in (empty if there is no sheet). ValueError on an unknown one."""
+    sheet = gold / FLAG_SHEET
+    if not sheet.exists():
+        return {}
+    out, errors = {}, []
+    for r in read_csv(sheet):
+        v = r["verdict"].strip().lower()
+        if v and v not in VERDICTS[r["type"]]:
+            errors.append(f"{FLAG_SHEET} {r['flag_id']}: '{v}' is not one of {', '.join(VERDICTS[r['type']])}")
+        elif v:
+            out[r["flag_id"]] = v
+    if errors:
+        raise ValueError("\n".join(errors))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m kpi_catalog.ml.gold", description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["prepare", "finalize"])
+    parser.add_argument("command", choices=["prepare", "finalize", "flags"])
     args = parser.parse_args(argv)
     if args.command == "prepare":
         prepare()
         return 0
+    if args.command == "flags":
+        return prepare_flags(tagger.sentence_encoder())
     return finalize()
 
 

@@ -34,7 +34,8 @@ University group project for *Information Organization*: a website that organize
 - `uv run kpi-catalog export`: write the database's whole vocabulary to `vocab/kpi-vocabulary.export.ttl` (V6; `--db`, `--out`; the file is committed: re-export from a clean build and commit it whenever the seed, the TTL or the tags change, and in P6)
 - `uv run kpi-catalog annotate`: write the annotated dataset to `data/annotated/` (D9; committed: re-run from a clean build together with `export`; its README is hand-written)
 - `uv run python -m kpi_catalog.ml.tagger`: re-run the ML batch (tags, unit check, similarity flags, search index) on an existing database, e.g. after definitions were added in the app
-- `uv run python -m kpi_catalog.ml.evaluate`: score the tagger against the gold sets and baselines, write `reports/ml_eval.md` (M5; never edit that file by hand)
+- `uv run python -m kpi_catalog.ml.evaluate`: score the tagger against the gold sets and baselines, write `reports/ml_eval.md` (M5, M9: also the similarity flags, string baselines and settings; never edit that file by hand)
+- `uv run python -m kpi_catalog.ml.gold flags`: blank sheet for judging the similarity flags (M9; never overwrites `data/gold/flags_annotator_a.csv`, which a person fills in)
 - `uv run python -m kpi_catalog.ml.gold prepare|finalize`: gold-set sample, blank annotator sheet and T2 gold / check the sheet and write `t1_gold.csv` (M3; one annotator, George; see `data/gold/README.md`)
 - `uv run flask --app kpi_catalog.web init-db`: the same database without ML tags (quick; deletes the old file, a failed build leaves none)
 - `uv run flask --app kpi_catalog.web run --debug`: run the web app (community-tag curation and About are still placeholders)
