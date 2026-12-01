@@ -122,7 +122,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: `/vocabulary` lists the schemes, and each concept page shows its definition, broader, narrower and related concepts, and the definitions tagged with it.
 - [ ] **W10 · Home page** · by 3 Dec · §10 · needs W4, W5 · *(in progress): top bar, search box (GET to `/kpis`), "Browse by Category" tiles and "Recently Viewed" built from Ioanna's wireframe on 15 Nov; search results (W5) and "KPIs of <your divisions>" (W3) still missing; the tiles can switch to the SKOS categories now that `kpi-catalog build` tags every live definition (16 Nov); 22 Nov: the search box and category tiles lead to real results (W4, W5); "KPIs of your divisions" still missing*
   - Done when: it shows search, "KPIs of <your divisions>" for the logged-in user, and facet entry points.
-- [ ] **R3 · Dataset and data-quality section** · Liam + George · by 3 Dec · §3, §13 · needs D8
+- [ ] **R3 · Dataset and data-quality section** · Liam + George · by 3 Dec · §3, §13 · needs D8 · *(in progress): draft in `docs/report/r3-dataset.md`, judgement points approved by George (1 Dec); Liam to move it into Overleaf*
 - [ ] **R4 · Six-question case study** · by 3 Dec · §13
   - Done when: it is written from the §13 sketch and the question wording is checked against the course template.
 

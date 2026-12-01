@@ -21,7 +21,7 @@ Neither source declares a licence, so both are downloaded into the git-ignored `
 ## 2. Findings in the real sources
 
 ### S1 · The HF `domain` mixes industries, business functions and sectors no single company spans
-- **Found:** 20 domain values. Some are industries (`in retail`, `in telecommunications`, `in insurance`), some are business functions (`in finance`, `in accounting`, `in human resources`, `in marketing`), and some are sectors a retail group doesn't have (`in Education` 10 rows, `in healthcare` 6, `in personal finance` 2, `in public sector` 2).
+- **Found:** 19 domain values (20 spellings, S5). Some are industries (`in retail`, `in telecommunications`, `in insurance`), some are business functions (`in finance`, `in accounting`, `in human resources`, `in marketing`), and some are sectors a retail group doesn't have (`in Education` 10 rows, `in healthcare` 6, `in personal finance` 2, `in public sector` 2).
 - **Decision:** split the domain into two dimensions: the **division** that owns the definition and the **business line** it applies to. Functions map to `GroupWide` (e.g. `in finance` → FIN, GroupWide); industries map to a business line (`in retail` → COM, Stores). Sectors that don't fit the company are excluded (E3–E5).
 - **Implemented in:** `kpigen/curation/domain_to_division.csv` (also the gold labels for ML task T2); `exclusions.csv`.
 
