@@ -126,7 +126,7 @@ kv:Revenue a skos:Concept ;
     skos:prefLabel "Revenue"@en ;
     skos:altLabel "Sales"@en, "Turnover"@en, "Income"@en ;
     skos:definition "Measures of money earned from selling goods and services and of the sales behind it: revenue, sales, turnover, orders and order value, interest income, and the profit or net income left after costs."@en ;
-    # Profit sits here until the community tag `profitability` is promoted (UC4); see the review notes.
+    # Profit sits here until the community tag `profitability` is promoted (F15); see the review notes.
     skos:scopeNote "Includes profit and net income, and order counts as a measure of sales volume. Spend and expense amounts belong to Cost."@en ;
     skos:broader kv:FinancialPerspective .
 

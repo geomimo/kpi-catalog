@@ -41,17 +41,17 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [x] **P3 · Decide the *quality* theme** · by 10 Nov · §14 Q2 · *done 6 Nov: added Food Safety Incident Rate (KPI-0061, DEF-0308)*
   - Add one hand-written quality KPI, or leave the theme empty. Done when: the decision is in the PRD and D4 follows it.
 - [x] **D4 · Write the curation files** · by 12 Nov · §3.3–3.4 · needs D2, P3
-  - `domain_to_division.csv`, `kpis.csv`, `row_to_kpi.csv`, `exclusions.csv`, `relationships.csv`. Done when: every HF row and dbt metric appears exactly once in `row_to_kpi.csv` or `exclusions.csv`, the exclusion counts match §3.3 (or §3.3 is updated), and a second team member has reviewed the files. *Done 11 Nov: reviewed by George.*
+  - `domain_to_division.csv`, `kpis.csv`, `row_to_kpi.csv`, `exclusions.csv`, `relationships.csv`. Done when: every HF row and dbt metric appears exactly once in `row_to_kpi.csv` or `exclusions.csv`, the exclusion counts match §3.3 (or §3.3 is updated), and a second team member has reviewed the files. *Done 11 Nov: reviewed by George, and by Ioanna on 24 Nov.*
 - [x] **D5 · Write `scenarios.yaml`** · by 13 Nov · §3.4 · needs D4, P2, U2
-  - Done when: every fixture listed in §3.4 is present with a fixed ID, and every step of the user journeys (U2) has the seed data it needs. *Done 11 Nov: reviewed by George, hf:24 → hf:40 supersession confirmed; Konfusio set by P2; further cases for the journeys go in D10.*
-- [x] **D10 · Add seed cases for the user journeys** · by 17 Nov · §3.4, §8 · needs U2 · *done 1 Dec for UC1–UC8: Turnover sources, DEF-0208 pinned; UC9 (Save) waits for §14 Q9*
+  - Done when: every fixture listed in §3.4 is present with a fixed ID, and every step of the user journeys (U2) has the seed data it needs. *Done 11 Nov: reviewed by George, and by Ioanna offline; hf:24 → hf:40 supersession confirmed; Konfusio set by P2; further cases for the journeys go in D10.*
+- [x] **D10 · Add seed cases for the user journeys** · by 17 Nov · §3.4, §8 · needs U2 · *done 1 Dec for UC1–UC8, reviewed by George and Ioanna: Turnover sources, DEF-0208 pinned; UC9 (Save) waits for §14 Q9*
   - Done when: every step in `docs/user-journeys.md` has the seed data it needs (new fixtures in `scenarios.yaml` with fixed IDs), and `uv run kpigen` still passes.
 - [x] **V1 · Vocabulary v0** · by 14 Nov · §5 · *done 11 Nov: reviewed by George; `tests/test_vocabulary.py` checks it; NAICS codes stay drafts for V2*
   - Hand-authored `vocab/kpi-vocabulary.ttl` with the Category (Balanced Scorecard + themes), Business line, Measure Type and Metric Type schemes. Every concept has a `skos:definition`, because the ML encodes it. Done when: rdflib parses the file without errors.
 - [x] **D6 · Write `kpigen`** · by 15 Nov · F0, §3.4 · needs D3, D4, D5
   - Seed 42, reference date 2026-10-01, no network or LLM calls. Random fill: ~50 users, owners, statuses, review history, ~35 dashboards, ~40 community tags. `uv run kpigen` entry point. Done when: it writes `data/seed/*.csv` and `excluded.csv` with ~105 definitions, and two runs give byte-identical files.
 - [x] **D7 · Validate the seed** · by 15 Nov · §3.6 · needs D6
-  - Load into SQLite with `schema.sql`, plus the seven business rules in `tests/test_seed_rules.py`. Done when: `uv run kpigen` fails on a deliberately broken seed and passes on the real one.
+  - Load into SQLite with `schema.sql`, plus the business rules of §3.6 in `tests/test_seed_rules.py`. Done when: `uv run kpigen` fails on a deliberately broken seed and passes on the real one.
 - [x] **D8 · Start `data/quality_log.md`** · by 17 Nov · §3.7 · needs D4 · *done 12 Nov: reviewed by George*
   - Done when: findings S1–S6, every exclusion reason, the seeded *Operating Expenses* error and the lessons from the sample catalog are logged. Feeds R1 and R3.
 - [x] **M10 · Decide whether ML tags superseded definitions** · by 17 Nov · §4.5, §6, §14 Q8 · *done 11 Nov: the ML batch skips deprecated definitions*
