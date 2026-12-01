@@ -141,7 +141,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - One function the editor calls, `ml/suggest.py: suggest_for_definition(form)` (interface fixed 16 Nov, stub until now): theme and business-line suggestions, the measure type from the unit, and "a similar KPI already exists". It encodes only the new text, built like the batch's input (`tagger.definition_input`). Done when: W11 can call it and Katerina's scenario draft gets the near-duplicate warning (UC4).
 - [x] **V6 · TTL export** · by 10 Dec · F15, §5 · needs V4 · *done 1 Dec: `kpi-catalog export`, `vocab/export.py`; merged and related synonym flags change the glossary; promoted labels tested with the `vocab_label_edits` rows W16 will write; `tests/test_export.py`*
   - Done when: it writes `vocab/kpi-vocabulary.export.ttl` from the database, including promoted and merged labels, and rdflib parses the result.
-- [ ] **P5 · OWL go/no-go** · 12 Dec · §5 (stretch S1), §14 Q5
+- [x] **P5 · OWL go/no-go** · 12 Dec · §5 (stretch S1), §14 Q5 · *done 1 Dec: no-go*
   - Done when: the decision is in the PRD; if it is "go", S1 gets broken into tasks here.
 
 ### Liam
@@ -165,7 +165,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [x] **W21 · Vocabulary management** · Liam · by 12 Dec · F19, §5, §10 · needs W9 · *done 22 Nov: `/vocabulary/manage` (Categories, Relationships, Synonyms, Details), app edits in `vocab_concepts` / `vocab_label_edits`, `skos.effective_vocab` used by every reader*
   - Done when: Katerina can add a synonym and a new theme that then appear in the vocabulary browser and the tag picker, seed and tagged concepts can't be deleted, broader-term cycles are refused, and the TTL file is never changed.
 - [ ] **R6 · Vocabulary section** · Liam + George · by 12 Dec · §5 · needs V5
-  - Includes "What SKOS can't express" with the ATOPU example, whatever P5 decides.
+  - Includes "What SKOS can't express" with the ATOPU example and why OWL was dropped (P5; reasons in §5).
 - [ ] **R7 · ML section** · Liam + George · draft by 12 Dec, final numbers by 17 Dec · §6 · needs M5, M9
   - Method, results against the baselines, and how ML improves the organization.
 
@@ -213,7 +213,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ---
 
 ## Stretch · only once the current milestone's tasks are done (§9)
-- [ ] **S1 · Small OWL schema** · George · only if P5 is "go" · §5
+- [x] **S1 · Small OWL schema** · *dropped 1 Dec: P5 is no-go* · §5
 - [ ] **S2 · Semantic search with the stored embeddings** · George · F3, §9
 - [ ] **S3 · Comments on definitions** · Liam · §9
 - [ ] **S4 · Dashboard page listing its definitions** · Liam · §9
