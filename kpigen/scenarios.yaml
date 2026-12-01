@@ -81,18 +81,21 @@ users:
     created_at: "2024-01-08T09:00:00Z"
     roles: [{role: admin, division: null}]
 
-# Hand-written conflict cases (PRD §3.2, UC2: Turnover, Active Users, ATOPU, Gross Margin %), Katerina's draft (UC3) and the one quality KPI (PRD §14 Q2).
+# Hand-written conflict cases (PRD §3.2, UC1–UC3, UC5: Turnover, Active Users, ATOPU, Gross Margin %), Katerina's draft (UC4) and the one quality KPI (PRD §14 Q2).
 # Texts drafted with GenAI (see the provenance note at the top).
 handwritten_definitions:
   - {definition_id: DEF-0301, ref: turnover_fin, kpi_id: KPI-0058, division: FIN, display_name: Turnover, metric_type: base, unit: EUR, grain: monthly,
      definition_text: "Revenue booked in the general ledger for the month across all business lines, net of VAT and after returns, credit notes and discounts, in EUR.",
-     formula: "sum(gl_revenue_eur) where account_class = 'revenue'"}
+     formula: "sum(gl_revenue_eur) where account_class = 'revenue'",
+     source_table: general_ledger, source_column: gl_revenue_eur, related_columns: account_class}
   - {definition_id: DEF-0302, ref: turnover_com, kpi_id: KPI-0058, division: COM, display_name: Turnover, metric_type: base, unit: USD, grain: monthly, owner: USR-007,
      definition_text: "Sum of the product revenue of every order line, excluding tax and before refunds are processed, in USD as held in the commercial data model.",
-     formula: "sum(order_item_revenue_excl_tax)"}
+     formula: "sum(order_item_revenue_excl_tax)",
+     source_table: order_items, source_column: order_item_revenue_excl_tax}
   - {definition_id: DEF-0303, ref: turnover_prd, kpi_id: KPI-0058, division: PRD, display_name: Turnover, metric_type: base, unit: EUR, grain: monthly,
      definition_text: "Gross value of completed purchases in the online shop and the app, including tax and before refunds.",
-     formula: "sum(completed_order_gross_amount)"}
+     formula: "sum(completed_order_gross_amount)",
+     source_table: completed_orders, source_column: completed_order_gross_amount}
   - {definition_id: DEF-0304, ref: active_users_prd, kpi_id: KPI-0059, division: PRD, display_name: Active Users, metric_type: base, unit: count, grain: monthly,
      definition_text: "Number of distinct customers who completed at least one purchase in the last 30 days.",
      formula: "count(distinct customer_id) where last_purchase_at >= period_end - 30 days"}
@@ -120,7 +123,7 @@ handwritten_definitions:
      definition_text: "Percentage of food-to-go counters and own-brand production sites that recorded at least one food-safety incident in the month: a contamination, temperature breach, allergen labelling error or product recall.",
      formula: "count(distinct site_id where food_safety_incidents > 0) / count(distinct site_id) * 100"}
 
-# Lineage between hand-written definitions (UC2: ATOPU).
+# Lineage between hand-written definitions (ATOPU).
 handwritten_relationships:
   - {from: DEF-0306, to: DEF-0303, type: composed_of, role: numerator}
   - {from: DEF-0306, to: DEF-0304, type: composed_of, role: denominator}
@@ -130,7 +133,7 @@ handwritten_relationships:
 # Fixed status, owner and history for scenario definitions. Everything else is random.
 #   changes_requested_before: a "changes requested" review precedes the current status
 definition_fixtures:
-  # UC2: all conflict cases published (both Active Users approved)
+  # UC1-UC3, UC5: all conflict cases published (both Active Users approved)
   - {definition_id: DEF-0301, status: approved}
   - {definition_id: DEF-0302, status: approved}
   - {definition_id: DEF-0303, status: approved}
@@ -142,28 +145,42 @@ definition_fixtures:
   - {definition_id: DEF-0311, status: approved, owner: USR-007}    # Gross Margin %, Commercial (front margin)
   - {definition_id: DEF-0081, status: approved}    # Net Product Revenue (gross vs net)
   - {definition_id: DEF-0082, status: approved}    # Gross Revenue from Product Sales
-  # UC1: Finance definitions in the Finance Weekly Flash Report
+  # UC1, UC2: Finance definitions in the Finance Weekly Flash Report
   - {definition_id: DEF-0001, status: approved}    # Total Liabilities
   - {definition_id: DEF-0005, status: approved}    # Total Revenue
   - {definition_id: DEF-0009, status: approved}    # Net Income
-  # UC3: Katerina's draft and Dimitris's review queue (Commercial)
+  # UC4, UC6, UC7: Katerina's draft and Dimitris's review queue (Commercial)
   - {definition_id: DEF-0310, status: draft, owner: USR-007}
   - {definition_id: DEF-0087, status: in_review, owner: USR-009}                                 # Stock Turnover Rate
   - {definition_id: DEF-0090, status: in_review, owner: USR-009, changes_requested_before: true} # Net Promoter Score (NPS)
   - {definition_id: DEF-0210, status: in_review, owner: USR-007}                                 # Median Revenue (dbt)
-  # UC4: the seeded unit error is published, so the unit check has something to catch
+  # UC8: the seeded unit error is published, so the unit check has something to catch
   - {definition_id: DEF-0007, status: approved}    # Operating Expenses, unit = score on purpose
-  # UC4: the synonym pair and the false friend are published
+  # UC8: the synonym pair and the false friend are published
   - {definition_id: DEF-0006, status: approved}    # Product Revenue
   - {definition_id: DEF-0080, status: approved}    # Total Product Sales
   - {definition_id: DEF-0029, status: approved}    # Inventory Amount
   - {definition_id: DEF-0030, status: approved}    # Investment Amount
   # P3: the only quality KPI is published, so the Category theme "quality" has a visible member
   - {definition_id: DEF-0308, status: approved}
-  # UC4: one definition correctly superseded by a newer version (same KPI, same division)
+  # One definition correctly superseded by a newer version (same KPI, same division)
   # hf:24 -> hf:40 (Capital Expenditure, Finance): same table, renamed capital_investments -> cap_inv in the source
   - {definition_id: DEF-0025, status: deprecated, version: 1, superseded_by: DEF-0041}
   - {definition_id: DEF-0041, status: approved, version: 2}
+
+# Definitions fixed after the random fill: owner, status, dates and reviews are set exactly as written, and the
+# random sequence stays the same, so pinning one changes nothing else in the seed (a definition_fixtures entry
+# would reshuffle everything after it). Review comments here are GenAI-drafted (PRD §3.5).
+pinned_definitions:
+  # UC6: a definition sent back with a comment that says what to change (Revenue, dbt)
+  - definition_id: DEF-0208
+    owner: USR-009
+    status: draft
+    created_at: "2026-07-24T13:30:00Z"
+    updated_at: "2026-07-31T13:30:00Z"
+    reviews:
+      - {reviewer: USR-008, decision: changes_requested, reviewed_at: "2026-07-29T13:30:00Z",
+         comment: "Please say in the definition whether refunds are included."}
 
 assets:
   - asset_id: AST-001
@@ -176,13 +193,13 @@ assets:
     definitions: [DEF-0001, DEF-0005, DEF-0007, DEF-0009, DEF-0301, DEF-0307]
 
 community_tags:
-  # The five UC4 labels come from the PRD; the rest were drafted with GenAI and are deliberately informal.
+  # The first five labels come from the PRD; the rest were drafted with GenAI and are deliberately informal.
   labels: [north-star, northstar, North Star, board-pack, profitability,
            weekly-flash, exec-dashboard, cash, liquidity, cost-control, margin, gross-vs-net, needs-review,
            legacy, finance-only, ecommerce, stores, food-to-go, membership, loyalty, retention, churn,
            supply-chain, supplychain, inventory, logistics, hr, engagement, survey-based, marketing-spend,
            campaign, budget, banking, insurance, vat, month-end-close, dbt, data-quality, confusing, ask-finance]
-  # Fixed taggings for UC4 (tagged by random users)
+  # Fixed taggings for community-tag promotion, F15 (tagged by random users)
   fixtures:
     - {label: north-star, definitions: [DEF-0301, DEF-0306, DEF-0304]}
     - {label: northstar, definitions: [DEF-0307]}

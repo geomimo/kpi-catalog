@@ -1,6 +1,6 @@
 """"Log in as" (W3, PRD §7, §9 F1) and the role-based top bar from Ioanna's navigation wireframe.
 
-The switcher offers only the three personas in auth.PERSONA_USER_IDS. The menus are derived from permissions,
+The switcher offers only the four demo users in auth.PERSONA_USER_IDS. The menus are derived from permissions,
 not from role names, so they always match what the user is allowed to open.
 """
 
@@ -58,7 +58,7 @@ def _back(target: str | None) -> str:
 
 
 def login_as():
-    """POST /login-as: user_id must be one of the personas."""
+    """POST /login-as: user_id must be one of the demo users."""
     user_id = request.form.get("user_id", "")
     if user_id not in PERSONA_USER_IDS:
         abort(400, description="You can only log in as one of the demo personas.")

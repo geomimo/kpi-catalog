@@ -14,7 +14,7 @@ Group project for the course *Information Organization*.
 - **Controlled vocabulary** in SKOS (Turtle), downloadable.
 - **ML auto-tagging** with sentence embeddings, plus detection of synonyms and conflicts.
 - **Lineage and usage**: what each KPI is computed from, and which dashboards use it.
-- **Roles** (log in as one of three personas: Emma, Katerina, Noah): Observers explore; Contributors and Curators write definitions with tag suggestions; Reviewers approve them; Curators and Admins validate ML tags and promote user tags into the vocabulary.
+- **Roles** (log in as Emma, Anna, Katerina or Noah): Observers explore; Contributors and Curators write definitions with tag suggestions; Reviewers approve them; Curators and Admins validate ML tags and promote user tags into the vocabulary.
 
 The full scope, personas, use cases and plan are in **[docs/PRD.md](docs/PRD.md)**.
 

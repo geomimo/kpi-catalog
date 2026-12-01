@@ -162,6 +162,9 @@ def check(inp: Inputs) -> None:
         for x in filter(None, [f["definition_id"], f.get("superseded_by")]):
             if x not in known:
                 errors.append(f"definition_fixtures: unknown definition {x}")
+    for p in sc.get("pinned_definitions", []):
+        if p["definition_id"] not in known:
+            errors.append(f"pinned_definitions: unknown definition {p['definition_id']}")
     for a in sc["assets"]:
         errors += [f"{a['asset_id']}: unknown definition {x}" for x in a["definitions"] if x not in known]
     for t in sc["community_tags"]["fixtures"]:

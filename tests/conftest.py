@@ -25,7 +25,7 @@ def client(app):
 
 @pytest.fixture
 def login_as(client):
-    """Set the session user directly (bypasses the switcher's three personas, so every role can be tested).
+    """Set the session user directly (bypasses the switcher's four users, so every role can be tested).
     Pass None to log out."""
     def login(user_id):
         with client.session_transaction() as s:

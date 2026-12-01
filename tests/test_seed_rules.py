@@ -115,6 +115,17 @@ def test_every_scenario_fixture_is_present(db, scenarios):
             assert got[2] == f["superseded_by"], f["definition_id"]
         if "version" in f:
             assert got[3] == f["version"], f["definition_id"]
+    for d in scenarios["handwritten_definitions"]:
+        got = db.execute("SELECT source_table, source_column, related_columns FROM definitions WHERE definition_id = ?",
+                         (d["definition_id"],)).fetchone()
+        assert got == tuple(d.get(k) for k in ("source_table", "source_column", "related_columns")), d["definition_id"]
+    for p in scenarios["pinned_definitions"]:
+        did = p["definition_id"]
+        assert db.execute("SELECT owner_user_id, status, created_at, updated_at FROM definitions WHERE definition_id = ?",
+                          (did,)).fetchone() == (p["owner"], p["status"], p["created_at"], p["updated_at"]), did
+        assert rows(db, f"""SELECT reviewer_user_id, decision, comment, reviewed_at FROM reviews
+                            WHERE definition_id = '{did}' ORDER BY reviewed_at""") == [
+            (r["reviewer"], r["decision"], r["comment"], r["reviewed_at"]) for r in p["reviews"]], did
     for a in scenarios["assets"]:
         linked = {r[0] for r in rows(db, f"SELECT definition_id FROM asset_definitions WHERE asset_id = '{a['asset_id']}'")}
         assert linked == set(a["definitions"]), a["asset_id"]

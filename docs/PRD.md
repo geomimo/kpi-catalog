@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Course** | Information Organization, group project |
-| **Status** | Draft v5, 16 Nov 2026. `kpigen` and `schema.sql` written; the seed validates in strict mode (108 definitions); the ML stack runs on Python 3.14; curation files and the GenAI-drafted texts reviewed; company named Konfusio; the ML batch skips deprecated definitions (§14 Q8); vocabulary v0 written and reviewed (four hand-written SKOS schemes); data-quality log started (`data/quality_log.md`); NAICS codes checked (§14 Q4); gold-set sample and T2 gold ready, gold set labelled by one annotator, M3 done (§6); first ML tagging run done, M2; unit check done, M4; ML evaluation done and `τ_min` tuned, M5 (§6); Flask skeleton with placeholder pages for the whole site map; the database loader builds `instance/catalog.sqlite` with an FTS5 index (§11); homepage layout from the wireframe, with category tiles and "Recently Viewed" (§10, W10 in progress); KPI concept, definition and compare pages with lineage, usage, review history and the divergence banner (§10, W6–W8); "log in as" with three personas, permission checks, the definition editor and My Definitions (§7, §8, §10, W3, W11, W12); the loader makes the official tags, V3; one build command `kpi-catalog build` (load → ML tags and unit check → search index), M6 (§11); vocabulary v1: Division and KPI Glossary schemes generated from the database, altLabels from every non-draft definition, V4 (§5). History in [§15](#15-change-log) |
+| **Status** | Draft v5, 1 Dec 2026. `kpigen` and `schema.sql` written; the seed validates in strict mode (108 definitions); the ML stack runs on Python 3.14; curation files and the GenAI-drafted texts reviewed; company named Konfusio; the ML batch skips deprecated definitions (§14 Q8); vocabulary v0 written and reviewed (four hand-written SKOS schemes); data-quality log started (`data/quality_log.md`); NAICS codes checked (§14 Q4); gold-set sample and T2 gold ready, gold set labelled by one annotator, M3 done (§6); first ML tagging run done, M2; unit check done, M4; ML evaluation done and `τ_min` tuned, M5 (§6); Flask skeleton with placeholder pages for the whole site map; the database loader builds `instance/catalog.sqlite` with an FTS5 index (§11); homepage layout from the wireframe, with category tiles and "Recently Viewed" (§10, W10 in progress); KPI concept, definition and compare pages with lineage, usage, review history and the divergence banner (§10, W6–W8); "log in as" with four users, permission checks, the definition editor and My Definitions (§7, §8, §10, W3, W11, W12); the loader makes the official tags, V3; one build command `kpi-catalog build` (load → ML tags and unit check → search index), M6 (§11); vocabulary v1: Division and KPI Glossary schemes generated from the database, altLabels from every non-draft definition, V4 (§5); use cases are Ioanna's UC1–UC9, U2 (§8). History in [§15](#15-change-log) |
 | **Deadlines** | Mid-term description **19 Nov 2026** · Final delivery **21 Dec 2026** |
 | **Team** | **A** = George (dataset, vocabulary, ML) · **B** = Liam (web app) · **W** = Liam (report) and Ioanna (personas, user journeys, UI wireframes). Slides owner still open ([§14](#14-open-questions)) |
 | **Tasks and progress** | [`docs/TASKS.md`](TASKS.md) |
@@ -29,7 +29,7 @@ Guiding rule: **build the smallest thing that satisfies every course requirement
 | **SKOS vocabulary** | Controlled lists: Category (Balanced Scorecard), Business line (NAICS), Division, Measure Type, Metric Type, and a KPI Glossary with synonyms | Formal organization in a standard format ([§5](#5-controlled-vocabulary-skos)) |
 | **Community tags** | Anyone can add free tags. They are shown apart from official tags, and curators promote good ones into the vocabulary | Informal organization, connected to the formal one |
 | **ML** (sentence embeddings) | Tags every definition with a theme and a business line, flags wrong units, finds synonyms and diverging definitions, and suggests tags while someone writes a definition | "Simple ML to auto-tag", and it keeps the catalog organized as it grows ([§6](#6-ml-approach)) |
-| **Roles and workflow** | "Log in as" any seed user. Observers read; Contributors and Curators write; Reviewers approve; the Admin governs | Different users get different interactions ([§7](#7-personas)–[§8](#8-use-cases)) |
+| **Roles and workflow** | "Log in as" one of four seed users. Observers read; Contributors and Curators write; Reviewers approve; the Admin governs | Different users get different interactions ([§7](#7-personas)–[§8](#8-use-cases)) |
 | **Website** (Flask + SQLite) | Browse with facets, search that understands synonyms, a KPI page (definitions, lineage, dashboards), an editor, and review and curation queues | Shows the use cases working ([§9](#9-features)–[§10](#10-site-map-and-permissions)) |
 
 **Who uses it**
@@ -113,7 +113,7 @@ Because neither external source declares a licence, the generator **downloads th
 | Doesn't fit the company profile: car, electronics and pharmaceutical defect rates | 3 |
 | dbt template examples, not business KPIs (*Twice Orders*, *Orders (Fill nulls with 0)*) | 2 |
 
-**Result:** 82 HF + 15 dbt + 11 hand-written (9 conflict cases + Katerina's UC3 draft + 1 quality KPI) = **108 definitions** of 62 KPIs. (The earlier estimate counted 1 municipality row; the pinned file has 2, rows 25 and 41.) Removing the defect rates left the Category theme *quality* with no example, so we added one hand-written quality KPI, *Food Safety Incident Rate* (Operations), to fill it ([§14](#14-open-questions) Q2).
+**Result:** 82 HF + 15 dbt + 11 hand-written (9 conflict cases + Katerina's UC4 draft + 1 quality KPI) = **108 definitions** of 62 KPIs. (The earlier estimate counted 1 municipality row; the pinned file has 2, rows 25 and 41.) Removing the defect rates left the Category theme *quality* with no example, so we added one hand-written quality KPI, *Food Safety Incident Rate* (Operations), to fill it ([§14](#14-open-questions) Q2).
 
 ### 3.4 The generator: `kpigen`
 There was no earlier generator to rework, so `kpigen` was written from scratch with GenAI help (code in `src/kpigen/`). `uv run kpigen download` fetches the pinned sources and checks their SHA-256; `uv run kpigen` generates and validates without any network or LLM call.
@@ -148,21 +148,22 @@ data/raw/ (downloaded, pinned)     kpigen/curation/*.csv    kpigen/scenarios.yam
   - Noah Garcia (Admin)
   - Dimitris Jansen (Reviewer, Commercial)
   - Anna Okafor (Contributor, Commercial)
-- **UC1:** at least 5 approved Finance definitions, some with lineage, linked to a "Finance Weekly Flash Report".
-- **UC2 (hand-written definitions):**
-  - Turnover: Finance booked revenue (EUR), Commercial revenue excluding tax (USD), Product gross before refunds.
+- **Finance (UC1–UC2):** at least 5 approved Finance definitions, some with lineage, linked to a "Finance Weekly Flash Report".
+- **Conflict cases (UC1–UC3, UC5; hand-written definitions):**
+  - Turnover: Finance booked revenue (EUR), Commercial revenue excluding tax (USD), Product gross before refunds. Each has an invented source table and column that match its formula (UC2, UC3).
   - Active Users: Product transacting vs Marketing any session, **both approved**.
   - ATOPU: Finance and Product versions, with lineage.
   - Gross Margin %: Finance full-cost margin after supplier rebates (monthly, general ledger) vs Commercial front margin before rebates, freight and shrinkage (weekly, owned by Katerina); DEF-0309, DEF-0311.
   - Gross vs net product revenue.
-- **UC3:**
+- **Contributing and reviewing (UC4, UC6, UC7):**
   - A draft by Katerina under an existing KPI with a near-duplicate label.
   - 2–3 in-review items for Dimitris, one with a "changes requested" history.
-- **UC4:**
+  - A definition of Anna's sent back with a comment that says what to change (*Revenue*, DEF-0208), set in `pinned_definitions`: applied after the random fill, so it changes nothing else in the seed.
+- **Governance (UC8):**
   - *Operating Expenses* with unit `score` (a **deliberately seeded error**, documented in the quality log).
   - One real synonym pair under two different KPIs.
   - One false friend (*Inventory Amount* vs *Investment Amount*).
-  - Community-tag variants: `north-star`, `northstar`, `North Star`, `board-pack`, `profitability` (fixture labels keep exactly their fixture uses, so the UC4 story stays stable).
+  - Community-tag variants: `north-star`, `northstar`, `North Star`, `board-pack`, `profitability` (fixture labels keep exactly their fixture uses, so the promotion story of F15 stays stable).
   - One definition correctly superseded by a newer version (Finance *Capital Expenditure*, `hf:24` → `hf:40`, the same text reworded and the source table renamed). Its dashboards and community tags point at the new version ([§4.5](#45-definition-lifecycle-and-visibility)).
 - **Category theme *quality*:** one approved hand-written definition, *Food Safety Incident Rate* (Operations, `%`, DEF-0308), so the theme has a member.
 
@@ -178,7 +179,7 @@ data/raw/ (downloaded, pinned)     kpigen/curation/*.csv    kpigen/scenarios.yam
 ### 3.5 Real vs synthetic (state this in the report)
 | Real | Ours (designed by us) | Drafted with GenAI, reviewed by us | Synthetic (generated) |
 |---|---|---|---|
-| HF and dbt KPI names, texts, formulas, dbt lineage | Conflict-case design and lineage (which divisions disagree, and how); gold labels | Curation decisions (grouping, units, divisions, exclusions); KPI descriptions (`kpis.csv`); conflict-case, Katerina's draft and the quality KPI's texts and formulas; community-tag labels except the five from §3.4; SKOS labels, altLabels, definitions and scope notes in `vocab/kpi-vocabulary.ttl` (the scheme structure follows §5) | Users, roles, owners, statuses, versions, reviews, dashboards, community taggings |
+| HF and dbt KPI names, texts, formulas, dbt lineage | Conflict-case design and lineage (which divisions disagree, and how); gold labels | Curation decisions (grouping, units, divisions, exclusions); KPI descriptions (`kpis.csv`); conflict-case, Katerina's draft and the quality KPI's texts and formulas; the source columns of the three Turnover definitions; the review comment on DEF-0208; community-tag labels except the five from §3.4; SKOS labels, altLabels, definitions and scope notes in `vocab/kpi-vocabulary.ttl` (the scheme structure follows §5) | Users, roles, owners, statuses, versions, reviews, dashboards, community taggings |
 
 **For the ML evaluation:** the T1 and T2 gold labels stay hand-made, and the 11 GenAI-drafted definitions are reported separately (or left out) so the embedding model isn't scored on text written by another language model. The GenAI-drafted concept definitions are on the other side of the comparison (what each definition is matched against), not scored text; the report states that the T1 and T2 results depend on them.
 
@@ -308,7 +309,7 @@ Related work to cite: KPIOnto (Diamantini, Potena & Storti).
 
 | Scheme | Origin | Contents (draft v0) | Used for |
 |---|---|---|---|
-| **Category** | Hand-authored; top level = Balanced Scorecard, narrower concepts = themes; each theme has exactly one perspective | **Financial** → Revenue · Cost · Balance Sheet · Tax · Risk<br>**Customer** → Customer Relationship · Engagement<br>**Internal Process** → Supply Chain · Quality · Efficiency<br>**Learning & Growth** → Workforce<br>Profit and order counts are filed under Revenue until the community tag `profitability` is promoted (UC4). The theme *customer* is labelled *Customer Relationship* so it doesn't share a label with its perspective. | ML target (T1); official tags; facet |
+| **Category** | Hand-authored; top level = Balanced Scorecard, narrower concepts = themes; each theme has exactly one perspective | **Financial** → Revenue · Cost · Balance Sheet · Tax · Risk<br>**Customer** → Customer Relationship · Engagement<br>**Internal Process** → Supply Chain · Quality · Efficiency<br>**Learning & Growth** → Workforce<br>Profit and order counts are filed under Revenue until the community tag `profitability` is promoted (F15). The theme *customer* is labelled *Customer Relationship* so it doesn't share a label with its perspective. | ML target (T1); official tags; facet |
 | **Business line** | Hand-authored from Konfusio's profile | Stores · Online · Food-to-go · Membership · Banking · Insurance · Mobile · Property · Own-brand production · **Group-wide**. Each links to NAICS 2022 with `skos:closeMatch` and a typed `skos:notation` (`kv:NAICS2022`). Codes checked against the Census Bureau's NAICS 2022 code list, concordance and manual (V2, 12 Nov): Stores 445110, Food-to-go 722513, Banking 522110, Insurance 524126 (Konfusio underwrites), Mobile 517121 (MVNO), Property 531120, Own-brand production 311, Group-wide 551114. Online only has a `skos:broadMatch` to 445110 (NAICS 2022 classifies retailers by merchandise line, not by selling online) and Membership has no match | ML target (T2); official tags; facet |
 | **Division** | Generated from `divisions` (`vocab/glossary.py`, V4) | The 8 divisions, `kv:<Name>Division` (e.g. `kv:RiskComplianceDivision`), `skos:definition` = the division's description, typed `skos:notation` = division code (`kv:DivisionCode`) | Facet |
 | **Measure Type** | Hand-authored | Monetary Amount (`EUR`, `USD`) · Percentage / Rate (`%`) · Ratio (`ratio`, `times`) · Count (`count`) · Score / Index (`score`); units listed as typed `skos:notation`s (`kv:UnitCode`), one concept per unit | Derived facet; ML unit check (T3) |
@@ -427,36 +428,43 @@ Embeddings for the seed data are **computed offline once** (`instance/embeddings
 
 ## 7. Personas
 
-> Each persona is a **fixed seed user** from `scenarios.yaml` that the demo can "log in as". The switcher offers **exactly these three personas** (`auth.PERSONA_USER_IDS`); every other seed user stays an owner or reviewer in the data but can't be chosen. Pronouns are they/them throughout.
+> Each persona is a **fixed seed user** from `scenarios.yaml` that the demo can "log in as". The switcher offers **exactly these three personas and Anna Okafor**, the user of UC6 (`auth.PERSONA_USER_IDS`); every other seed user stays an owner or reviewer in the data but can't be chosen. Pronouns are they/them throughout.
 
 ### P1: Emma Papadopoulos, Business Analyst, Finance (USR-005, **Observer** in Finance)
 - **Context:** joined in October 2026. Builds the weekly finance flash report and is comfortable with spreadsheets and SQL.
 - **Goals:** learn which KPIs Finance owns, what each one means, which table it comes from and which dashboards use it, without interrupting colleagues all the time.
 - **Frustrations:** the board pack's ATOPU doesn't match the Product dashboard; "turnover" in Commercial's numbers isn't Finance's turnover; column names such as `inv_turn` are cryptic.
-- **Uses:** UC1, UC2.
+- **Uses:** UC1, UC2, UC3, UC5 (and UC9 if adopted).
 
 ### P2: Katerina Okafor, Commercial Analytics Lead (USR-007, **Curator** in Commercial)
 - **Context:** curates Commercial's definitions (e.g. Sales Revenue, Revenue, Gross Margin %, the inventory-turnover variants), personally owns several of them, and presents them to leadership.
 - **Goals:** publish the division's definitions once and stop re-explaining them; keep them tagged and linked to the dashboards that use them; make sure other divisions read *Revenue* the way Commercial means it (excluding tax).
 - **Frustrations:** definitions live in slide decks and dbt YAML; Finance and Product use the same words for different numbers; there is no record of who approved what.
-- **Uses:** UC3, UC2 (and division-level tag validation in UC4).
+- **Uses:** UC4 (UC7: see [§14](#14-open-questions) Q9).
 
 ### P3: Noah Garcia, Data Governance Lead (USR-053, **Admin**)
 - **Context:** responsible for consistent reporting terminology across all 8 divisions.
 - **Goals:** a single consistent catalog; a tidy controlled vocabulary; ML tags that can be trusted; conflicts and duplicates caught early; nothing published without review.
 - **Frustrations:** every division invents new names for the same metric; community tags multiply (`north-star`, `northstar`, `North Star`); unit errors slip into reports.
-- **Uses:** UC4.
+- **Uses:** UC8.
 
-**Supporting seed users (no persona write-up, not in the switcher):** Dimitris Jansen (USR-008, Commercial Controller, **Reviewer**) is Commercial's reviewer in the seed's review history; Anna Okafor (USR-009, BI Developer, **Contributor** in Commercial) owns proposed definitions. The tests set them as the session user directly, so the Contributor and Reviewer columns of the [§10](#10-site-map-and-permissions) capability table are still covered. In the demo, Noah (Admin) does the reviewing (UC3).
+**Supporting seed users (no persona write-up; only Anna is in the switcher):** Dimitris Jansen (USR-008, Commercial Controller, **Reviewer**) is Commercial's reviewer in the seed's review history; Anna Okafor (USR-009, BI Developer, **Contributor** in Commercial) owns proposed definitions and is the user of UC6 (1 Dec). The tests set them as the session user directly, so the Contributor and Reviewer columns of the [§10](#10-site-map-and-permissions) capability table are still covered. In the demo, Noah (Admin) does the reviewing (UC7 gives it to a Curator: [§14](#14-open-questions) Q9).
 
 ## 8. Use cases
 
-| ID | Persona | Goal | Main flow (with scenario data) | Pages |
-|---|---|---|---|---|
-| **UC1 Onboard** | P1 (Observer) | Find and understand the KPIs that matter to my division | Log in as Emma → home shows "Finance KPIs" → facet Category: Financial → revenue → open a Finance KPI → read Finance's definition, unit, grain and source table, its lineage, its official and community tags, and "used in *Finance Weekly Flash Report*" | `/`, `/kpis`, `/kpis/<slug>` |
-| **UC2 Clarify across divisions** | P1, P2 | Understand why a KPI's numbers differ between divisions | Search "turnover" → KPI *Turnover* lists the Finance, Commercial and Product definitions (and currencies) with a "definitions diverge" warning → open *ATOPU*: the lineage panel shows Finance's version divides Finance turnover by Product active users, while Product's divides Product turnover by Product active users | `/kpis?q=`, `/kpis/<slug>` |
-| **UC3 Contribute** | P2 (Curator) + Reviewer | Publish my division's definition | Log in as Katerina → open the scenario draft → the form shows theme and business-line suggestions, the measure type from the unit, and "similar definitions already exist under …" → confirm the KPI and submit → log in as Noah (Admin, who may approve in every division) → approve, or request changes with a comment → the status and review history appear on the definition | `/definitions/<id>/edit`, `/my-definitions`, `/review` |
-| **UC4 Govern** | P3 (Admin) | Keep the catalog consistent and trustworthy | Log in as Noah → check low-confidence "auto" tags → resolve similarity flags (merge / relate / dismiss) → fix the `unit_mismatch` flag on *Operating Expenses* → promote the community tag `north-star` (merging `northstar` and `North Star` into it) → export the updated TTL | `/curate/tags`, `/curate/community-tags`, `/governance/flags` |
+The nine use cases are Ioanna's user journeys; the steps are in [`user-journeys.md`](user-journeys.md), which is the reference for them. Points still to settle are in [§14](#14-open-questions) Q9.
+
+| ID | Persona | Goal | Pages |
+|---|---|---|---|
+| **UC1 Explore KPI Concepts** | P1 (Observer) | Understand *Turnover* and its departmental definitions | `/`, `/kpis`, `/kpis/<slug>` |
+| **UC2 View KPI Definition Details** | P1 (Observer) | Understand how *Turnover* is defined and calculated in Finance | `/kpis/<slug>`, `/definitions/<id>` |
+| **UC3 Compare KPI Definitions** | P1 (Observer) | Identify differences between *Turnover* definitions across divisions | `/`, `/kpis/<slug>`, `/kpis/<slug>/compare` |
+| **UC4 Create and Submit KPI Definition** | P2 (Curator) | Complete and submit Commercial's *Stock Turn Ratio* definition for approval | `/definitions/new` |
+| **UC5 Search for a KPI** | P1 (Observer) | Quickly find a relevant KPI (*ATOPU*) using search | `/`, `/kpis?q=`, `/kpis/<slug>` |
+| **UC6 View My Definitions** | Anna Okafor (USR-009, Contributor, Commercial) | Track and manage their submitted KPI definitions | `/my-definitions` |
+| **UC7 Review & Curation** | Curator, Commercial | Ensure accurate KPI definitions and validate ML-generated tags within Commercial | `/curate/tags` |
+| **UC8 Govern KPI Catalogue** | P3 (Admin) | Oversee KPI governance, access permissions, and data consistency | `/governance/flags` |
+| **UC9 Save KPIs and Comparisons** | P1 (Observer) | Save KPI concepts, definitions and comparisons for future reference. **Not in scope yet** ([§14](#14-open-questions) Q9) | `/kpis/<slug>` |
 
 **Success criteria (for the demo):** each use case runs end to end in the local site with the scenario data, and each step is visible in a screenshot for the report.
 
@@ -467,28 +475,28 @@ Embeddings for the seed data are **computed offline once** (`instance/embeddings
 | ID | Feature | Priority | Use case | Course requirement | Owner |
 |---|---|---|---|---|---|
 | F0 | **Seed generation**: `kpigen`, curation files, `scenarios.yaml`, `schema.sql`, validation ([§3](#3-collection-and-generation-plan)) | MVP | all | dataset, data quality | A |
-| F1 | Navbar + **"log in as" switcher** (the three personas: Emma, Katerina, Noah); menus follow the user's permissions; permissions checked through `user_roles` × `role_permissions` | MVP | all | website, interactions | B |
+| F1 | Navbar + **"log in as" switcher** (Emma, Anna, Katerina, Noah); menus follow the user's permissions; permissions checked through `user_roles` × `role_permissions` | MVP | all | website, interactions | B |
 | F2 | **Browse with facets** from official tags and fields: Division, Category (2-level), Business line, Measure Type, Metric Type, Grain, Status; a **separate "Community tags" filter**; A–Z index | MVP | UC1 | formal + informal org | B |
-| F3 | **Keyword search** (SQLite FTS5 over KPI names, labels, definition text, official and community tags) with **query expansion through SKOS altLabels** (index: FTS5 table `definitions_fts`, one row per definition, Porter stemming; built by the loader and rebuilt when tags change; visibility applied at query time); each result shows why it matched (e.g. "matched community tag #board-pack") | MVP | UC2 | vocabulary integration | B + A |
+| F3 | **Keyword search** (SQLite FTS5 over KPI names, labels, definition text, official and community tags) with **query expansion through SKOS altLabels** (index: FTS5 table `definitions_fts`, one row per definition, Porter stemming; built by the loader and rebuilt when tags change; visibility applied at query time); each result shows why it matched (e.g. "matched community tag #board-pack") | MVP | UC3, UC5 | vocabulary integration | B + A |
 | F4 | **KPI page**: every visible definition, grouped by division (label, text, formula, unit/currency, grain, source table/column, owner, status). **Official tags** as solid chips grouped by facet, linked to concept pages, ML ones marked **"auto"** with the confidence on hover. **Community tags** in a separate row ("unofficial, not reviewed") as outlined `#tag` chips with a count | MVP | UC1, UC2 | formal vs informal, made visible | B |
-| F5 | **Divergence panel**: "definitions diverge" warnings + "similar KPIs" | MVP | UC2 | ML | B + A |
+| F5 | **Divergence panel**: "definitions diverge" warnings + "similar KPIs" | MVP | — | ML | B + A |
 | F6 | **Lineage panel** (read-only `kpi_relationships`: numerator/denominator/input, subset, cumulative) | MVP | UC2 | formal org (relationships) | B |
-| F7 | **"Used in" panel** (read-only dashboards) + **version chain** (`superseded_by`) + **review history** | MVP | UC1, UC3 | website | B |
-| F8 | **Vocabulary browser**: schemes → concept pages (definition, broader/narrower/related, tagged definitions) | MVP | UC1, UC4 | formal org, standards | B |
+| F7 | **"Used in" panel** (read-only dashboards) + **version chain** (`superseded_by`) + **review history** | MVP | — | website | B |
+| F8 | **Vocabulary browser**: schemes → concept pages (definition, broader/narrower/related, tagged definitions) | MVP | — | formal org, standards | B |
 | F9 | **Batch ML**: T1 theme + T2 business-line tagging, T3 unit check, similarity flags; evaluation script | MVP | — | ML | A |
-| F10 | **Definition editor + submit** (draft → in_review) with ML suggestions and a similar-KPI warning | MVP | UC3 | ML integration, contributor role | B + A |
-| F11 | **My definitions** (own drafts, in-review, rejected, with review comments) | MVP | UC3 | contributor role | B |
-| F12 | **Review queue** (approve / reject / request changes + comment) for Reviewers in their division | MVP | UC3 | reviewer role, governance | B |
-| F13 | **ML tag validation queue** ("auto" tags, lowest confidence first; accept / change / reject) for Curators (own division) and Admin (all) | MVP | UC4 | ML + human in the loop | B |
-| F14 | **Community tags**: any user adds free tags to a definition; tag cloud on browse | MVP | UC1 | informal org | B |
-| F15 | **Community-tag promotion** to an altLabel or new concept, merging variants; **Export TTL** | MVP | UC4 | informal ↔ formal integration | B + A |
-| F16 | **Governance flags page** (possible synonyms, diverging definitions, unit mismatches; merge / relate / dismiss / fixed) | MVP | UC4 | ML | B + A |
+| F10 | **Definition editor + submit** (draft → in_review) with ML suggestions and a similar-KPI warning | MVP | UC4 | ML integration, contributor role | B + A |
+| F11 | **My definitions** (own drafts, in-review, rejected, with review comments) | MVP | UC6 | contributor role | B |
+| F12 | **Review queue** (approve / reject / request changes + comment) for Reviewers in their division | MVP | UC7 | reviewer role, governance | B |
+| F13 | **ML tag validation queue** ("auto" tags, lowest confidence first; accept / change / reject) for Curators (own division) and Admin (all) | MVP | UC7 | ML + human in the loop | B |
+| F14 | **Community tags**: any user adds free tags to a definition; tag cloud on browse | MVP | — | informal org | B |
+| F15 | **Community-tag promotion** to an altLabel or new concept, merging variants; **Export TTL** | MVP | — | informal ↔ formal integration | B + A |
+| F16 | **Governance flags page** (possible synonyms, diverging definitions, unit mismatches; merge / relate / dismiss / fixed) | MVP | UC8 | ML | B + A |
 | F17 | **Downloads**: SKOS TTL, annotated dataset | MVP | — | deliverables | A |
 | F18 | **About page**: problem, personas, use cases, method, site map | MVP | — | report ↔ website | W + B |
 | S1 | Small OWL schema for KPI / Definition / Division / lineage | Stretch | — | standards | A |
-| S2 | Semantic search using the stored embeddings | Stretch | UC2 | ML | A |
-| S3 | Comments on definitions (adds a `comments` table) | Stretch | UC2 | social org | B |
-| S4 | Dashboard page listing all definitions it uses | Stretch | UC1 | website | B |
+| S2 | Semantic search using the stored embeddings | Stretch | UC5 | ML | A |
+| S3 | Comments on definitions (adds a `comments` table) | Stretch | UC3 | social org | B |
+| S4 | Dashboard page listing all definitions it uses | Stretch | — | website | B |
 | S5 | ~~Inter-annotator agreement (Cohen's κ) on the gold set~~ dropped 15 Nov: the gold set has one annotator | Stretch | — | data quality | A + W |
 | — | Admin management UI · editing relationships/dashboard links · version diffs · real auth · hosting · LLM-written content | Out | — | — | — |
 
@@ -511,7 +519,7 @@ Embeddings for the seed data are **computed offline once** (`instance/embeddings
 ├── /governance/flags      [governance.manage] Synonyms, divergences, unit mismatches; TTL export
 ├── /downloads             SKOS TTL, annotated dataset
 ├── /about                 Problem, personas, use cases, methodology
-└── /login-as, /logout     POST only: switch to one of the three personas / back to an anonymous, read-only visitor
+└── /login-as, /logout     POST only: switch to one of the four demo users / back to an anonymous, read-only visitor
 ```
 
 | Capability | Observer | Contributor | Curator | Reviewer | Admin |
@@ -527,7 +535,7 @@ Embeddings for the seed data are **computed offline once** (`instance/embeddings
 
 "Division" means: in the divisions where the user holds that role (`user_roles.division_id`). Users can hold roles in more than one division. The home page uses `home_division_id`.
 
-**"Log in as" and menus (W3, from Ioanna's navigation wireframe).** The account icon opens the switcher with the three personas (name, job title, role); `/login-as` accepts only those IDs and keeps the user in the session. A visitor who picks no persona is a read-only Observer. The Catalog dropdown is built from permissions: Browse KPIs for everyone; My Definitions and Create New KPI ("Create / Edit KPI" with `definition.edit`) with `definition.propose`; Review Queue with `definition.approve`; Tag Curation with `tag.manage`. With only Browse KPIs, Catalog is a plain link. Governance appears in the top bar only with `governance.manage`. One check, `auth.has_permission(user, code, division)`; a page that fails it returns a 403 page that names the missing permission.
+**"Log in as" and menus (W3, from Ioanna's navigation wireframe).** The account icon opens the switcher with the four demo users (name, job title, role); `/login-as` accepts only those IDs and keeps the user in the session. A visitor who picks no persona is a read-only Observer. The Catalog dropdown is built from permissions: Browse KPIs for everyone; My Definitions and Create New KPI ("Create / Edit KPI" with `definition.edit`) with `definition.propose`; Review Queue with `definition.approve`; Tag Curation with `tag.manage`. With only Browse KPIs, Catalog is a plain link. Governance appears in the top bar only with `governance.manage`. One check, `auth.has_permission(user, code, division)`; a page that fails it returns a 403 page that names the missing permission.
 
 **Definition editor (W11) and My Definitions (W12).** The form follows the wireframe, mapped onto `schema.sql`: KPI concept (an existing one, or a new concept with a one-line neutral description), division (only those where the user may propose), the name used in the division (missing from the wireframe, required by the schema; defaults to the KPI's name), full text, formula (required unless the metric type is *base*), unit, grain and metric type (the schema's allowed values), source table and column. The wireframe's "Data Source" dropdown is dropped: there is no such field. The owner is the user; Curators and Admins may name another owner, who must hold a role in that division (Admins hold none, so they always name one). "Save Draft" keeps `draft`, "Submit for Review" sets `in_review`; errors are shown next to the fields and nothing is saved. Only drafts are editable here (approved ones: [§14 Q7](#14-open-questions), W20). My Definitions lists the user's own definitions by status with the latest review comment. Definitions created in the app are lost when the database is rebuilt (`kpi-catalog build` or `init-db`); that is fine for the demo.
 
@@ -605,7 +613,7 @@ docs/PRD.md
 | **Website** | F1–F18, [§10](#10-site-map-and-permissions) | B |
 | **Annotated dataset** | `data/annotated/` ([§4.5](#45-definition-lifecycle-and-visibility)) | A |
 | **Ontology / controlled vocabulary in a standard format** | `vocab/kpi-vocabulary.ttl`, SKOS ([§5](#5-controlled-vocabulary-skos)) | A |
-| **Final presentation** | Live demo of UC1–UC4 + slides | W + all |
+| **Final presentation** | Live demo of UC1–UC8 + slides | W + all |
 | Report: dataset description + data-quality reflection | [§3](#3-collection-and-generation-plan): sources, company-profile rule, exclusions, real vs synthetic, findings S1–S6, lessons from the sample; `data/quality_log.md` | W + A |
 | Report: 6-question case study | Sketch below | W |
 | Report: use cases + personas (≥3) | [§7](#7-personas), [§8](#8-use-cases) | W |
@@ -616,7 +624,7 @@ docs/PRD.md
 | Report: individual contribution statement | Last section of the report | all |
 | Informal **and** formal organization | Community tags + A–Z (informal); SKOS facets, hierarchy, lineage (formal); shown separately in the UI | A + B |
 | "Simple ML to auto-tag according to the vocabulary" | F9, tags point to SKOS concept URIs | A |
-| "Show how the website enables the intended interactions" | UC1–UC4 demo + screenshots | B + W |
+| "Show how the website enables the intended interactions" | UC1–UC8 demo + screenshots | B + W |
 
 ### 6-question case study (sketch for the report)
 *Check the exact question wording against the course template.*
@@ -646,6 +654,7 @@ docs/PRD.md
 6. **Team split:** resolved 5 Nov (see the header; George owns `kpigen`). Still open: who makes the slides and leads the demo (task P4).
 7. **Supersede in the app:** does the website let a Curator create a new version that supersedes an approved definition, or is versioning seed-only (the version chain is displayed but never changed)? Task W20.
 8. **ML tags on superseded definitions:** resolved 11 Nov: the ML batch (T1–T3, similarity flags) skips deprecated definitions and leaves them out of the gold set and the evaluation, consistent with [§4.5](#45-definition-lifecycle-and-visibility). Details in [§6](#6-ml-approach). Task M10.
+9. **Issues in the use cases (UC1–UC9):** Ioanna's journeys replace the four earlier use cases (1 Dec). UC6 is Anna's (resolved 1 Dec; the draft named both Anna and Katerina with Anna's ID). Anna is in the log-in switcher for it. To settle: who the persona of UC7 is; whether a Curator may approve definitions (UC7; today only Reviewers and the Admin, [§10](#10-site-map-and-permissions)); whether UC4 starts from the seeded draft DEF-0310; whether a conflict between divisions can be merged and whether access management stays out (UC8); whether Save (UC9) is built; and which use cases show the MVP features that no use case covers now (F5, F7, F8, F14, F15 and the unit fix of F16).
 
 ## 15. Change log
 
@@ -685,3 +694,7 @@ Every change to a feature or decision gets a row here, with the PRD sections it 
 | 15 Nov 2026 | v5 | V3: measure type is a lookup from `unit` through the vocabulary's unit notations (`vocab/skos.measure_types()`), not a stored column or table; the load step only adds the official tags | §4.2, §11 |
 | 16 Nov 2026 | v5 | V3 + M6: `db.build()` makes the official tags from the vocabulary, so every built database has them; `uv run kpi-catalog build` (`cli.py`) builds the demo database from the seed and runs the ML batch (`tagger.run`: T1/T2, T3, then the search index again, which before missed the ML tags); the tagger's `--from-seed` stopgap removed (its database had no search index). The editor's suggestion interface fixed for M8: `suggest_for_definition(form)` gets the whole form and returns tags, measure type and similar definitions. `tests/test_build.py` covers loader → tagger → index → web | header, §6, §10, §11 |
 | 16 Nov 2026 | v5 | V4: `vocab/glossary.py` generates the Division and KPI Glossary schemes from the database and combines them with the seed TTL; altLabels, subjects and lineage come from every non-draft definition (in-review and rejected names are synonyms in use; drafts stay private), so "Stock Turnover Rate" (in review) resolves to Inventory Turnover; KPI concepts are `kpi:<slug>`, divisions `kv:<Name>Division`; `kv:DivisionCode` and the three lineage properties declared in the seed TTL; `label_index()` for search expansion (W5) | header, §5 |
+| 1 Dec 2026 | v5 | U2: Ioanna's user journeys UC1–UC9 replace the four earlier use cases (Onboard, Clarify across divisions, Contribute, Govern) at George's decision, because the site has changed since; use-case numbers remapped in the personas, features, seed cases and traceability; no feature removed; open issues in Q9 | header, §3.3, §3.4, §5, §7–§9, §13, §14 Q9 |
+| 1 Dec 2026 | v5 | D10: seed cases for UC1–UC8: source tables and columns for the three Turnover definitions; DEF-0208 pinned as Anna's sent-back definition (new `pinned_definitions` in `scenarios.yaml`); 4 seed rows changed, counts unchanged. Nothing seeded for UC9 (Save isn't in scope, Q9); UC8's Turnover conflict and UC4's suggestions come from M7 and M8, not the seed | §3.4, §3.5 |
+| 1 Dec 2026 | v5 | UC6's user is Anna Okafor (USR-009), as the IDs and the role in Ioanna's draft say; the name Katerina corrected in the journey | §7, §8, §14 Q9 |
+| 1 Dec 2026 | v5 | Anna Okafor (USR-009, Contributor) added to the "log in as" switcher, which had only the three personas, so that UC6 can be demoed; it also shows the Contributor's view. Dimitris (Reviewer) stays out | header, top, §7, §9 F1, §10, §14 Q9 |

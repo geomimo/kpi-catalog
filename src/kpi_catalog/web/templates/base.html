@@ -31,7 +31,7 @@
     <div class="topbar-actions">
       {# Visual only: there is no notifications feature (PRD §9). #}
       <span class="icon-button" title="Notifications (not available)">{{ icon("bell", 22, label="Notifications") }}</span>
-      {# "Log in as" (W3): only the three demo personas (auth.PERSONA_USER_IDS). #}
+      {# "Log in as" (W3): only the four demo users (auth.PERSONA_USER_IDS). #}
       <details class="dropdown account" id="login-as">
         <summary class="account-button" title="{{ 'Logged in as ' ~ user.full_name if user else 'Log in as a persona' }}">
           {{ icon("user-circle", 24, label="Account") }}{% if user %}<span class="account-name">{{ user.full_name.split()[0] }}</span>{% endif %}

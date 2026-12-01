@@ -44,7 +44,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - `domain_to_division.csv`, `kpis.csv`, `row_to_kpi.csv`, `exclusions.csv`, `relationships.csv`. Done when: every HF row and dbt metric appears exactly once in `row_to_kpi.csv` or `exclusions.csv`, the exclusion counts match §3.3 (or §3.3 is updated), and a second team member has reviewed the files. *Done 11 Nov: reviewed by George.*
 - [x] **D5 · Write `scenarios.yaml`** · by 13 Nov · §3.4 · needs D4, P2, U2
   - Done when: every fixture listed in §3.4 is present with a fixed ID, and every step of the user journeys (U2) has the seed data it needs. *Done 11 Nov: reviewed by George, hf:24 → hf:40 supersession confirmed; Konfusio set by P2; further cases for the journeys go in D10.*
-- [ ] **D10 · Add seed cases for the user journeys** · by 17 Nov · §3.4, §8 · needs U2
+- [x] **D10 · Add seed cases for the user journeys** · by 17 Nov · §3.4, §8 · needs U2 · *done 1 Dec for UC1–UC8: Turnover sources, DEF-0208 pinned; UC9 (Save) waits for §14 Q9*
   - Done when: every step in `docs/user-journeys.md` has the seed data it needs (new fixtures in `scenarios.yaml` with fixed IDs), and `uv run kpigen` still passes.
 - [x] **V1 · Vocabulary v0** · by 14 Nov · §5 · *done 11 Nov: reviewed by George; `tests/test_vocabulary.py` checks it; NAICS codes stay drafts for V2*
   - Hand-authored `vocab/kpi-vocabulary.ttl` with the Category (Balanced Scorecard + themes), Business line, Measure Type and Metric Type schemes. Every concept has a `skos:definition`, because the ML encodes it. Done when: rdflib parses the file without errors.
@@ -64,7 +64,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - App factory in `src/kpi_catalog/web/`, base layout with navbar, small classless CSS, a placeholder for every page in the site map. Done when: `uv run flask --app kpi_catalog.web run --debug` serves every route.
 - [x] **W2 · Database loader (`db.py`)** · by 15 Nov · §4, §11 · needs D3 · *done 11 Nov: `flask init-db`, FTS5 table `definitions_fts`, `tests/test_db.py`*
   - Creates `instance/catalog.sqlite` from `schema.sql`, loads `data/seed/*.csv`, builds the FTS5 index. Use the generated seed in `data/seed/`. Done when: it loads the real seed with foreign keys enforced.
-- [x] **W3 · "Log in as" and permission checks** · by 19 Nov · F1, §4.1, §4.5, §10 · needs W2 · *done 15 Nov: three personas only, role-based menus, `tests/test_auth_editor.py` covers all 40 cells*
+- [x] **W3 · "Log in as" and permission checks** · by 19 Nov · F1, §4.1, §4.5, §10 · needs W2 · *done 15 Nov: three personas (Anna added 1 Dec for UC6), role-based menus, `tests/test_auth_editor.py` covers all 40 cells*
   - Switcher with the three personas (Emma, Katerina, Noah); one check function (user, permission, division); the visibility rule for unpublished definitions. Done when: pytest covers every cell of the §10 capability table.
 - [ ] **R1 · Mid-term description** · draft by 16 Nov, submit 19 Nov · §13 mid-term checklist
   - Inputs from George (dataset, vocabulary, ML status) and Ioanna (personas, site map). Done when: all six checklist questions are answered and the whole team has read it.
@@ -72,7 +72,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ### Ioanna
 - [ ] **U1 · Personas** · by 10 Nov · §7
   - Emma, Katerina and Noah in report-ready form (they/them). Done when: §7 reflects any changes and R1 can use them.
-- [ ] **U2 · User journeys UC1–UC4** · by 12 Nov · §8
+- [ ] **U2 · User journeys UC1–UC9** · by 12 Nov · §8 · *(in progress): Ioanna's nine journeys are in since 1 Dec and replace the old UC1–UC4; seed data filled in (D10); the issues in §14 Q9 are open*
   - In `docs/user-journeys.md`. Done when: each step names the page, the action, what the user sees and the seed data it needs (George adds any missing data in D10).
 - [ ] **U3 · Site-map figure** · by 15 Nov · §10
   - Done when: an image of the §10 site map (pages and who can open them) is ready for R1 and the report.
@@ -115,7 +115,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [ ] **W6 · KPI page** · by 1 Dec · F4 · needs W3, V3, M2, U4 · *(in progress): concept page (overview, definitions, dependencies, related KPIs) and definition page built from Ioanna's wireframes on 15 Nov; official-tag chips grouped by facet with "auto" work but are only tested with hand-inserted tags until V3/M2; visibility is Observer-only until W3*
   - Done when: definitions are grouped by division with every field, official tags show as chips grouped by facet (ML ones marked "auto", with the confidence on hover), and community tags sit in their own row with counts.
 - [x] **W7 · Lineage, used-in, versions, review history** · by 3 Dec · F6, F7 · needs W6 · versions and history are cut #5 · *done 15 Nov: Dependencies, Usage and History tabs; ATOPU and the Flash Report checked in `tests/test_kpis.py`*
-  - Done when: ATOPU shows that Finance's version divides Finance turnover by Product active users (UC2), and the Finance Weekly Flash Report appears under "used in".
+  - Done when: ATOPU shows that Finance's version divides Finance turnover by Product active users, and the Finance Weekly Flash Report appears under "used in".
 - [ ] **W8 · Divergence panel** · by 3 Dec · F5 · needs W6 · *(in progress): banner "Divisions define this KPI differently" from open `definitions_diverge` flags and the compare page are built; tested with a hand-inserted flag, but the built database has no flags yet, so Turnover shows no warning; "similar KPIs" missing*
   - Use a few hand-inserted `similarity_flags` rows until M7 lands. Done when: Turnover shows a "definitions diverge" warning.
 - [ ] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4
@@ -138,7 +138,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [ ] **M7 · Similarity flags** · by 7 Dec · F9, §6, §14 Q3 · needs M2
   - `ml/similarity.py`: `possible_synonym` (above `τ_high`) and `definitions_diverge` (below `τ_low`). Done when: the expected hits listed in §6 are flagged, the false friend (*Inventory Amount* vs *Investment Amount*) is not, and the thresholds are recorded.
 - [ ] **M8 · Suggestions for new submissions** · by 8 Dec · F10, §6 · needs M2, M7
-  - One function the editor calls, `ml/suggest.py: suggest_for_definition(form)` (interface fixed 16 Nov, stub until now): theme and business-line suggestions, the measure type from the unit, and "a similar KPI already exists". It encodes only the new text, built like the batch's input (`tagger.definition_input`). Done when: W11 can call it and Katerina's scenario draft gets the near-duplicate warning (UC3).
+  - One function the editor calls, `ml/suggest.py: suggest_for_definition(form)` (interface fixed 16 Nov, stub until now): theme and business-line suggestions, the measure type from the unit, and "a similar KPI already exists". It encodes only the new text, built like the batch's input (`tagger.definition_input`). Done when: W11 can call it and Katerina's scenario draft gets the near-duplicate warning (UC4).
 - [ ] **V6 · TTL export** · by 10 Dec · F15, §5 · needs V4
   - Done when: it writes `vocab/kpi-vocabulary.export.ttl` from the database, including promoted and merged labels, and rdflib parses the result.
 - [ ] **P5 · OWL go/no-go** · 12 Dec · §5 (stretch S1), §14 Q5
@@ -148,7 +148,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [x] **W12 · My definitions** · by 8 Dec · F11 · needs W3 · *done 15 Nov: tabs by status with counts, latest review comment, Edit link on drafts*
   - Done when: a user's own drafts, in-review and rejected definitions are listed with their review comments.
 - [ ] **W13 · Review queue** · by 8 Dec · F12, §4.5 · needs W3
-  - Done when: a Reviewer can approve, reject or request changes with a comment, only in their own divisions and never on their own definitions, and the decision appears in the review history (UC3 as Noah; Dimitris's division-scoped case in pytest).
+  - Done when: a Reviewer can approve, reject or request changes with a comment, only in their own divisions and never on their own definitions, and the decision appears in the review history (as Noah; Dimitris's division-scoped case in pytest).
 - [ ] **W14 · Community tags** · by 8 Dec · F14 · needs W6
   - Done when: any user can add a tag to a definition, and browse shows a tag cloud.
 - [ ] **W11 · Definition editor and submit** · by 10 Dec · F10 · needs M8, U5 · *(in progress): form from Ioanna's wireframe, create and edit drafts, Save Draft / Submit for Review and server-side validation done on 15 Nov; ML suggestions (M8, stub `ml/suggest.py`) and the similar-KPI warning missing; since 16 Nov the editor passes the whole form and the panel reads `suggestions.tags`, so measure type and similar KPIs only need rendering once M8 fills them*
@@ -157,9 +157,9 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [ ] **W15 · ML tag validation queue** · by 12 Dec · F13 · needs W6, M2 · cut #3
   - Done when: a Curator (own division) or the Admin (all divisions) can accept, change or reject "auto" tags, lowest confidence first, and rejected tags are hidden.
 - [ ] **W16 · Community-tag promotion and TTL export button** · by 12 Dec · F15 · needs W14, V6 · cut #4
-  - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it (UC4), and the export contains the new label.
+  - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it, and the export contains the new label.
 - [ ] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2
-  - Done when: Noah can merge, relate, dismiss or mark each flag fixed, including fixing the *Operating Expenses* unit (UC4).
+  - Done when: Noah can merge, relate, dismiss or mark each flag fixed, including fixing the *Operating Expenses* unit.
 - [ ] **W20 · Supersede a definition in the app** · Liam · by 12 Dec · F7, §4.5, §14 Q7 · needs W11, W13 · cut #5
   - The PRD shows `approved → deprecated (superseded_by_id)`, but no task builds it. First settle §14 Q7. Done when: either a Curator can submit a new version of an approved definition, and approving it deprecates the old one and moves its dashboard links, lineage and community tags to the new one (the same rule as `test_nothing_links_to_a_superseded_definition`); or Q7 decides versioning stays seed-only and this task is dropped.
 - [ ] **R6 · Vocabulary section** · Liam + George · by 12 Dec · §5 · needs V5
@@ -168,8 +168,8 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Method, results against the baselines, and how ML improves the organization.
 
 ### Ioanna
-- [ ] **U6 · Walk through UC1–UC2 on the built site** · by 5 Dec · §8 · needs W4–W10
-  - Done when: every journey step has been tried as Emma and Katerina, and the gaps are listed for Liam (as new W tasks or under W19).
+- [ ] **U6 · Walk through UC1–UC3 and UC5 on the built site** · by 5 Dec · §8 · needs W4–W10
+  - Done when: every journey step has been tried as Emma, and the gaps are listed for Liam (as new W tasks or under W19).
 
 ---
 
@@ -186,12 +186,12 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: it covers the problem, personas, use cases, method and site map.
 - [ ] **R8 · Site-map section** · by 15 Dec · §10 · needs U3
 - [ ] **W19 · Polish and fix walkthrough issues** · by 17 Dec · §8 · needs U6, U7
-  - Done when: UC1–UC4 run end to end with the scenario data and every issue from U6 and U7 is closed or consciously dropped.
+  - Done when: UC1–UC8 run end to end with the scenario data and every issue from U6 and U7 is closed or consciously dropped.
 - [ ] **R9 · Challenges and class concepts** · by 17 Dec · §13
   - Curation decisions, the limits of SKOS, ML against baselines, official vs community tags, permissions vs transparency.
 
 ### Ioanna
-- [ ] **U7 · Walk through UC3–UC4 and write the demo script** · by 15 Dec · §8 · needs W11–W17
+- [ ] **U7 · Walk through UC4 and UC6–UC8 and write the demo script** · by 15 Dec · §8 · needs W11–W17
   - Done when: the gaps are listed for Liam, and `docs/demo-script.md` has a click path and talking points for each persona.
 
 ---

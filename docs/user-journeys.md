@@ -1,4 +1,4 @@
-# User journeys (UC1–UC4)
+# User journeys (UC1–UC9)
 
 Task **U2** in [TASKS.md](TASKS.md) · owner: Ioanna · source: [PRD §7–8](PRD.md#8-use-cases), site map [§10](PRD.md#10-site-map-and-permissions)
 
@@ -12,96 +12,177 @@ Each journey follows one persona through the site, step by step. Liam builds the
 - **Seed data**: the IDs the step depends on (`DEF-…`, `KPI-…`, `USR-…`, `AST-…`, tag labels). The IDs filled in below are already in the seed (`kpigen/scenarios.yaml`). Write **MISSING: …** for anything that isn't there yet. George adds it in D10.
 - **Gaps**: anything the step needs that no page or seed provides yet.
 - Persona prose uses they/them.
-- Rows marked `TODO(ioanna)` still need your input. The steps follow the PRD §8 main flow; add, split or reorder steps if the journey needs it.
 
 ---
 
-## UC1 · Onboard
+## UC1 · Explore KPI Concepts
 
 | | |
 |---|---|
-| **Persona** | Emma Papadopoulos (USR-005), Business Analyst, **Observer** in Finance |
-| **Goal** | Find and understand the KPIs that matter to Finance |
-| **Starting point** | TODO(ioanna): e.g. their first week, a colleague sent them the link |
-| **Ends when** | TODO(ioanna): e.g. Emma knows what a Finance KPI means, where it comes from and which report uses it |
+| **Persona** | Emma Papadopoulos (USR-005), Observer in Finance |
+| **Goal** | Understand Turnover and its departmental definitions. |
+| **Starting point** | Emma is new to Finance and encounters the unfamiliar KPI Turnover in a report. |
+| **Ends when** | Emma understands the Turnover concept and identifies its departmental definitions. |
 
 | # | Page | Action | What the user sees | Seed data |
 |---|---|---|---|---|
-| 1 | `/` | Logs in as Emma (account icon → switcher) | TODO(ioanna) | USR-005, home division FIN |
-| 2 | `/` | Looks at "Finance KPIs" | TODO(ioanna) | Approved Finance definitions, e.g. DEF-0001, DEF-0005, DEF-0009 |
-| 3 | `/kpis` | Picks facet Category: Financial → revenue | TODO(ioanna) | Official tags from the ML batch (`kpi-catalog build`) |
-| 4 | `/kpis/<slug>` | Opens a Finance KPI | TODO(ioanna) | TODO(ioanna): which KPI? e.g. Total Revenue (DEF-0005) |
-| 5 | `/definitions/<id>` | Reads Finance's definition, unit, grain and source table | TODO(ioanna) | TODO(ioanna) |
-| 6 | `/definitions/<id>?tab=dependencies` | Checks the lineage | TODO(ioanna) | TODO(ioanna): does the chosen KPI have lineage? |
-| 7 | `/definitions/<id>` | Reads the official and community tags | TODO(ioanna) | e.g. `board-pack` on DEF-0005 |
-| 8 | `/definitions/<id>?tab=usage` | Sees "used in Finance Weekly Flash Report" | TODO(ioanna) | AST-001 (DEF-0001, 0005, 0007, 0009, 0301, 0307) |
+| 1 | Homepage | Logs in as Emma (account icon → switcher) | Homepage with search, categories, and recently viewed KPIs. | USR-005, FIN |
+| 2 | Homepage | Selects Finance Category | Finance-related KPIs. | Approved Finance definitions |
+| 3 | Finance KPIs Page | Browses for Turnover KPI | Matching KPI results. | KPI-0058 |
+| 4 | KPI Concept Page | Selects Turnover | Finance KPI Concept Results | KPI-0058 |
+| 5 | KPI Concept Page | Views KPI Concept Overview | KPI Concept  | DEF-0301, DEF-0302, DEF-0303 |
 
-**Gaps:** TODO(ioanna)
+**Gaps:** The wireframes do not explicitly show the full Browse KPIs filtering process.
 
 ---
 
-## UC2 · Clarify across divisions
+## UC2 · View KPI Definition Details
 
 | | |
 |---|---|
-| **Persona** | Emma (USR-005, Observer, Finance); Katerina (USR-007, Curator, Commercial) as needed |
-| **Goal** | Understand why a KPI's numbers differ between divisions |
-| **Starting point** | TODO(ioanna): e.g. the board pack's ATOPU doesn't match the Product dashboard |
-| **Ends when** | TODO(ioanna) |
+| **Persona** | Emma Papadopoulos (USR-005), Observer in Finance|
+| **Goal** | Understand how Turnover is defined and calculated in Finance. |
+| **Starting point** | Emma has opened the Turnover KPI Concept page and wants more detailed information about Finance's definition. |
+| **Ends when** | Emma understands the Finance definition, its formula, metadata, and available dependencies. |
 
 | # | Page | Action | What the user sees | Seed data |
 |---|---|---|---|---|
-| 1 | `/kpis?q=turnover` | Searches "turnover" | TODO(ioanna) | KPI-0058 Turnover |
-| 2 | `/kpis/turnover` | Opens Turnover | Finance, Commercial and Product definitions with their currencies, and a "definitions diverge" warning | DEF-0301 (FIN, EUR), DEF-0302 (COM, USD), DEF-0303 (PRD, EUR); diverge flag from M7 |
-| 3 | `/kpis/turnover/compare` | TODO(ioanna): compares them side by side? | TODO(ioanna) | DEF-0301, DEF-0302, DEF-0303 |
-| 4 | `/kpis/atopu` | Opens ATOPU | TODO(ioanna) | KPI-0060: DEF-0306 (PRD), DEF-0307 (FIN) |
-| 5 | `/definitions/DEF-0307?tab=dependencies` | Reads the lineage | Finance's ATOPU divides Finance turnover by Product active users | DEF-0307 → DEF-0301 (numerator), DEF-0304 (denominator) |
-| 6 | `/definitions/DEF-0306?tab=dependencies` | Compares with Product's version | Product's ATOPU divides Product turnover by Product active users | DEF-0306 → DEF-0303, DEF-0304 |
+| 1 | KPI Concept Definitions Page | Selects the Finance definition of Turnover. | Finance-specific KPI definition. | KPI-0058, DEF-0301 |
+| 2 | Division KPI Page | Views Overview tab | Short description and key metadata. | DEF-0301 |
+| 3 | Division KPI Page | Clicks Definition Tab | Definition and key metadata | DEF-0301 |
+| 4 | Division KPI Page | Clicks Dependencies tab | Dependencies | DEF-0301 |
 
-**Gaps:** TODO(ioanna)
+**Gaps:** Overview And Definition Pages data need to be defined so they do not overlap.
 
 ---
 
-## UC3 · Contribute
+## UC3 · Compare KPI Definitions
 
 | | |
 |---|---|
-| **Persona** | Katerina Okafor (USR-007), **Curator** in Commercial; reviewer: Noah Garcia (USR-053, Admin) |
-| **Goal** | Publish Commercial's definition of stock turn |
-| **Starting point** | TODO(ioanna): e.g. Katerina saved a draft last week |
-| **Ends when** | The definition is approved (or sent back) and the review history shows it |
+| **Persona** | Emma Papadopoulos (USR-005), Observer in Finance |
+| **Goal** | Identify differences between Turnover definitions across divisions. |
+| **Starting point** | Emma notices that Finance, Commercial, and Product report different Turnover values.|
+| **Ends when** | Emma understands the differences in how Turnover is calculated and reported across divisions. |
 
 | # | Page | Action | What the user sees | Seed data |
 |---|---|---|---|---|
-| 1 | `/` | Logs in as Katerina | TODO(ioanna) | USR-007 |
-| 2 | `/my-definitions` | Opens their drafts | TODO(ioanna) | DEF-0310 "Stock Turn Ratio" (draft, owner USR-007) |
-| 3 | `/definitions/DEF-0310/edit` | Opens the draft | Theme and business-line suggestions, the measure type from the unit (`times`), "similar definitions already exist under …" | DEF-0310 → KPI-0018 Inventory Turnover; similar: DEF-0087 Stock Turnover Rate (in review); suggestions from M8 |
-| 4 | `/definitions/DEF-0310/edit` | Confirms the KPI and submits | TODO(ioanna) | — |
-| 5 | `/` | Logs in as Noah | TODO(ioanna) | USR-053 |
-| 6 | `/review` | Opens the review queue | TODO(ioanna) | DEF-0310 plus DEF-0087, DEF-0090, DEF-0210 (in review) |
-| 7 | `/review` | Approves, or requests changes with a comment | TODO(ioanna) | — |
-| 8 | `/definitions/DEF-0310?tab=history` | Checks the result | Status and review history | — |
+| 1 | Homepage | Searches for Turnover | Matching KPI search results. | KPI-0058 |
+| 2 | KPI Concept Page | Clicks Turnover KPI | Turnover KPI Concept Overview | KPI-0058 |
+| 3 | KPI Concept Page | Clicks Compare Definitions. | Comparison interface with selected definitions. | KPI-0058 |
+| 4 | Compare Definitions Page | Compares departmental definitions. | Side-by-side definitions, formulas, units, grain, and sources. | DEF-0301, DEF-0302, DEF-0303 |
+| 5 | Compare Definitions |Identifies differences. | Finance (EUR), Commercial (USD), and Product (EUR), with different calculations. | DEF-0301, DEF-0302, DEF-0303 |
 
-**Gaps:** TODO(ioanna)
+**Gaps:** The wireframe's example values should also be aligned with the seed data.
 
 ---
 
-## UC4 · Govern
+## UC4 · Create and Submit KPI Definition
 
 | | |
 |---|---|
-| **Persona** | Noah Garcia (USR-053), Data Governance Lead, **Admin** |
-| **Goal** | Keep the catalog consistent and trustworthy |
-| **Starting point** | TODO(ioanna): e.g. their weekly governance round |
-| **Ends when** | The updated vocabulary is exported as TTL |
+| **Persona** | Katerina Okafor (USR-007), Commercial Analytics Lead, Curator in Commercial |
+| **Goal** | Complete and submit Commercial's Stock Turn Ratio definition for approval. |
+| **Starting point** | Katerina wants to create a new KPI definition|
+| **Ends when** | Katerina submits the definition and its status changes to In Review. |
 
 | # | Page | Action | What the user sees | Seed data |
 |---|---|---|---|---|
-| 1 | `/` | Logs in as Noah | TODO(ioanna) | USR-053 |
-| 2 | `/curate/tags` | Checks low-confidence "auto" tags, lowest first | TODO(ioanna) | ML tags from `kpi-catalog build` |
-| 3 | `/governance/flags` | Resolves similarity flags (merge / relate / dismiss) | TODO(ioanna) | Synonyms DEF-0006 Product Revenue / DEF-0080 Total Product Sales; false friend DEF-0029 / DEF-0030 (should **not** be flagged); flags from M7 |
-| 4 | `/governance/flags` | Fixes the `unit_mismatch` on Operating Expenses | TODO(ioanna) | DEF-0007 (unit `score` on purpose), flagged by M4 |
-| 5 | `/curate/community-tags` | Merges `northstar` and `North Star` into `north-star` and promotes it | TODO(ioanna) | `north-star` on DEF-0301, 0304, 0306; `northstar` on DEF-0307; `North Star` on DEF-0305 |
-| 6 | `/governance/flags` | Exports the updated TTL | TODO(ioanna) | — (V6) |
+| 1 | Homepage | Logs in as a Contributor | Navigation options available to their role. | USR-007 |
+| 2 | Create New KPI Page | Hovers Catalog button and selects Create New KPI  | Form containing KPI concept, division, definition, formula, unit, and metadata. | DEF-0310, KPI-0018 |
+| 3 | Create New KPI Page | Fills in KPI Definition Form Data | Form containing KPI concept, division, definition, formula, unit, and metadata. | DEF-0310, KPI-0018 |
+| 4 | Create New KPI Page | Reviews suggested tags and similar definitions. | ML-generated tag suggestions and a possible similarity warning. | DEF-0310; DEF-0087 |
+| 5 | Create New KPI Page | Clicks Submit for Review | Confirmation of submission and In Review status. | DEF-0310 |
 
-**Gaps:** TODO(ioanna)
+**Gaps:** -
+
+## UC5 · Search for a KPI
+
+| | |
+|---|---|
+| **Persona** | Emma Papadopoulos (USR-005), Observer in Finance |
+| **Goal** | Quickly find a relevant KPI using search. |
+| **Starting point** | Emma encounters an unfamiliar KPI name in a Finance report. |
+| **Ends when** | Emma finds the correct KPI and accesses its information. |
+
+| # | Page | Action | What the user sees | Seed data |
+|---|---|---|---|---|
+| 1 | Homepage | Enters "ATOPU" in the search bar. | Searchbar with the entered query. | KPI-0060 |
+| 2 | Browse KPIs Page | Submits the search. | Matching KPI results. | ATOPU definitions DEF-0306, DEF-0307 |
+| 3 | KPI Concept Page | Clicks ATOPU KPI | View KPI Concept Overview | KPI-0060 |
+| 4 | KPI Concept Page | View ATOPU KPI Overview | ATOPU Short Description and metadata | KPI-0060 |
+
+**Gaps:** -
+
+## UC6 · View My Definitions
+
+| | |
+|---|---|
+| **Persona** | Anna Okafor (USR-009), Contributor in Commercial |
+| **Goal** | Track and manage their submitted KPI definitions. |
+| **Starting point** | Anna has previously submitted KPI definitions. |
+| **Ends when** | Anna finds a definition, checks its status, and identifies any required changes. |
+
+| # | Page | Action | What the user sees | Seed data |
+|---|---|---|---|---|
+| 1 | My Definitions Page | Hovers Catalog button and clicks My Definitions | Users Submitted KPI Definitions And Status | USR-009 |
+| 2 | My Definitions Page | Views Submitted Definitions  | Submitted KPI names, division, last updates, status | DEF-0087, DEF-0090 (in review), DEF-0208 (draft, changes requested), DEF-0213 (approved) |
+
+**Gaps:** -
+
+## UC7 · Review & Curation
+
+| | |
+|---|---|
+| **Persona** | Danier Vermeer (USR-007), Curator in Commercial |
+| **Goal** | Ensure accurate KPI definitions and validate ML-generated tags within Commercial. |
+| **Starting point** | KPI definitions and automatically generated tags require review. |
+| **Ends when** | Daniel has reviewed the relevant tags and definitions. |
+
+| # | Page | Action | What the user sees | Seed data |
+|---|---|---|---|---|
+| 1 | Homepage | Logs in as a Curator | Navigation options available to their role. | USR-007 |
+| 2 | Tag Curation Page | Hovers Catalog button and selects KPI Curation  | Submitted definitions and their review status. | DEF-0087, DEF-0090, DEF-0210 (in review) |
+| 3 | Tag Curation Page | Reviews a KPI Definition, metadata and Tag. | KPI description, tags, and metadata. | DEF-0087; ML tags from `kpi-catalog build` |
+| 4 | Tag Curation Page | Accepts, edits, or rejects a definition. | Updated definition validation status. | DEF-0087, DEF-0090 (owner USR-009) |
+
+**Gaps:**
+(Putted definition curation and tag curation together)
+
+## UC8 · Govern KPI Catalogue (Administrator)
+
+| | |
+|---|---|
+| **Persona** | Noah Garcia (USR-053), Administrator |
+| **Goal** | Oversee KPI governance, access permissions, and data consistency. |
+| **Starting point** | Noah identifies unresolved issues in the KPI Catalogue. |
+| **Ends when** | The identified inconsistencies are resolved and catalogue consistency is maintained. |
+
+| # | Page | Action | What the user sees | Seed data |
+|---|---|---|---|---|
+| 1 | Homepage | Logs in as an Administrator | Navigation options available to their role. | USR-053 |
+| 2 | Governance Dashboard | Clicks Governance. | Conflicts, Duplicates, Inconsistencies, and Tags tabs. | USR-053 |
+| 3 | Governance Dashboard | Reviews KPI conflicts. | List of conflicting KPI definitions. | KPI-0058 (Turnover) |
+| 4 | Resolve Conflict | Selects Turnover. | Finance and Commercial definitions with their differences. | DEF-0301, DEF-0302 |
+| 5 | Resolve Conflict | Chooses a resolution. | Options to keep both definitions or merge them. | Turnover conflict |
+| 6 | Resolve Conflict | Adds a comment and confirms. | Resolution details and updated conflict status. | Governance decision |
+
+**Gaps:** Access permissions management is part of the Administrator's responsibilities but is not illustrated in the Governance Dashboard wireframe.
+
+---
+
+## UC9 · Save KPIs and Comparisons
+
+| | |
+|---|---|
+| **Persona** | Emma Papadopoulos (USR-005), Observer in Finance |
+| **Goal** | Save KPI concepts, definitions and comparisons for future reference. |
+| **Starting point** | Emma wants to revisit Turnover information without searching again. |
+| **Ends when** | Emma can access saved KPIs and comparisons from the homepage. |
+
+| # | Page | Action | What the user sees | Seed data |
+|---|---|---|---|---|
+| 1 | KPI Concept Page | Views Turnover Overview | KPI Concept Overview with a Save button. | KPI-0058 |
+| 2 | KPI Concept Page | Clicks Save. | Turnover is marked as saved. | KPI-0058; NEW: saved-items storage |
+
+**Gaps:** Save functionality is included in the wireframes but not yet in the PRD. (new feature suggested by alex, discuss if we are going to implement it)

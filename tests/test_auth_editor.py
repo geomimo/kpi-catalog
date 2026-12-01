@@ -1,6 +1,6 @@
 """W3 (log in as, permissions, visibility), W11 (definition editor) and W12 (My Definitions).
 
-The switcher offers three personas; the tests set the session user directly (login_as fixture) so that all five
+The switcher offers four users (no Reviewer); the tests set the session user directly (login_as fixture) so that all five
 roles of the PRD §10 capability table are covered: Emma (Observer, Finance), Anna (Contributor, Commercial),
 Katerina (Curator, Commercial), Dimitris (Reviewer, Commercial), Noah (Admin).
 """
@@ -149,16 +149,16 @@ def test_anonymous_top_bar(client):
     assert "Browsing as a read-only visitor" in page
 
 
-def test_switcher_offers_exactly_the_three_personas(client, login_as):
+def test_switcher_offers_exactly_the_four_demo_users(client, login_as):
     login_as(KATERINA)
     page = html(client, "/")
     menu = re.search(r'<div class="account-menu">.*?</ul>', page, re.S).group(0)
     assert re.findall(r'name="user_id" value="(USR-\d+)"', menu) == list(PERSONA_USER_IDS)
     current = re.findall(r'class="persona is-current" aria-current="true">\s*<strong>(.*?)</strong>', menu)
     assert current == ["Katerina Okafor"]
-    for name, title in (("Emma Papadopoulos", "Business Analyst"), ("Noah Garcia", "Data Governance Lead")):
+    for name, title in (("Emma Papadopoulos", "Business Analyst"), ("Anna Okafor", "BI Developer"), ("Noah Garcia", "Data Governance Lead")):
         assert name in menu and title in menu
-    assert "Observer · Finance" in menu and "Curator · Commercial" in menu and ">Admin<" in menu
+    assert "Observer · Finance" in menu and "Contributor · Commercial" in menu and "Curator · Commercial" in menu and ">Admin<" in menu
 
 
 def test_login_as_and_logout(client):
@@ -172,11 +172,20 @@ def test_login_as_and_logout(client):
         assert "user_id" not in s
 
 
-@pytest.mark.parametrize("user_id", [ANNA, DIMITRIS, "USR-001", "USR-999", "", "USR-005 "])
+@pytest.mark.parametrize("user_id", [DIMITRIS, "USR-001", "USR-999", "", "USR-005 "])
 def test_login_as_rejects_non_personas(client, user_id):
     assert client.post("/login-as", data={"user_id": user_id}).status_code == 400
     with client.session_transaction() as s:
         assert "user_id" not in s
+
+
+def test_anna_can_log_in_and_sees_what_to_change(client):
+    """UC6: Anna's own definitions, with the comment on the one that was sent back (DEF-0208)."""
+    assert client.post("/login-as", data={"user_id": ANNA}).status_code == 302
+    page = html(client, "/my-definitions")
+    for definition_id in ("DEF-0087", "DEF-0090", "DEF-0208", "DEF-0213"):
+        assert f'href="/definitions/{definition_id}"' in page
+    assert "Please say in the definition whether refunds are included." in page
 
 
 def test_login_as_ignores_offsite_next(client):

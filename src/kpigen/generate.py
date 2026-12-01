@@ -187,7 +187,7 @@ class Generator:
                 "definition_id": h["definition_id"], "kpi_id": h["kpi_id"], "division_id": self.div_id[h["division"]],
                 "display_name": h["display_name"], "definition_text": h["definition_text"],
                 "metric_type": h["metric_type"], "formula": h.get("formula"), "unit": h["unit"], "grain": h["grain"],
-                "source_table": None, "source_column": None, "related_columns": None,
+                **{k: h.get(k) for k in ("source_table", "source_column", "related_columns")},
                 "origin": "handwritten", "origin_ref": f"scenarios:{h['ref']}",
             }
 
@@ -297,6 +297,15 @@ class Generator:
             if f.get("superseded_by"):
                 self.defs[did]["updated_at"] = self.defs[f["superseded_by"]]["_approved_at"]
 
+        # pinned after the random fill, without drawing from it (UC6)
+        for p in self.sc.get("pinned_definitions", []):
+            did = p["definition_id"]
+            self.defs[did].update(owner_user_id=p["owner"], status=p["status"],
+                                  created_at=p["created_at"], updated_at=p["updated_at"])
+            reviews = [r for r in reviews if r["definition_id"] != did]
+            reviews += [{"definition_id": did, "reviewer_user_id": r["reviewer"], "decision": r["decision"],
+                         "comment": r["comment"], "reviewed_at": r["reviewed_at"]} for r in p["reviews"]]
+
         reviews.sort(key=lambda r: (r["reviewed_at"], r["definition_id"]))
         self.t["reviews"] = [{"review_id": f"REV-{i:04d}", **r} for i, r in enumerate(reviews, 1)]
         cols = ["definition_id", "kpi_id", "division_id", "display_name", "definition_text", "metric_type", "formula",
@@ -308,7 +317,7 @@ class Generator:
         return next((h for h in self.sc["handwritten_definitions"] if h["definition_id"] == did), {})
 
     def _random_status(self, code: str) -> str:
-        # Commercial's review queue is the UC3 demo, so random fill adds nothing to it.
+        # Commercial's review queue is the UC7 demo, so random fill adds nothing to it.
         if code == "COM":
             return self.rng.choices(["approved", "draft", "rejected"], [82, 10, 8])[0]
         return self.rng.choices(["approved", "in_review", "draft", "rejected"], [74, 10, 8, 8])[0]
@@ -398,7 +407,7 @@ class Generator:
         for label in labels:  # every label is used at least once
             if not any(k[1] == tag_id[label] for k in uses):
                 tag(label, rng.choice(published))
-        # Labels with fixtures keep exactly their fixture uses, so the UC4 story (north-star variants) is stable.
+        # Labels with fixtures keep exactly their fixture uses, so the promotion story (north-star variants, F15) is stable.
         free = [label for label in labels if label not in {f["label"] for f in ct["fixtures"]}]
         for _ in range(self.sc["generation"]["community_tag_uses_per_label"] * len(free)):
             tag(rng.choice(free), rng.choice(published))
