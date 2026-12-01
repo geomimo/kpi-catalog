@@ -7,6 +7,8 @@
 {% if errors[field] %} aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}
 {%- endmacro %}
 {% block content %}
+{% set suggested_ids = suggestions.tags|map(attribute="tag_id")|select|list %}
+{% set chosen_ids = chosen_tags|map(attribute="tag_id")|list %}
 {% if definition %}
 <p class="back-link"><a href="{{ url_for('definition', definition_id=definition.definition_id) }}">{{ icon("arrow-left", 18) }} {{ definition.kpi_name }} – {{ definition.division_name }} Definition</a></p>
 {% else %}
@@ -138,7 +140,7 @@
             {% for facet, tags in tag_options.items() %}
             <fieldset class="tag-picker">
               <legend>{{ facet }}</legend>
-              {% for t in tags if t not in chosen_tags %}
+              {% for t in tags if t not in chosen_tags and t.tag_id not in suggested_ids %}
               <label class="check"><input type="checkbox" name="tag_id" value="{{ t.tag_id }}"> {{ t.label }}</label>
               {% endfor %}
             </fieldset>
@@ -182,11 +184,36 @@
       {% endif %}
       {{ error("owner_user_id") }}
 
-      <h2>Suggested Tags (ML)</h2>
+      <h2>Suggestions (ML)</h2>
+      <p><button type="submit" name="action" value="suggest" class="button small-button">Check suggestions</button>
+        <span class="muted small">Saves nothing.</span></p>
+      {% if suggestions.unavailable %}
+      <p class="muted small">ML suggestions aren't available: build the database with <code>kpi-catalog build</code>.</p>
+      {% elif not suggestions.tags %}
+      <p class="muted small">Write the definition, then check which tags fit and whether a similar KPI exists.</p>
+      {% endif %}
       {% if suggestions.tags %}
-      <div class="chips">{% for s in suggestions.tags %}<span class="chip">{{ s.label }}</span>{% endfor %}</div>
-      {% else %}
-      <p class="muted small">Tag suggestions arrive with the ML model.</p>
+      <h3>Suggested tags</h3>
+      <ul class="suggestions">
+        {% for s in suggestions.tags %}
+        <li>{% if s.tag_id and s.tag_id not in chosen_ids %}<label class="check"><input type="checkbox" name="tag_id" value="{{ s.tag_id }}"> Add <span class="chip">{{ s.label }}</span></label>{% else %}<span class="chip">{{ s.label }}</span>{% if s.tag_id %} <span class="muted small">added</span>{% endif %}{% endif %}
+          <span class="muted small">{{ "%.2f"|format(s.confidence) }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if suggestions.measure_type %}
+      <h3>Measure type</h3>
+      <p class="small">{{ suggestions.measure_type.label }} <span class="muted">from the unit {{ form.unit }}</span></p>
+      {% endif %}
+      {% if suggestions.similar %}
+      <h3>{{ icon("alert-triangle", 18) }} A similar KPI may already exist</h3>
+      <p class="muted small">Closest definitions first. Check that yours isn't a duplicate, and use the same KPI concept if it means the same.</p>
+      <ul class="suggestions">
+        {% for s in suggestions.similar %}
+        <li><a href="{{ url_for('definition', definition_id=s.definition_id) }}" target="_blank">{{ s.display_name }}</a>
+          <span class="muted small">{{ s.division_name }} · KPI {{ s.kpi_name }} · {{ "%.2f"|format(s.score) }}</span></li>
+        {% endfor %}
+      </ul>
       {% endif %}
     </div>
     <div class="form-actions">

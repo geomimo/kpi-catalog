@@ -1,9 +1,16 @@
 """Shared fixtures: one app database built from the real seed in a temp directory (never instance/)."""
 
 import pytest
+from test_tagger import fake_encode
 
 from kpi_catalog import db
 from kpi_catalog.web import create_app
+
+
+@pytest.fixture(autouse=True)
+def no_model(monkeypatch):
+    """The editor's suggestions (M8) use the fake encoder: no test loads the model."""
+    monkeypatch.setattr("kpi_catalog.ml.suggest.get_encoder", lambda: fake_encode)
 
 
 @pytest.fixture(scope="session")

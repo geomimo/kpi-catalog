@@ -222,7 +222,7 @@ def test_editor_offers_only_own_divisions(client, login_as, user_id):
     page = html(client, "/definitions/new")
     select = re.search(r'<select id="division_id".*?</select>', page, re.S).group(0)
     assert re.findall(r'<option value="(DIV-\d+)"', select) == [COM]
-    assert "Tag suggestions arrive with the ML model" in page
+    assert "Check suggestions" in page
 
 
 @pytest.fixture
@@ -459,7 +459,7 @@ def test_editor_passes_the_form_to_the_m8_suggestions(client, login_as, monkeypa
     login_as(KATERINA)
     page = html(client, "/definitions/new")
     assert '<span class="chip">Revenue</span>' in page
-    assert "Tag suggestions arrive with the ML model" not in page
+    assert "Write the definition, then check" not in page
     response = client.post("/definitions/new", data={"display_name": "Shrink", "definition_text": "Lost stock.",
                                                      "formula": "", "unit": "%", "action": "draft"})
     assert response.status_code == 422  # incomplete form: re-rendered with the suggestions for what was typed

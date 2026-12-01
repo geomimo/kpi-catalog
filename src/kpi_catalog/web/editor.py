@@ -10,7 +10,8 @@
   tag.manage in the division is curator/accepted, anyone else's is user/auto and waits in /curate/tags. Removing a
   user or curator tag deletes it; removing an ML tag rejects it (ML tags are never deleted).
 - /my-definitions: the user's own definitions by status, with the latest review comment and an Edit button.
-Suggestions come from ml.suggest.suggest_for_definition(form) (a stub until M8).
+- "Check suggestions" shows the form again with ML suggestions for what was typed (M8,
+  ml.suggest.suggest_for_definition) and saves nothing; they also appear when a form that has text is opened.
 """
 
 import json
@@ -334,7 +335,8 @@ def _render(user: dict, form: dict, errors: dict, definition: dict | None = None
         units=UNITS, grains=GRAINS, metric_types=METRIC_TYPES,
         tag_options=options, chosen_tags=[labels[t] for t in tags if t in labels], auto_tags=auto,
         sent_back=sent_back, status_labels=STATUS_LABELS,
-        suggestions=suggest_for_definition(form),
+        suggestions=suggest_for_definition(
+            {**form, "definition_id": definition["definition_id"] if definition else None}),
     ), status
 
 
@@ -343,6 +345,8 @@ def _submit(user: dict, current: dict | None = None):
     form = request.form.to_dict()
     tags = request.form.getlist("tag_id")
     action = form.get("action")
+    if action == "suggest":
+        return _render(user, form, {}, current, tags)
     data, errors = validate(con, user, form, current, tags)
     published = current is not None and current["status"] != "draft"
     allowed = ("save",) if published else ("draft", "submit")
