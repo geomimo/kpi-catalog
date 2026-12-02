@@ -21,12 +21,9 @@ FACET_LABELS = {"category": "Categories", "business_line": "Business line"}
 
 # Lineage (Dependencies tab): "from" is built from "to".
 LINEAGE_TYPES = ("composed_of", "cumulative_of")
-# Related KPIs tab: (label when this KPI is "from", label when it is "to").
-RELATED_LABELS = {
-    "related_to": ("Related to", "Related to"),
-    "subset_of": ("Subset of", "Has subset"),
-    "cumulative_of": ("Cumulative of", "Has cumulative version"),
-}
+# Related KPIs tab: the relationship types that aren't formula links (those are on the Dependencies tab), so the
+# two tabs never repeat each other.
+RELATED_TYPES = ("subset_of", "related_to")
 
 KPI_TABS = [("overview", "Overview"), ("definitions", "Definitions"), ("dependencies", "Dependencies"),
             ("related", "Related KPIs")]
@@ -144,26 +141,24 @@ def lineage(con: sqlite3.Connection, def_ids: list[str]) -> dict[str, dict[str, 
 
 
 def related_kpis(con: sqlite3.Connection, kpi_id: str, def_ids: list[str]) -> list[dict]:
-    """Other KPIs linked to this one through related_to / subset_of / cumulative_of between visible definitions:
-    {slug, name, relation}, one row per KPI and relation."""
+    """Other KPIs linked to this one by a link that isn't a formula (RELATED_TYPES: subset_of, related_to), in
+    either direction, between definitions the visitor may see: {slug, name, description}, once per KPI."""
     if not def_ids:
         return []
     cond, params = visible("d")
-    found: dict[tuple, dict] = {}
-    for this_end, other_end, side in (("from_definition_id", "to_definition_id", 0),
-                                      ("to_definition_id", "from_definition_id", 1)):
+    found: dict[str, dict] = {}
+    for this_end, other_end in (("from_definition_id", "to_definition_id"), ("to_definition_id", "from_definition_id")):
         rows = con.execute(
-            f"""SELECT DISTINCT r.relationship_type, k.slug, k.name
+            f"""SELECT DISTINCT k.slug, k.name, k.description
                   FROM kpi_relationships r JOIN definitions d ON d.definition_id = r.{other_end}
                   JOIN kpis k ON k.kpi_id = d.kpi_id
                  WHERE r.{this_end} IN ({_marks(def_ids)}) AND d.kpi_id != ?
-                   AND r.relationship_type IN ({_marks(RELATED_LABELS)}) AND {cond}""",
-            [*def_ids, kpi_id, *RELATED_LABELS, *params],
+                   AND r.relationship_type IN ({_marks(RELATED_TYPES)}) AND {cond}""",
+            [*def_ids, kpi_id, *RELATED_TYPES, *params],
         )
         for r in rows:
-            relation = RELATED_LABELS[r["relationship_type"]][side]
-            found[(r["slug"], relation)] = {"slug": r["slug"], "name": r["name"], "relation": relation}
-    return sorted(found.values(), key=lambda x: (x["name"], x["relation"]))
+            found[r["slug"]] = dict(r)
+    return sorted(found.values(), key=lambda x: x["name"].casefold())
 
 
 def diverges(con: sqlite3.Connection, def_ids: list[str]) -> bool:

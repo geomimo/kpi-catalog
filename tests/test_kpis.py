@@ -139,6 +139,46 @@ def test_related_kpis_tab(client):
     assert f'href="/kpis/{slug_of[DEFS[rel["to_definition_id"]]["kpi_id"]]}"' in page
 
 
+def related_tab_kpis(page):
+    body = re.search(r'<table class="data related-kpis">.*?</table>', page, re.S)
+    return re.findall(r'<a class="kpi-cell" href="/kpis/([\w-]+)"', body.group(0)) if body else []
+
+
+def expected_related(slug, types):
+    """KPIs linked to `slug` by `types`, either direction, both ends visible to everyone."""
+    kpi_id = KPIS[slug]["kpi_id"]
+    slug_of = {k["kpi_id"]: s for s, k in KPIS.items()}
+    out = set()
+    for r in rows("kpi_relationships"):
+        a, b = DEFS[r["from_definition_id"]], DEFS[r["to_definition_id"]]
+        if r["relationship_type"] in types and a["status"] in PUBLIC_STATUSES and b["status"] in PUBLIC_STATUSES:
+            if a["kpi_id"] == kpi_id and b["kpi_id"] != kpi_id:
+                out.add(slug_of[b["kpi_id"]])
+            if b["kpi_id"] == kpi_id and a["kpi_id"] != kpi_id:
+                out.add(slug_of[a["kpi_id"]])
+    return out
+
+
+def test_related_tab_lists_non_formula_links_once_without_labels(client):
+    """Related KPIs = subset_of and related_to (formula links are on the Dependencies tab), one row per KPI."""
+    with_links = [s for s in KPIS if expected_related(s, ("subset_of", "related_to"))]
+    assert with_links
+    for slug in with_links:
+        page = html(client, f"/kpis/{slug}?tab=related")
+        listed = related_tab_kpis(page)
+        assert sorted(listed) == sorted(set(listed)) == sorted(expected_related(slug, ("subset_of", "related_to")))
+        assert '<span class="role">' not in page.split('<table class="data related-kpis">')[1]  # no relation labels
+
+
+def test_formula_links_stay_on_dependencies(client):
+    formula = expected_related("atopu", ("composed_of", "cumulative_of"))
+    assert formula  # Turnover and Active Users
+    related = set(related_tab_kpis(html(client, "/kpis/atopu?tab=related")))
+    assert not (formula - expected_related("atopu", ("subset_of", "related_to"))) & related
+    dependencies = html(client, "/kpis/atopu?tab=dependencies")
+    assert all(KPIS[s]["name"] in dependencies for s in formula)  # they are on the Dependencies tab instead
+
+
 # ---- Definition detail page ---------------------------------------------------------------------------------
 
 def test_finance_definition_detail(client):

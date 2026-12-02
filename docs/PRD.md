@@ -528,7 +528,7 @@ The nine use cases are Ioanna's user journeys; the steps are in [`user-journeys.
 ```
 /                          Home: search, "KPIs of <your divisions>", facet entry points ("Browse by Category" tiles), "Recently Viewed", log-in-as switcher
 ├── /kpis                  Browse & search (?q=): facets with counts, community-tag filter, A–Z; one row per visible definition, "why it matched"; tag cloud with W14
-│   └── /kpis/<slug>       KPI page (tabs: overview, definitions, dependencies, related KPIs): definitions by division, divergence, lineage, tags
+│   └── /kpis/<slug>       KPI page (tabs: overview, definitions, dependencies, related KPIs): definitions by division, divergence, lineage (Dependencies: formula links, composed_of and cumulative_of), related KPIs (the other links, subset_of and related_to, one row per KPI, so the two tabs never overlap), tags
 │       └── /kpis/<slug>/compare  Compare definitions side by side (?d=… picks them; differing rows highlighted)
 ├── /definitions/<id>      Definition page (tabs: overview, definition, dependencies, usage, history): every field, lineage, used-in, review history, versions
 ├── /definitions/new       [definition.propose] Create a definition (or a new KPI concept); save a draft or submit for review
@@ -749,3 +749,4 @@ Every change to a feature or decision gets a row here, with the PRD sections it 
 | 1 Dec 2026 | v5 | Source rights stated exactly: the source files are never committed, but the text of the 97 selected rows is in the dataset (it always was in `data/seed/`); R3's sentence corrected | §3.2 |
 | 1 Dec 2026 | v5 | M9: `ml_eval.md` gains the similarity flags (seeded cases, threshold sweeps, two string-matching baselines) and a settings table; all thresholds kept (George). The claim that embeddings surface what string matching misses is toned down, because a word-overlap baseline also ranks both synonyms above the false friend. George judged the 16 flags between real source texts: 3 of 11 synonym flags are the same measure, 10 of 11 at least related, 3 of 5 divergence flags real conflicts; the 6 on GenAI-drafted text aren't judged | header, §6, §14 Q3 |
 | 1 Dec 2026 | v5 | A merged synonym pair is linked by `skos:closeMatch` instead of `skos:exactMatch` (V6's choice, George): `exactMatch` is transitive and would chain merges that George judged differently (M9). altLabels, search and the committed export are unchanged | §5, §6 |
+| 2 Dec 2026 | v5 | KPI page: the Related KPIs tab lists only the links that aren't formula links (`subset_of`, `related_to`), once per KPI, as a table without relation labels; formula links (`composed_of`, `cumulative_of`) stay on the Dependencies tab, so the tabs no longer overlap | §10 |

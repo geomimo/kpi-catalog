@@ -71,16 +71,23 @@
 {% endfor %}
 
 {% elif tab == "related" %}
-<div class="card">
-  {% if related %}
-  <ul class="link-list">
-    {% for r in related %}
-    <li><span class="role">{{ r.relation }}</span> <a href="{{ url_for('kpi', slug=r.slug) }}">{{ r.name }}</a></li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="muted">No related KPIs recorded.</p>
-  {% endif %}
+{% if related %}
+<div class="table-scroll card flush">
+  <table class="data related-kpis">
+    <thead><tr><th>Related KPI</th><th>Description</th></tr></thead>
+    <tbody>
+      {% for r in related %}
+      <tr>
+        <td><a class="kpi-cell" href="{{ url_for('kpi', slug=r.slug) }}">{{ icon("chart-bar", 18) }} {{ r.name }}</a></td>
+        <td>{{ r.description }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
+<p class="muted small">KPIs used in this KPI's formula, or that use it in theirs, are on the <a href="{{ url_for('kpi', slug=kpi.slug, tab='dependencies') }}">Dependencies</a> tab.</p>
+{% else %}
+<p class="empty">No related KPIs recorded. Formula links are on the <a href="{{ url_for('kpi', slug=kpi.slug, tab='dependencies') }}">Dependencies</a> tab.</p>
+{% endif %}
 {% endif %}
 {% endblock %}
