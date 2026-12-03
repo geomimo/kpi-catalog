@@ -32,6 +32,8 @@ from kpi_catalog.web.vocabulary import effective
 
 FILTERS = ("division", "category", "business_line", "measure_type", "metric_type", "grain", "status", "tag", "letter")
 MIN_EXPANSION = 3  # characters before a query is matched inside vocabulary labels
+MIN_PREFIX = 3  # a shorter word matches whole words only ("m" in "M/M"), not every word that starts with it
+HIT = "\x01"  # highlight() puts this before every matched term
 LETTERS = [chr(c) for c in range(ord("A"), ord("Z") + 1)] + ["#"]
 
 
@@ -65,12 +67,6 @@ def letter_of(name: str) -> str:
 
 def _tokens(q: str) -> list[str]:
     return re.findall(r"\w+", q.casefold())
-
-
-def _field_has(text: str | None, tokens: list[str]) -> bool:
-    """Every token starts a word of `text` (loosely, so "margins" still finds "margin")."""
-    words = re.findall(r"\w+", (text or "").casefold())
-    return all(any(w.startswith(t[:max(3, len(t) - 2)]) for w in words) for t in tokens)
 
 
 # How a result can match, in the order the "Why it matched" cell lists them.
@@ -111,18 +107,23 @@ def search(con, q: str, rows: list[dict]) -> dict[str, list[dict]]:
         elif (marked := _highlight(via, needle)) not in r["via"]:
             r["via"].append(marked)
 
-    # 1. Full text (FTS5): name, definition text, tags.
-    fts_query = " AND ".join(f'"{t}"*' for t in tokens)
-    for r in con.execute("SELECT definition_id, kpi_name, display_name, definition_text, tag_labels FROM definitions_fts"
-                         " WHERE definitions_fts MATCH ? ORDER BY rank", (fts_query,)):
-        def_id = r["definition_id"]
-        if _field_has(r["kpi_name"], tokens) or _field_has(r["display_name"], tokens):
+    # 1. Full text (FTS5): name, definition text, tags. highlight() marks the terms each column matched, so the
+    #    reasons follow the index exactly, stemming ("budgeting" ~ "Budget") and prefixes included.
+    fts_query = " AND ".join(f'"{t}"*' if len(t) >= MIN_PREFIX else f'"{t}"' for t in tokens)
+    marked = ", ".join(f"highlight(definitions_fts, {col}, char(1), char(2))" for col in range(1, 5))
+    for def_id, kpi_name, display_name, text, tag_labels in con.execute(
+            f"SELECT definition_id, {marked} FROM definitions_fts WHERE definitions_fts MATCH ? ORDER BY rank",
+            (fts_query,)):
+        if def_id not in by_id:
+            continue
+        if HIT in kpi_name or HIT in display_name:
             add(def_id, "name")
-        tag = next((t.strip() for t in (r["tag_labels"] or "").split(";") if _field_has(t, tokens)), None)
-        if tag:
-            community = def_id in by_id and any(t["label"] == tag for t in by_id[def_id]["community"])
-            add(def_id, "community" if community else "tag", tag)
-        if _field_has(r["definition_text"], tokens) or def_id not in found:
+        for label in (tag_labels or "").split(";"):
+            if HIT in label:
+                label = label.replace(HIT, "").replace("\x02", "").strip()
+                community = any(t["label"] == label for t in by_id[def_id]["community"])
+                add(def_id, "community" if community else "tag", label)
+        if HIT in (text or "") or def_id not in found:
             add(def_id, "text")
 
     # 2. Query expansion through the vocabulary (pref- and altLabels of every scheme).

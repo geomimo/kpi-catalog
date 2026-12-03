@@ -71,6 +71,12 @@ def tag(path, definition_id, tag_id):
     con.close()
 
 
+def reindex(path):
+    con = db.connect(path)
+    db.build_search_index(con)
+    con.close()
+
+
 # ---- Browse ------------------------------------------------------------------------------------------------------
 
 def test_browse_lists_every_visible_definition(client):
@@ -179,6 +185,43 @@ def test_search_through_a_category_synonym(own):
     page = html(client, "/kpis?q=sales")
     assert no_sales in result_ids(page)
     assert "Tag Revenue via synonym “Sales”" in reasons(page)[no_sales]
+
+
+def test_rejected_tags_are_not_searched(own):
+    """A tag a curator rejected is hidden everywhere, so search must not find the definition through it."""
+    path, client = own
+    target = next(i for i in sorted(PUBLIC) if "propert" not in (DEFS[i]["definition_text"] + DEFS[i]["display_name"]
+                                                                   + KPIS[DEFS[i]["kpi_id"]]["name"]).casefold())
+    tag(path, target, "TAG-Property")
+    reindex(path)
+    assert "Tag Property" in reasons(html(client, "/kpis?q=property"))[target]
+    con = db.connect(path)
+    with con:  # what the tag validation queue does on reject (W15)
+        con.execute("UPDATE definition_tags SET status = 'rejected' WHERE definition_id = ? AND tag_id = 'TAG-Property'",
+                    (target,))
+        db.index_definition(con, target)
+    con.close()
+    assert target not in result_ids(html(client, "/kpis?q=property"))
+
+
+def test_short_words_match_whole_words(client):
+    """One- and two-letter words aren't prefixes: "m/m" finds the M/M growth rate, not every word starting with m."""
+    assert result_ids(html(client, "/kpis?q=m/m")) == ["DEF-0213"]  # Revenue Growth % M/M
+
+
+def test_reasons_follow_the_index(own):
+    """Each reason says where the index matched: "budgeting" matches the name *Digital Marketing Budget* through
+    stemming, and every matching tag is listed, not only the first."""
+    path, client = own
+    assert "Name" in reasons(html(client, "/kpis?q=budgeting"))["DEF-0078"]
+    con = db.connect(path)
+    with con:
+        con.execute("INSERT INTO definition_tags (definition_id, tag_id, source, tagged_by, tagged_at)"
+                    " VALUES ('DEF-0304', 'TAG-003', 'user', 'USR-005', '2026-11-22T00:00:00Z')")  # North Star
+    con.close()
+    reindex(path)
+    lines = reasons(html(client, "/kpis?q=north+star"))["DEF-0304"]
+    assert "Community tag #north-star" in lines and "Community tag #North Star" in lines
 
 
 def test_search_with_filters_and_no_results(client):

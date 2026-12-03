@@ -283,6 +283,21 @@ def test_rename_shows_on_concept_page_and_tag_chips(site, ttl_hash):
     assert hashlib.sha256(skos.VOCAB.read_bytes()).hexdigest() == ttl_hash
 
 
+def test_search_follows_a_renamed_tag(site):
+    """Renaming a concept renames its tags, and search (W5) must forget the old label."""
+    site.execute("INSERT INTO definition_tags (definition_id, tag_id, source, status, tagged_by, tagged_at)"
+                 " VALUES ('DEF-0301', 'TAG-Property', 'curator', 'accepted', ?, '2026-11-22T00:00:00Z')", KATERINA)
+    con = db.connect(site.path)
+    db.build_search_index(con)
+    con.close()
+    assert 'href="/definitions/DEF-0301"' in site.get("/kpis?q=property")
+    site.login(NOAH)
+    response = site.post("/vocabulary/manage/concept", concept_form(site, "Property", pref_label="Estates"))
+    assert response.status_code == 302
+    assert 'href="/definitions/DEF-0301"' not in site.get("/kpis?q=property")
+    assert 'href="/definitions/DEF-0301"' in site.get("/kpis?q=estates")
+
+
 def test_new_category_concept(site, ttl_hash):
     site.login(KATERINA)
     response = site.post("/vocabulary/manage/new", {"facet": "category", "pref_label": "Shrinkage",
