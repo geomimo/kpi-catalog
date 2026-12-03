@@ -1,7 +1,7 @@
 """W3 (log in as, permissions, visibility), W11 (definition editor) and W12 (My Definitions).
 
 The switcher offers four users (no Reviewer); the tests set the session user directly (login_as fixture) so that all five
-roles of the PRD §10 capability table are covered: Emma (Observer, Finance), Anna (Contributor, Commercial),
+roles of the PRD §10.1 role matrix are covered: Emma (Observer, Finance), Anna (Contributor, Commercial),
 Katerina (Curator, Commercial), Dimitris (Reviewer, Commercial), Noah (Admin).
 """
 
@@ -43,7 +43,7 @@ def html(client, path, status=200):
     return response.get_data(as_text=True)
 
 
-# ---- PRD §10 capability table: every cell --------------------------------------------------------------------
+# ---- PRD §10.1 role matrix: every cell -----------------------------------------------------------------------
 
 # "yes" = everywhere, "division" = only in the divisions where the role is held, "all" = every division, None = no.
 CAPABILITIES = {
@@ -51,7 +51,7 @@ CAPABILITIES = {
     "add community tags":        {"observer": "yes", "contributor": "yes", "curator": "yes", "reviewer": "yes", "admin": "yes"},
     "see unpublished":           {"observer": None, "contributor": "division", "curator": "division", "reviewer": "division", "admin": "all"},
     "propose and submit":        {"observer": None, "contributor": "division", "curator": "division", "reviewer": None, "admin": "all"},
-    "edit / deprecate approved": {"observer": None, "contributor": None, "curator": "division", "reviewer": None, "admin": "all"},
+    "edit drafts, deprecate":    {"observer": None, "contributor": None, "curator": "division", "reviewer": None, "admin": "all"},
     "approve / reject":          {"observer": None, "contributor": None, "curator": None, "reviewer": "division", "admin": "all"},
     "validate and promote tags": {"observer": None, "contributor": None, "curator": "division", "reviewer": None, "admin": "all"},
     "governance, TTL export":    {"observer": None, "contributor": None, "curator": None, "reviewer": None, "admin": "yes"},
@@ -60,7 +60,7 @@ PERMISSION = {
     "add community tags": ["tag.add_community"],
     "see unpublished": ["definition.view_unpublished"],
     "propose and submit": ["definition.propose"],
-    "edit / deprecate approved": ["definition.edit", "definition.deprecate"],
+    "edit drafts, deprecate": ["definition.edit", "definition.deprecate"],  # own drafts: test_contributor_edits_own_drafts…
     "approve / reject": ["definition.approve"],
     "validate and promote tags": ["tag.manage"],
     "governance, TTL export": ["governance.manage"],
@@ -395,6 +395,27 @@ def test_cannot_edit_drafts_outside_own_divisions(rw):
     assert client.get(f"/definitions/{finance_draft}/edit").status_code == 403
     login(NOAH)
     html(client, f"/definitions/{finance_draft}/edit")
+
+
+def test_contributor_edits_own_drafts_curator_all_in_division(client, login_as):
+    """PRD §10 role matrix: a Contributor edits only their own drafts, a Curator every draft in their division."""
+    drafts = {i: d for i, d in DEFS.items() if d["division_id"] == COM and d["status"] == "draft"}
+    anna_own = {i for i, d in drafts.items() if d["owner_user_id"] == ANNA}
+    others = set(drafts) - anna_own
+    assert anna_own and others
+    login_as(ANNA)
+    for i in anna_own:
+        html(client, f"/definitions/{i}/edit")
+    for i in others:
+        page = html(client, f"/definitions/{i}/edit", status=403)
+        assert "edit other users&#39; drafts in Commercial" in page
+        assert f'href="/definitions/{i}/edit"' not in html(client, f"/definitions/{i}")
+    login_as(KATERINA)
+    for i in drafts:
+        html(client, f"/definitions/{i}/edit")
+    login_as(DIMITRIS)
+    for i in drafts:
+        html(client, f"/definitions/{i}/edit", status=403)
 
 
 def test_cannot_edit_approved_here(client, login_as):

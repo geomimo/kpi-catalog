@@ -127,13 +127,14 @@ def require(code: str):
 
 
 def can_edit_definition(user: dict | None, d) -> bool:
-    """Who may open a definition's edit page (and see its Edit buttons): a draft → its owner, users with
-    definition.propose in its division, Admins; in_review and approved → Admins only (edited in place, audited);
-    rejected and deprecated → nobody. Curators editing approved definitions is versioning (W20, PRD §14 Q7)."""
+    """Who may open a definition's edit page (and see its Edit buttons; PRD §10 role matrix): a draft → its owner,
+    users with definition.edit in its division (Curators) and Admins, so a Contributor edits only their own drafts;
+    in_review and approved → Admins only (edited in place, audited); rejected and deprecated → nobody. Curators
+    editing approved definitions is versioning (W20, PRD §14 Q7)."""
     if user is None:
         return False
     if d["status"] == "draft":
-        return d["owner_user_id"] == user["user_id"] or has_permission(user, "definition.propose", d["division_id"])
+        return d["owner_user_id"] == user["user_id"] or has_permission(user, "definition.edit", d["division_id"])
     if d["status"] in ("in_review", "approved"):
         return user["admin"]
     return False

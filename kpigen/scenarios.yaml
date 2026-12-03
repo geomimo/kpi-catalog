@@ -42,7 +42,7 @@ permissions:
   - {permission_id: PRM-02, code: definition.view_unpublished, description: "See drafts, in-review and rejected definitions of the division", roles: [contributor, curator, reviewer]}
   - {permission_id: PRM-03, code: definition.view_unpublished_all, description: "See unpublished definitions of every division", roles: [admin]}
   - {permission_id: PRM-04, code: definition.propose, description: "Create drafts and submit them for review", roles: [contributor, curator, admin]}
-  - {permission_id: PRM-05, code: definition.edit, description: "Edit approved definitions", roles: [curator, admin]}
+  - {permission_id: PRM-05, code: definition.edit, description: "Edit other users' drafts", roles: [curator, admin]}
   - {permission_id: PRM-06, code: definition.deprecate, description: "Deprecate approved definitions", roles: [curator, admin]}
   - {permission_id: PRM-07, code: definition.approve, description: "Approve, reject or request changes", roles: [reviewer, admin]}
   - {permission_id: PRM-08, code: tag.manage, description: "Validate ML tags and promote community tags", roles: [curator, admin]}

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Course** | Information Organization, group project |
-| **Status** | Draft v5, 1 Dec 2026. `kpigen` and `schema.sql` written; the seed validates in strict mode (108 definitions); the ML stack runs on Python 3.14; curation files and the GenAI-drafted texts reviewed; company named Konfusio; the ML batch skips deprecated definitions (§14 Q8); vocabulary v0 written and reviewed (four hand-written SKOS schemes); data-quality log started (`data/quality_log.md`); NAICS codes checked (§14 Q4); gold-set sample and T2 gold ready, gold set labelled by one annotator, M3 done (§6); first ML tagging run done, M2; unit check built (M4), then dropped 3 Dec (§6); ML evaluation done and `τ_min` tuned, M5 (§6); Flask skeleton with placeholder pages for the whole site map; the database loader builds `instance/catalog.sqlite` with an FTS5 index (§11); homepage layout from the wireframe, with category tiles and "Recently Viewed" (§10, W10 in progress); KPI concept, definition and compare pages with lineage, usage, review history and the divergence banner (§10, W6–W8); "log in as" with four users, permission checks, the definition editor and My Definitions (§7, §8, §10, W3, W11, W12); the loader makes the official tags, V3; one build command `kpi-catalog build` (load → ML tags and similarity flags → search index), M6 (§11); vocabulary v1: Division and KPI Glossary schemes generated from the database, altLabels from every non-draft definition, V4 (§5); vocabulary checked with Skosify, V5 (§5); use cases are Ioanna's UC1–UC9, U2 (§8). Review queue (W13), ML tag validation (W15) and the governance dashboard (W17) built from Ioanna's wireframes, with a dependencies diagram on the definition page (§4.4, §8, §10). Vocabulary browser (W9), Review Definition Detail (W13) and the My Definitions restyle (W12) from Ioanna's wireframes (§5, §8, §10). Edit KPI Definition restyled with tags and Admin in-place edits (audit trail `definition_edits`), and Vocabulary Management (W21: app edits in SQLite on top of the TTL) (§4.6, §5, §9 F19, §10). Browse with facets and search with vocabulary expansion on `/kpis` (W4, W5; §10). Similarity flags (synonyms and diverging definitions), M7, and editor suggestions, M8 (§6). Vocabulary export, V6, and no-go for OWL, P5 (§5). Annotated dataset and Downloads page, D9 (§4.5). Similarity flags in the ML evaluation, with hand-judged precision, M9 (§6). History in [§15](#15-change-log) |
+| **Status** | Draft v5, 1 Dec 2026. `kpigen` and `schema.sql` written; the seed validates in strict mode (108 definitions); the ML stack runs on Python 3.14; curation files and the GenAI-drafted texts reviewed; company named Konfusio; the ML batch skips deprecated definitions (§14 Q8); vocabulary v0 written and reviewed (four hand-written SKOS schemes); data-quality log started (`data/quality_log.md`); NAICS codes checked (§14 Q4); gold-set sample and T2 gold ready, gold set labelled by one annotator, M3 done (§6); first ML tagging run done, M2; unit check built (M4), then dropped 3 Dec (§6); ML evaluation done and `τ_min` tuned, M5 (§6); Flask skeleton with placeholder pages for the whole site map; the database loader builds `instance/catalog.sqlite` with an FTS5 index (§11); homepage layout from the wireframe, with category tiles and "Recently Viewed" (§10, W10 in progress); KPI concept, definition and compare pages with lineage, usage, review history and the divergence banner (§10, W6–W8); "log in as" with four users, permission checks, the definition editor and My Definitions (§7, §8, §10, W3, W11, W12); the loader makes the official tags, V3; one build command `kpi-catalog build` (load → ML tags and similarity flags → search index), M6 (§11); vocabulary v1: Division and KPI Glossary schemes generated from the database, altLabels from every non-draft definition, V4 (§5); vocabulary checked with Skosify, V5 (§5); use cases are Ioanna's UC1–UC9, U2 (§8). Review queue (W13), ML tag validation (W15) and the governance dashboard (W17) built from Ioanna's wireframes, with a dependencies diagram on the definition page (§4.4, §8, §10). Vocabulary browser (W9), Review Definition Detail (W13) and the My Definitions restyle (W12) from Ioanna's wireframes (§5, §8, §10). Edit KPI Definition restyled with tags and Admin in-place edits (audit trail `definition_edits`), and Vocabulary Management (W21: app edits in SQLite on top of the TTL) (§4.6, §5, §9 F19, §10). Browse with facets and search with vocabulary expansion on `/kpis` (W4, W5; §10). Similarity flags (synonyms and diverging definitions), M7, and editor suggestions, M8 (§6). Vocabulary export, V6, and no-go for OWL, P5 (§5). Annotated dataset and Downloads page, D9 (§4.5). Similarity flags in the ML evaluation, with hand-judged precision, M9 (§6). Role matrix: Contributors edit only their own drafts, Curators every draft in their division (§10.1). History in [§15](#15-change-log) |
 | **Deadlines** | Mid-term description **19 Nov 2026** · Final delivery **21 Dec 2026** |
 | **Team** | **A** = George (dataset, vocabulary, ML) · **B** = Liam (web app) · **W** = Liam (report) and Ioanna (personas, user journeys, UI wireframes). Slides owner still open ([§14](#14-open-questions)) |
 | **Tasks and progress** | [`docs/TASKS.md`](TASKS.md) |
@@ -248,12 +248,13 @@ kpis ─────────< definitions ─< definition_tags >─ tags (of
 | `definition.view_unpublished` | division | | ✅ | ✅ | ✅ | |
 | `definition.view_unpublished_all` | all | | | | | ✅ |
 | `definition.propose` | division | | ✅ | ✅ | | ✅ |
-| `definition.edit` / `definition.deprecate` | division | | | ✅ | | ✅ |
+| `definition.edit` (edit other users' drafts, name another owner) | division | | | ✅ | | ✅ |
+| `definition.deprecate` (supersede an approved definition; W20, not built) | division | | | ✅ | | ✅ |
 | `definition.approve` | division | | | | ✅ | ✅ |
 | `tag.manage` (validate ML tags, promote community tags) | division | | | ✅ | | ✅ |
 | `governance.manage` (flags page, TTL export) | all | | | | | ✅ |
 
-The app has one check function: *does user U hold a role with permission P in division D?* An Admin has every permission everywhere.
+The app has one check function: *does user U hold a role with permission P in division D?* An Admin has every permission everywhere. What each role may do, page by page, is in the role matrix ([§10.1](#101-role-matrix)).
 
 ### 4.2 Catalog
 | Table | Columns (constraints) | In seed |
@@ -289,7 +290,7 @@ draft ──submit──► in_review ──approve──► approved ──supe
   ▲                  │ └──reject──► rejected
   └─changes_requested┘
 ```
-- **Who does what:** Contributors and Curators create and submit drafts; Reviewers decide; Curators edit approved definitions and deprecate them. A Reviewer cannot edit (separation of duties).
+- **Who does what:** Contributors and Curators create and submit drafts; a Contributor edits only their own drafts, a Curator every draft in their division; Reviewers decide; only the Admin edits in-review and approved definitions (in place, audited); Curators deprecate approved definitions by superseding them (W20, [§14](#14-open-questions) Q7). A Reviewer cannot edit (separation of duties). The full role matrix is in [§10.1](#101-role-matrix).
 - **When a definition is superseded:** every link to it moves to the new version: dashboard links (`asset_definitions`), lineage (`kpi_relationships`, both ends) and community tags. The old version keeps its review history and `superseded_by_id`, so the version chain still shows it, and the ML batch doesn't tag or flag it ([§6](#6-ml-approach)). Reason: a deprecated definition must not keep feeding dashboards or other definitions. In the seed, `kpigen` moves generated links automatically, and hand-made links in the curation files and `scenarios.yaml` must already name the newest version (the input check rejects them otherwise).
 - **Who sees what:** `approved` and `deprecated` definitions are readable by **everyone**. `draft`, `in_review` and `rejected` ones are readable by their owner, by users with `definition.view_unpublished` in that division, and by Admins.
 
@@ -467,7 +468,7 @@ Embeddings for the seed data are **computed offline once** (`instance/embeddings
 - **Frustrations:** every division invents new names for the same metric; community tags multiply (`north-star`, `northstar`, `North Star`); unit errors slip into reports.
 - **Uses:** UC8.
 
-**Supporting seed users (no persona write-up; only Anna is in the switcher):** Dimitris Jansen (USR-008, Commercial Controller, **Reviewer**) is Commercial's reviewer in the seed's review history; Anna Okafor (USR-009, BI Developer, **Contributor** in Commercial) owns proposed definitions and is the user of UC6 (1 Dec). The tests set them as the session user directly, so the Contributor and Reviewer columns of the [§10](#10-site-map-and-permissions) capability table are still covered. In the demo, Noah (Admin) does the reviewing (UC7 gives it to a Curator: [§14](#14-open-questions) Q9).
+**Supporting seed users (no persona write-up; only Anna is in the switcher):** Dimitris Jansen (USR-008, Commercial Controller, **Reviewer**) is Commercial's reviewer in the seed's review history; Anna Okafor (USR-009, BI Developer, **Contributor** in Commercial) owns proposed definitions and is the user of UC6 (1 Dec). The tests set them as the session user directly, so the Contributor and Reviewer columns of the [§10.1](#101-role-matrix) role matrix are still covered. In the demo, Noah (Admin) does the reviewing (UC7 gives it to a Curator: [§14](#14-open-questions) Q9).
 
 ## 8. Use cases
 
@@ -529,7 +530,7 @@ The nine use cases are Ioanna's user journeys; the steps are in [`user-journeys.
 │       └── /kpis/<slug>/compare  Compare definitions side by side (?d=… picks them; differing rows highlighted)
 ├── /definitions/<id>      Definition page (tabs: overview, definition, dependencies, usage, history): every field, lineage, used-in, review history, versions
 ├── /definitions/new       [definition.propose] Create a definition (or a new KPI concept); save a draft or submit for review
-├── /definitions/<id>/edit [draft: owner, definition.propose in the division, Admin · in_review/approved: Admin only] Edit KPI Definition: tags, Change Summary; drafts saved or submitted, published ones saved in place and audited
+├── /definitions/<id>/edit [draft: owner, definition.edit in the division (Curator), Admin · in_review/approved: Admin only] Edit KPI Definition: tags, Change Summary; drafts saved or submitted, published ones saved in place and audited
 ├── /my-definitions        [definition.propose] Own definitions by status (All / Draft / Pending Review / Approved / Rejected) + review comments
 ├── /review                [definition.approve] Review queue for the reviewer's divisions (Admin: all); bulk approve (POST /review/decide)
 │   └── /review/<id>       [definition.approve in its division] Review Definition Detail: approve / request changes / reject (POST)
@@ -544,22 +545,11 @@ The nine use cases are Ioanna's user journeys; the steps are in [`user-journeys.
 └── /login-as, /logout     POST only: switch to one of the four demo users / back to an anonymous, read-only visitor
 ```
 
-| Capability | Observer | Contributor | Curator | Reviewer | Admin |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Read approved + deprecated definitions (all divisions), vocabulary, downloads | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Add community tags | ✅ | ✅ | ✅ | ✅ | ✅ |
-| See drafts / in-review / rejected | — | division | division | division | all |
-| Propose and submit definitions | — | division | division | — | all |
-| Edit / deprecate approved definitions | — | — | division | — | all |
-| Approve / reject / request changes | — | — | — | division | all |
-| Validate "auto" tags, promote community tags | — | — | division | — | all |
-| Governance flags, TTL export | — | — | — | — | ✅ |
-
-"Division" means: in the divisions where the user holds that role (`user_roles.division_id`). Users can hold roles in more than one division. The home page uses `home_division_id`.
+Who may do what on these pages: the role matrix, [§10.1](#101-role-matrix).
 
 **"Log in as" and menus (W3, from Ioanna's navigation wireframe).** The account icon opens the switcher with the four demo users (name, job title, role); `/login-as` accepts only those IDs and keeps the user in the session. A visitor who picks no persona is a read-only Observer. The Catalog dropdown is built from permissions: Browse KPIs for everyone; My Definitions and Create New KPI ("Create / Edit KPI" with `definition.edit`) with `definition.propose`; Review Queue with `definition.approve`; Tag Curation with `tag.manage`. With only Browse KPIs, Catalog is a plain link. Governance appears in the top bar only with `governance.manage`. One check, `auth.has_permission(user, code, division)`; a page that fails it returns a 403 page that names the missing permission.
 
-**Edit KPI Definition (W11, from Ioanna's wireframe).** The edit page shows a back link, a read-only status badge (status only changes through Save Draft, Submit for Review and the review workflow), the fields, Tags and a Change Summary card (the reviewer's comment when the draft was sent back, version, last updated, owner). Tags are official vocabulary tags only (Category and Business line concepts), chosen as chips: one added by a user with `tag.manage` in the division is `curator`/`accepted`, anyone else's is `user`/`auto` and waits in the validation queue; removing a user or curator tag deletes it, removing an ML tag rejects it (ML tags are never deleted). The division is fixed once a draft has been submitted. Who may edit: a draft → its owner, users with `definition.propose` in its division, Admins; in_review and approved → Admins only; rejected and deprecated → nobody (deprecated ones are history; their successor is edited). Edit buttons on My Definitions, the definition page and the review page follow the same rule, which the server enforces (403). An Admin's edit of a published definition is saved in place (status, owner and version unchanged; "Save changes") with a notice, and writes a `definition_edits` row with the changed fields when something changed; the History tab lists these edits with the reviews. Reason: governance corrections (a wrong unit, a typo) shouldn't need a new version; Curators changing approved definitions stays versioning (W20, §14 Q7).
+**Edit KPI Definition (W11, from Ioanna's wireframe).** The edit page shows a back link, a read-only status badge (status only changes through Save Draft, Submit for Review and the review workflow), the fields, Tags and a Change Summary card (the reviewer's comment when the draft was sent back, version, last updated, owner). Tags are official vocabulary tags only (Category and Business line concepts), chosen as chips: one added by a user with `tag.manage` in the division is `curator`/`accepted`, anyone else's is `user`/`auto` and waits in the validation queue; removing a user or curator tag deletes it, removing an ML tag rejects it (ML tags are never deleted). The division is fixed once a draft has been submitted. Who may edit ([§10.1](#101-role-matrix)): a draft → its owner, users with `definition.edit` in its division (Curators), Admins, so a Contributor edits only their own drafts; in_review and approved → Admins only; rejected and deprecated → nobody (deprecated ones are history; their successor is edited). Edit buttons on My Definitions, the definition page and the review page follow the same rule, which the server enforces (403). An Admin's edit of a published definition is saved in place (status, owner and version unchanged; "Save changes") with a notice, and writes a `definition_edits` row with the changed fields when something changed; the History tab lists these edits with the reviews. Reason: governance corrections (a wrong unit, a typo) shouldn't need a new version; Curators changing approved definitions stays versioning (W20, §14 Q7).
 
 **Vocabulary Management (W21, from Ioanna's wireframe).** `/vocabulary/manage`, for users with `tag.manage` in any division (the vocabulary is company-wide, so editing isn't division-scoped); a "Manage vocabulary" button on `/vocabulary` and in the Catalog dropdown. Tabs: *Categories* (the Category and Business line trees with the number of definitions tagged with each concept; a form for preferred label, broader term from the same scheme without cycles, synonyms and definition; "+ Add Category"; Delete only for app-added concepts nobody is tagged with, otherwise disabled with the reason), *Relationships* (skos:related links, not between a concept and its broader or narrower terms), *Synonyms* (every altLabel with who added it, a filter, remove, and a warning for homonyms), *Details* (schemes, the TTL file, the number of app changes). Preferred labels are required and unique in their scheme; a synonym can't be the concept's own preferred label. New concept URIs: `kv:` plus the label in CamelCase, numbered if taken.
 
@@ -572,6 +562,44 @@ The nine use cases are Ioanna's user journeys; the steps are in [`user-journeys.
 **Visibility on the KPI pages.** The KPI, definition and compare pages apply the §4.5 rule through one helper (`auth.visible()`), also to counts ("Definitions (3)") and to the far end of lineage links. It follows the logged-in user (owner, `definition.view_unpublished` in the division, Admin); a visitor with no persona sees approved and deprecated definitions only. A KPI with no definition the visitor may see, and a definition they may not see, return 404.
 
 **Home page and top bar (from Ioanna's wireframe, 15 Nov).** Every page shares a top bar: the *konfusio* wordmark, Home · Catalog (a dropdown, "Browse KPIs" for now; role-specific entries come with W3) · Vocabulary, a bell icon and the account icon where the "log in as" switcher goes. The bell is decoration only: notifications are not a feature. Home shows the search box (a GET to `/kpis?q=`), "Browse by Category" (the 4 groups with the most KPIs, each linking to `/kpis` filtered to it; for now the groups are divisions counted by distinct KPIs with an approved definition, to be switched to the SKOS Category concepts, which `kpi-catalog build` now attaches to every live definition, W10) and "Recently Viewed" (the last 5 KPIs opened, kept in the Flask session, so no schema change).
+
+### 10.1 Role matrix
+
+The five roles (`roles`, [§4.1](#41-organization-and-access)). Every role but Admin is held **in a division** (`user_roles.division_id`), and a user can hold roles in several divisions. The home page uses `home_division_id`.
+
+| Role | Who it is for | Scope | Demo user |
+|---|---|---|---|
+| **Observer** | Anyone who uses the catalog to understand KPIs: reads the published definitions and the vocabulary, adds community tags | everywhere | Emma Papadopoulos (USR-005, Finance) |
+| **Contributor** | Writes definitions for their division and follows them through review; edits only their own drafts | division | Anna Okafor (USR-009, Commercial) |
+| **Curator** | The division's KPI lead: writes and edits every draft of the division, names owners, checks ML tags, maintains the vocabulary; will supersede approved definitions (W20) | division (vocabulary: company-wide) | Katerina Okafor (USR-007, Commercial) |
+| **Reviewer** | Decides submitted definitions of the division (approve, reject, request changes); never writes them | division | Dimitris Jansen (USR-008, Commercial; tests only, not in the switcher) |
+| **Admin** | Group-wide governance: every permission in every division; the only role that edits in-review and approved definitions (in place, audited) and resolves similarity flags | all divisions | Noah Garcia (USR-053) |
+
+A visitor who picks no persona can read what an Observer reads but can't add community tags.
+
+| Capability | Observer | Contributor | Curator | Reviewer | Admin | Checked by |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| Read approved + deprecated definitions (all divisions), vocabulary, downloads | ✅ | ✅ | ✅ | ✅ | ✅ | nothing (public) |
+| Add community tags | ✅ | ✅ | ✅ | ✅ | ✅ | `tag.add_community` |
+| See drafts / in-review / rejected | own | division | division | division | all | owner, `definition.view_unpublished` (`auth.visible()`) |
+| Create and submit drafts | — | division | division | — | all | `definition.propose` |
+| Edit a draft | — | own | division | — | all | owner, `definition.edit` (`auth.can_edit_definition()`) |
+| Name another owner of a draft | — | — | division | — | all | `definition.edit` |
+| Edit an in-review or approved definition in place (audited in `definition_edits`) | — | — | — | — | all | Admin |
+| Supersede (deprecate) an approved definition (W20, not built) | — | — | division | — | all | `definition.deprecate` |
+| Approve / reject / request changes (never one's own definition) | — | — | — | division | all | `definition.approve` |
+| Validate "auto" tags, promote community tags | — | — | division | — | all | `tag.manage` |
+| Vocabulary Management (company-wide) | — | — | ✅ | — | ✅ | `tag.manage` in any division |
+| Governance flags, TTL export | — | — | — | — | ✅ | `governance.manage` |
+
+"own" means definitions the user owns; an Observer owns none in the seed. "division" means in the divisions where the user holds that role.
+
+**Rules every role follows:**
+- **Drafts carry their owner's name.** A Contributor edits only their own drafts, so a colleague can't change a draft under someone else's name; the Curator, as the division's lead, may edit every draft of the division, for example to finish a draft whose owner is away (decided 3 Dec, George). Before, anyone with `definition.propose` in the division could edit every draft there.
+- **Published text changes only through review or governance.** In-review and approved definitions are edited in place by the Admin only, with an audit row; a Curator's change to an approved definition will be a new version that goes through review (W20, [§14](#14-open-questions) Q7).
+- **Rejected and deprecated definitions are read-only for everyone.** A fix to a rejected definition is a new draft; a deprecated one is edited through its successor. A reviewer who wants changes uses *request changes*, which sends the definition back to draft.
+- **Separation of duties:** nobody holds Reviewer together with Contributor or Curator in the same division (a seed rule, [§3.6](#36-validation-runs-after-every-generation)), and nobody decides their own definition.
+- **One check each:** permissions through `auth.has_permission(user, code, division)`, the edit rule through `auth.can_edit_definition(user, d)`, visibility through `auth.visible()`. Every route checks again on the server (403 page that names the missing permission). `tests/test_auth_editor.py` covers every cell.
 
 ## 11. Architecture and repo layout
 
@@ -749,3 +777,4 @@ Every change to a feature or decision gets a row here, with the PRD sections it 
 | 3 Dec 2026 | v5 | W9: Measure Type, Metric Type and Division concept pages list the definitions with that value (by unit, metric type or division, through the concept's typed notations), as the `/kpis` facets do; before they read only official tags, which these schemes don't have, and were always empty | §10 |
 | 3 Dec 2026 | v5 | W5: "why it matched" shows every reason, grouped (one line per KPI synonym, tag, division or measure type, the matched synonyms listed under it with the query highlighted) and with icons; before it showed two reasons as plain text and the rest only in a hover tooltip | §10 |
 | 3 Dec 2026 | v5 | T3 (the ML unit check, M4) dropped (George): no `unit_mismatch` flags, no Inconsistencies tab or "Fix unit" on the governance dashboard, and the seeded *Operating Expenses* error removed from the seed (DEF-0007 is EUR again; unit counts EUR 52, score 6). `schema.sql`: `similarity_flags` loses the `unit_mismatch` type and the `fixed` status, and `b_definition_id` is NOT NULL. 22 open flags in the annotated dataset (was 26) | header, top, at a glance, §3.4, §4.2, §4.4, §5, §6, §9, §10, §11, §12, §14 Q3, Q8 |
+| 3 Dec 2026 | v5 | Role matrix (new §10.1, replaces §10's capability table): role definitions, every capability with the check behind it, and the rules all roles follow. George's decision: a Contributor edits only their own drafts, a Curator every draft in their division (before: anyone with `definition.propose` in the division); in-review and approved stay Admin-only until W20. `can_edit_definition` checks `definition.edit` instead of `definition.propose`; `definition.edit` described as "Edit other users' drafts" (it never granted editing approved definitions); §4.1 lists `definition.deprecate` separately | header, §4.1, §4.5, §10, §10.1 |
