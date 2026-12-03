@@ -1,6 +1,6 @@
 # Dataset and data quality
 
-<!-- Draft for the report (task R3). Drafted with GenAI from PRD §3 and data/quality_log.md; George approved the GenAI wording, the limitations and the unit-check conclusion on 1 Dec. The IDs in comments (S2, C1, ...) point to data/quality_log.md. -->
+<!-- Draft for the report (task R3). Drafted with GenAI from PRD §3 and data/quality_log.md; George approved the GenAI wording and the limitations on 1 Dec; the units paragraph was rewritten on 3 Dec, when the ML unit check (T3) was dropped. The IDs in comments (S2, C1, ...) point to data/quality_log.md. -->
 
 ## Dataset
 
@@ -35,7 +35,7 @@ The sources raised three problems of organization rather than of spelling:
 - **Homonyms.** The column `inv_amt` means inventory, investment or invoice amount, and `cust_fb` holds a satisfaction score, a Net Promoter Score and an experience rating. A shared name is not a shared meaning, so these stayed separate KPIs. <!-- S3, S4 -->
 - **Mixed facets.** The source's single *domain* field has 19 values that mix industries (retail, insurance) with business functions (finance, marketing). We split it into two facets, division and business line. <!-- S1 -->
 
-Neither source records units, so ours had to be added. This made units the least certain field, and one we could test: each definition's five most similar definitions vote on its kind of unit, weighted by similarity, and it is flagged when at least 80% of the vote goes to another kind. The check found the one error we had planted (Operating Expenses measured as a score) and raised three more flags. We reviewed these and kept the units: all three are legitimate percentages surrounded by amounts or ratios. The check is therefore useful for directing a reviewer's attention, but not for correcting data by itself. <!-- C1, Q1, C10 -->
+Neither source records units, so ours had to be added. This made units the least certain field: they rest on the curation review alone, and nothing in the catalog checks them automatically. <!-- C1 -->
 
 ## Limitations
 

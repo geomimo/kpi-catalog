@@ -5,8 +5,8 @@
     uv run kpi-catalog export [--db instance/catalog.sqlite] [--out vocab/kpi-vocabulary.export.ttl]
 
 `build` (M6) goes from data/seed/ to the database the app runs on: schema.sql, the seed, the official tags and the
-search index (`db.build`), then the ML batch (`tagger.run`: T1/T2 tags, T3 unit check, similarity flags, search index
-again). The old database is deleted first, so definitions made in the app are lost.
+search index (`db.build`), then the ML batch (`tagger.run`: T1/T2 tags, similarity flags, search index again).
+The old database is deleted first, so definitions made in the app are lost.
 
 `annotate` (D9) writes the annotated dataset, for every definition, to one folder of CSVs (`annotated.py`).
 `export` (V6) writes the whole vocabulary, with the changes made in the app, to one Turtle file (`vocab/export.py`).

@@ -1,4 +1,4 @@
-"""`kpi-catalog build` (M6) end to end: loader (W2) → official tags (V3) → ML batch (M2, M4) → search index →
+"""`kpi-catalog build` (M6) end to end: loader (W2) → official tags (V3) → ML batch (M2, M7) → search index →
 web pages. The fake encoder from the tagger tests stands in for the model."""
 
 import sqlite3
@@ -15,8 +15,8 @@ from kpi_catalog.web import create_app
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     path = tmp_path_factory.mktemp("build") / "catalog.sqlite"
-    counts, mismatches, similar = cli.build(path, encode=fake_encode)
-    return path, counts, mismatches, similar
+    counts, similar = cli.build(path, encode=fake_encode)
+    return path, counts, similar
 
 
 @pytest.fixture
@@ -49,15 +49,10 @@ def test_build_tags_every_live_definition(built, con):
     assert set(ids) == live and len(vectors) == len(ids)
 
 
-def test_build_runs_the_unit_check(built, con):
-    flagged = {r[0] for r in con.execute("SELECT a_definition_id FROM similarity_flags WHERE type = 'unit_mismatch'")}
-    assert flagged == {m["definition_id"] for m in built[2]}
-
-
 def test_build_raises_the_similarity_flags(built, con):
     """The ids of M7's flags; which pairs the real model flags is in PRD §6."""
-    rows = {r[0] for r in con.execute("SELECT flag_id FROM similarity_flags WHERE type <> 'unit_mismatch'")}
-    assert rows == {similarity.flag_id(f["type"], f["a"], f["b"]) for f in built[3]}
+    rows = {r[0] for r in con.execute("SELECT flag_id FROM similarity_flags")}
+    assert rows == {similarity.flag_id(f["type"], f["a"], f["b"]) for f in built[2]}
     # formulas decide these, whatever the encoder says
     kpis = {r[0] for r in con.execute("SELECT k.slug FROM similarity_flags f JOIN definitions d"
                                       " ON d.definition_id = f.a_definition_id JOIN kpis k USING (kpi_id)"

@@ -1,8 +1,8 @@
 """W13 review queue (UC7), W15 ML tag validation (UC7), W17 governance dashboard (UC8).
 
 The database is built with `kpi-catalog build` and the tagger tests' fake encoder, so every live definition has
-ML tags ("auto") and embeddings exist. The fake vectors are random, so the Operating Expenses unit flag that the
-real model raises is inserted exactly as the build writes it. Each test works on its own copy.
+ML tags ("auto") and embeddings exist. The fake vectors are random, so the tests insert the similarity flags they
+need. Each test works on its own copy.
 """
 
 import csv
@@ -13,13 +13,11 @@ import pytest
 from test_tagger import fake_encode
 
 from kpi_catalog import cli, db
-from kpi_catalog.ml import tagger
 from kpi_catalog.web import create_app
 from kpigen.paths import SEED
 
 EMMA, ANNA, KATERINA, DIMITRIS, NOAH = "USR-005", "USR-009", "USR-007", "USR-008", "USR-053"
 FIN, COM = "DIV-001", "DIV-002"
-OPEX = "DEF-0007"  # Operating Expenses (Finance), recorded in "score": the seeded unit error
 
 
 def rows(table):
@@ -39,9 +37,7 @@ def tagged_db(tmp_path_factory):
     con = db.connect(path)
     with con:
         # M7's flags depend on the (fake) encoder; the tests insert the ones they need
-        con.execute("DELETE FROM similarity_flags WHERE type <> 'unit_mismatch'")
-        con.execute("INSERT OR IGNORE INTO similarity_flags (flag_id, type, a_definition_id, b_definition_id, score,"
-                    " status) VALUES (?, 'unit_mismatch', ?, NULL, 1.0, 'open')", (tagger.unit_flag_id(OPEX), OPEX))
+        con.execute("DELETE FROM similarity_flags")
     con.close()
     return path
 
@@ -277,44 +273,30 @@ def test_save_rejects_non_official_tags(site):
 def test_governance_only_for_admin(site, user_id):
     site.login(user_id)
     site.get("/governance/flags", status=403)
-    assert site.post("/governance/flags/resolve", flag_id=tagger.unit_flag_id(OPEX), option="unit_ok").status_code == 403
-
-
-def test_inconsistencies_list_operating_expenses(site):
-    site.login(NOAH)
-    page = site.get("/governance/flags?tab=inconsistencies")
-    assert "Operating Expenses" in page and "Recorded <strong>score</strong>" in page
-    assert "No open conflicts" in site.get("/governance/flags?tab=conflicts")
-    panel = site.get(f"/governance/flags?tab=inconsistencies&flag={tagger.unit_flag_id(OPEX)}")
-    assert "Resolve Inconsistency" in panel and 'value="fix_unit"' in panel
-
-
-def test_fix_unit(site):
-    site.login(NOAH)
-    response = site.post("/governance/flags/resolve", flag_id=tagger.unit_flag_id(OPEX), option="fix_unit", unit="EUR",
-                         comment="Operating expenses are money.")
-    assert response.status_code == 302
-    assert site.one("SELECT unit FROM definitions WHERE definition_id = ?", OPEX)[0] == "EUR"
-    assert site.one("SELECT status, resolved_by, resolution_comment FROM similarity_flags WHERE flag_id = ?",
-                    tagger.unit_flag_id(OPEX)) == ("fixed", NOAH, "Operating expenses are money.")
-    assert site.one("SELECT resolved_at FROM similarity_flags WHERE flag_id = ?", tagger.unit_flag_id(OPEX))[0]
-    resolved = site.get("/governance/flags?tab=inconsistencies&show=resolved")
-    assert "Operating Expenses" in resolved and "Fixed" in resolved
-    # A resolved flag can't be resolved again.
-    site.post("/governance/flags/resolve", flag_id=tagger.unit_flag_id(OPEX), option="unit_ok")
-    assert site.one("SELECT status FROM similarity_flags WHERE flag_id = ?", tagger.unit_flag_id(OPEX))[0] == "fixed"
+    assert site.post("/governance/flags/resolve", flag_id="FLAG-TEST-1", option="keep_both").status_code == 403
 
 
 def test_resolving_a_conflict_removes_the_banner(site):
+    site.login(NOAH)
+    assert "No open conflicts" in site.get("/governance/flags?tab=conflicts")
     site.execute("INSERT INTO similarity_flags (flag_id, type, a_definition_id, b_definition_id, score, status)"
                  " VALUES ('FLAG-TEST-1', 'definitions_diverge', 'DEF-0301', 'DEF-0302', 0.41, 'open')")
-    site.login(NOAH)
     assert "Divisions define this KPI differently" in site.get("/kpis/turnover")
     conflicts = site.get("/governance/flags?tab=conflicts")
     assert "Finance" in conflicts and "Commercial" in conflicts and "Conflicts (1)" in conflicts
-    site.post("/governance/flags/resolve", flag_id="FLAG-TEST-1", option="keep_both")
-    assert site.one("SELECT status FROM similarity_flags WHERE flag_id = 'FLAG-TEST-1'")[0] == "dismissed"
+    assert "Resolve Conflict" in site.get("/governance/flags?tab=conflicts&flag=FLAG-TEST-1")
+    response = site.post("/governance/flags/resolve", flag_id="FLAG-TEST-1", option="keep_both",
+                         comment="Each division keeps its own formula.")
+    assert response.status_code == 302
+    assert site.one("SELECT status, resolved_by, resolution_comment FROM similarity_flags WHERE flag_id = 'FLAG-TEST-1'"
+                    ) == ("dismissed", NOAH, "Each division keeps its own formula.")
+    assert site.one("SELECT resolved_at FROM similarity_flags WHERE flag_id = 'FLAG-TEST-1'")[0]
     assert "Divisions define this KPI differently" not in site.get("/kpis/turnover")
+    resolved = site.get("/governance/flags?tab=conflicts&show=resolved")
+    assert "Dismissed" in resolved
+    # A resolved flag can't be resolved again.
+    site.post("/governance/flags/resolve", flag_id="FLAG-TEST-1", option="related")
+    assert site.one("SELECT status FROM similarity_flags WHERE flag_id = 'FLAG-TEST-1'")[0] == "dismissed"
 
 
 @pytest.mark.parametrize("option,status", [("merge", "merged"), ("related", "related"), ("not_duplicate", "dismissed")])
@@ -327,7 +309,7 @@ def test_duplicate_options(site, option, status):
     assert site.one("SELECT status FROM similarity_flags WHERE flag_id = 'FLAG-TEST-2'")[0] == status
     # An option that belongs to another flag type is refused.
     site.execute("UPDATE similarity_flags SET status = 'open', resolved_at = NULL, resolved_by = NULL WHERE flag_id = 'FLAG-TEST-2'")
-    site.post("/governance/flags/resolve", flag_id="FLAG-TEST-2", option="fix_unit", unit="EUR")
+    site.post("/governance/flags/resolve", flag_id="FLAG-TEST-2", option="keep_both")
     assert site.one("SELECT status FROM similarity_flags WHERE flag_id = 'FLAG-TEST-2'")[0] == "open"
 
 

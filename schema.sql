@@ -204,15 +204,14 @@ END;
 CREATE TABLE similarity_flags (
     flag_id          TEXT PRIMARY KEY,
     type             TEXT NOT NULL
-                     CHECK (type IN ('possible_synonym', 'definitions_diverge', 'unit_mismatch')),
+                     CHECK (type IN ('possible_synonym', 'definitions_diverge')),
     a_definition_id  TEXT NOT NULL REFERENCES definitions (definition_id),
-    b_definition_id  TEXT REFERENCES definitions (definition_id),
+    b_definition_id  TEXT NOT NULL REFERENCES definitions (definition_id),
     score            REAL NOT NULL,
-    status           TEXT NOT NULL CHECK (status IN ('open', 'merged', 'related', 'dismissed', 'fixed')),
+    status           TEXT NOT NULL CHECK (status IN ('open', 'merged', 'related', 'dismissed')),
     resolved_by      TEXT REFERENCES users (user_id),
     resolved_at      TEXT,
     resolution_comment TEXT,         -- optional note from the Admin who resolved it (W17)
-    CHECK ((type = 'unit_mismatch') = (b_definition_id IS NULL)),
     CHECK ((status = 'open') = (resolved_at IS NULL)),
     CHECK (resolved_by IS NULL OR resolved_at IS NOT NULL)
 );
