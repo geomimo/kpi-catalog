@@ -72,10 +72,6 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ### Ioanna
 - [x] **U1 · Personas** · by 10 Nov · §7
   - Emma, Katerina and Noah in report-ready form (they/them). Done when: §7 reflects any changes and R1 can use them.
-- [ ] **U2 · User journeys UC1–UC9** · by 12 Nov · §8 · *(in progress): Ioanna's nine journeys are in since 1 Dec and replace the old UC1–UC4; seed data filled in (D10); the issues in §14 Q9 are open*
-  - In `docs/user-journeys.md`. Done when: each step names the page, the action, what the user sees and the seed data it needs (George adds any missing data in D10).
-- [ ] **U3 · Site-map figure** · by 15 Nov · §10
-  - Done when: an image of the §10 site map (pages and who can open them) is ready for R1 and the report.
 - [x] **U4 · Wireframes: reading pages** · by 19 Nov · F1–F8, §10
   - Navbar with the log-in-as switcher; home; browse and search (facets, community-tag filter, A–Z, tag cloud); KPI page (definitions by division, official vs community tag chips, the "auto" marker, divergence, lineage and used-in panels); vocabulary and concept pages. Exported to `docs/wireframes/`. Done when: Liam has reviewed them before starting W4.
 
@@ -170,6 +166,10 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Method, results against the baselines, and how ML improves the organization.
 
 ### Ioanna
+- [ ] **U2 · User journeys UC1–UC9** · by 12 Nov · §8 · *(in progress): Ioanna's nine journeys are in since 1 Dec and replace the old UC1–UC4; seed data filled in (D10); the issues in §14 Q9 are open*
+  - In `docs/user-journeys.md`. Done when: each step names the page, the action, what the user sees and the seed data it needs (George adds any missing data in D10).
+- [ ] **U3 · Site-map figure** · by 15 Nov · §10
+  - Done when: an image of the §10 site map (pages and who can open them) is ready for R1 and the report.
 - [ ] **U6 · Walk through UC1–UC3 and UC5 on the built site** · by 5 Dec · §8 · needs W4–W10
   - Done when: every journey step has been tried as Emma, and the gaps are listed for Liam (as new W tasks or under W19).
 
