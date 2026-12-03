@@ -1,6 +1,6 @@
 """Who may do and see what (PRD §4.1, §4.5, §10).
 
-- "Log in as" (W3): the session holds a user_id; only the four demo users can be chosen in the app.
+- "Log in as" (W3): the session holds a user_id; only the five demo users can be chosen in the app.
 - One permission check: has_permission(user, code, division_id). A role grants its permissions in the division
   where it is held (user_roles.division_id); the admin role (division NULL) has every permission everywhere.
 - One visibility rule: visible() is the SQL condition used wherever definitions are listed, counted or opened.
@@ -13,9 +13,10 @@ from flask import abort, g, has_request_context, session
 
 from kpi_catalog.db import get_db
 
-# The users the "log in as" switcher offers (PRD §7): the three personas, and Anna for UC6. Other seed users stay
-# owners and reviewers only. Emma (Observer), Anna (Contributor), Katerina (Curator), Noah (Admin).
-PERSONA_USER_IDS = ("USR-005", "USR-009", "USR-007", "USR-053")
+# The users the "log in as" switcher offers (PRD §7): the three personas, Anna for UC6, and Dimitris so the Reviewer
+# role can be tried by hand. Other seed users stay owners and reviewers only. Emma (Observer), Anna (Contributor),
+# Katerina (Curator), Dimitris (Reviewer, Commercial), Noah (Admin).
+PERSONA_USER_IDS = ("USR-005", "USR-009", "USR-007", "USR-008", "USR-053")
 SESSION_KEY = "user_id"
 
 # Readable by everyone (PRD §4.5).

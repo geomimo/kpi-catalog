@@ -64,7 +64,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - App factory in `src/kpi_catalog/web/`, base layout with navbar, small classless CSS, a placeholder for every page in the site map. Done when: `uv run flask --app kpi_catalog.web run --debug` serves every route.
 - [x] **W2 · Database loader (`db.py`)** · by 15 Nov · §4, §11 · needs D3 · *done 11 Nov: `flask init-db`, FTS5 table `definitions_fts`, `tests/test_db.py`*
   - Creates `instance/catalog.sqlite` from `schema.sql`, loads `data/seed/*.csv`, builds the FTS5 index. Use the generated seed in `data/seed/`. Done when: it loads the real seed with foreign keys enforced.
-- [x] **W3 · "Log in as" and permission checks** · by 19 Nov · F1, §4.1, §4.5, §10 · needs W2 · *done 15 Nov: three personas (Anna added 1 Dec for UC6), role-based menus, `tests/test_auth_editor.py` covers all 40 cells*
+- [x] **W3 · "Log in as" and permission checks** · by 19 Nov · F1, §4.1, §4.5, §10 · needs W2 · *done 15 Nov: three personas (Anna added 1 Dec for UC6, Dimitris (Reviewer) 3 Dec), role-based menus, `tests/test_auth_editor.py` covers all 40 cells*
   - Switcher with the three personas (Emma, Katerina, Noah); one check function (user, permission, division); the visibility rule for unpublished definitions. Done when: pytest covers every cell of the §10.1 role matrix.
 - [x] **R1 · Mid-term description** · draft by 16 Nov, submit 19 Nov · §13 mid-term checklist
   - Inputs from George (dataset, vocabulary, ML status) and Ioanna (personas, site map). Done when: all six checklist questions are answered and the whole team has read it.

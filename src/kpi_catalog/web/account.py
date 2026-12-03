@@ -1,6 +1,6 @@
 """"Log in as" (W3, PRD §7, §9 F1) and the role-based top bar from Ioanna's navigation wireframe.
 
-The switcher offers only the four demo users in auth.PERSONA_USER_IDS. The menus are derived from permissions,
+The switcher offers only the five demo users in auth.PERSONA_USER_IDS. The menus are derived from permissions,
 not from role names, so they always match what the user is allowed to open.
 """
 
