@@ -80,7 +80,7 @@
     {% if selected.kpi_slug %}<p><a class="button" href="{{ url_for('kpi', slug=selected.kpi_slug) }}">{{ icon("chart-bar", 18) }} Open the KPI page</a></p>{% endif %}
 
     {% if selected.tagged is defined and (selected.tagged or not selected.kpi_slug) %}
-    <h3>KPIs tagged with this concept</h3>
+    <h3>{% if selected.value_kind %}KPIs with this {{ selected.value_kind }}{% else %}KPIs tagged with this concept{% endif %}</h3>
     {% if selected.tagged %}
     <ul class="tagged-list">
       {% for d in selected.tagged %}
@@ -89,9 +89,13 @@
         {% if d.tag_status == "auto" %}<span class="auto" title="Suggested by ML{% if d.confidence is not none %}, confidence {{ '%.2f'|format(d.confidence) }}{% endif %}; not checked yet">auto</span>{% endif %}</li>
       {% endfor %}
     </ul>
-    <p class="muted small">Tagged definitions aren't narrower terms: tags link definitions to the vocabulary, the hierarchy is only between concepts.</p>
+    {% if selected.value_kind %}
+    <p class="muted small">Listed by the definition's own {{ "unit" if selected.value_kind == "measure type" else selected.value_kind }} field: the vocabulary controls its values, nothing is tagged.</p>
     {% else %}
-    <p class="muted">No definitions are tagged with this concept yet.</p>
+    <p class="muted small">Tagged definitions aren't narrower terms: tags link definitions to the vocabulary, the hierarchy is only between concepts.</p>
+    {% endif %}
+    {% else %}
+    <p class="muted">{% if selected.value_kind %}No definitions have this {{ selected.value_kind }} yet.{% else %}No definitions are tagged with this concept yet.{% endif %}</p>
     {% endif %}
     {% endif %}
 

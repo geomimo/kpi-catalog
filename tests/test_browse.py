@@ -34,13 +34,20 @@ def result_ids(page):
     return re.findall(r'<a class="kpi-cell" href="/definitions/(DEF-\d+)"', body.group(0)) if body else []
 
 
-def reasons(page):
-    """Definition ID → its "why it matched" cell."""
+def reason_cells(page):
+    """Definition ID → the HTML of its "why it matched" cell."""
     out = {}
     for row in re.findall(r"<tr>.*?</tr>", re.search(r"<tbody>.*?</tbody>", page, re.S).group(0), re.S):
         def_id = re.search(r'href="/definitions/(DEF-\d+)"', row).group(1)
-        out[def_id] = re.findall(r'<td class="small" title="([^"]*)">', row)[0]  # the full list
+        out[def_id] = re.search(r'<ul class="match-list">(.*?)</ul>', row, re.S).group(1)
     return out
+
+
+def reasons(page):
+    """Definition ID → its reasons as the visitor reads them, one line each."""
+    return {i: [" ".join(re.sub(r"<[^>]+>", " ", li).split()).replace("“ ", "“").replace(" ”", "”")
+                for li in re.findall(r"<li>(.*?)</li>", cell, re.S)]
+            for i, cell in reason_cells(page).items()}
 
 
 def html(client, path):
@@ -139,7 +146,7 @@ def test_search_turnover(client):
     ids = result_ids(page)
     turnover = {i for i in PUBLIC if KPIS[DEFS[i]["kpi_id"]]["slug"] == "turnover"}
     assert turnover <= set(ids)
-    assert reasons(page)["DEF-0301"].startswith("name")
+    assert reasons(page)["DEF-0301"][0] == "Name"
 
 
 def test_search_stock_turnover_via_synonym(client):
@@ -150,7 +157,18 @@ def test_search_stock_turnover_via_synonym(client):
     assert inventory <= ids
     plain = next(i for i in inventory if "stock" not in DEFS[i]["display_name"].casefold()
                  and "stock" not in DEFS[i]["definition_text"].casefold())
-    assert "synonym “" in reasons(page)[plain] and "of Inventory Turnover" in reasons(page)[plain]
+    line = next(r for r in reasons(page)[plain] if r.startswith("Synonym of Inventory Turnover"))
+    assert "“" in line
+
+
+def test_synonyms_of_one_kpi_are_grouped(client):
+    """Several synonyms of the same KPI make one reason that lists them all, with the query marked."""
+    page = html(client, "/kpis?q=stock+turnover")
+    inventory = [i for i in result_ids(page) if KPIS[DEFS[i]["kpi_id"]]["slug"] == "inventory-turnover"]
+    synonym_lines = [r for r in reasons(page)[inventory[0]] if r.startswith("Synonym of")]
+    assert len(synonym_lines) == 1
+    assert synonym_lines[0].count("“") >= 2  # e.g. "Stock Turnover Rate" and "Inventory Stock Turnover"
+    assert "<mark>Stock Turnover</mark>" in reason_cells(page)[inventory[0]]
 
 
 def test_search_through_a_category_synonym(own):
@@ -160,7 +178,7 @@ def test_search_through_a_category_synonym(own):
     tag(path, no_sales, "TAG-Revenue")  # Revenue has the synonym "Sales" in the vocabulary
     page = html(client, "/kpis?q=sales")
     assert no_sales in result_ids(page)
-    assert "tagged Revenue (synonym “Sales”)" in reasons(page)[no_sales]
+    assert "Tag Revenue via synonym “Sales”" in reasons(page)[no_sales]
 
 
 def test_search_with_filters_and_no_results(client):

@@ -729,3 +729,10 @@ a.az-letter:hover { background: var(--accent-soft-strong); color: var(--accent-s
 .az-letter.is-empty { background: none; color: var(--border); }
 .browse-table td .chips { gap: var(--space-1); }
 .browse-table .kpi-cell { white-space: normal; }
+/* "Why it matched": one line per reason, with an icon; matched synonyms listed under it, the query term marked. */
+.match-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; min-width: 12rem; }
+.match-list li { display: flex; gap: var(--space-1); align-items: flex-start; line-height: 1.35; }
+.match-list > li > .icon { flex: none; color: var(--accent); margin-top: 0.05rem; }
+.match-list .chip { font-size: 0.75rem; padding: 0 0.5rem; }
+.match-via { display: flex; flex-wrap: wrap; gap: 0 0.5rem; margin-top: 0.1rem; color: var(--muted); }
+.match-list mark { padding: 0; border-radius: 2px; font-size: inherit; font-weight: 600; }

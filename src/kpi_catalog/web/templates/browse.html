@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% from "_kpi_macros.html" import status_chip %}
 {% macro select(name, label, options, current, any_label) -%}
 <label>{{ label }}
@@ -7,6 +8,25 @@
     {{ caller() }}
   </select>
 </label>
+{%- endmacro %}
+{% macro match_reasons(reasons) -%}
+{%- set icons = {"name": "chart-bar", "text": "file-text", "tag": "tag", "community": "tag", "synonym": "book",
+                 "division": "users", "measure": "scale"} -%}
+<ul class="match-list">
+  {%- for r in reasons %}
+  <li>{{ icon(icons[r.kind], 16) }}<div>
+    {%- if r.kind == "name" %}Name
+    {%- elif r.kind == "text" %}Definition text
+    {%- elif r.kind == "tag" %}Tag <span class="chip">{{ r.label }}</span>
+    {%- elif r.kind == "community" %}Community tag <span class="chip chip-outline">#{{ r.label }}</span>
+    {%- elif r.kind == "synonym" %}Synonym of <strong>{{ r.label }}</strong>
+    {%- elif r.kind == "division" %}Division <strong>{{ r.label }}</strong>
+    {%- elif r.kind == "measure" %}Measure type <strong>{{ r.label }}</strong>{% endif %}
+    {%- if r.via and not r.direct %}
+    <div class="match-via">{% if r.kind != "synonym" %}<span>via synonym</span>{% endif %}{% for v in r.via %}<span>“{{ v }}”</span>{% endfor %}</div>
+    {%- endif %}</div></li>
+  {%- endfor %}
+</ul>
 {%- endmacro %}
 {% block content %}
 <div class="page-header">
@@ -113,7 +133,7 @@
         </div></td>
         <td>{{ d.unit }}</td>
         <td>{{ status_chip(d.status, status_labels) }}</td>
-        {% if q %}<td class="small" title="{{ d.reasons|join('; ') }}">{{ d.reasons[:2]|join("; ") }}{% if d.reasons|length > 2 %}; +{{ d.reasons|length - 2 }} more{% endif %}</td>{% endif %}
+        {% if q %}<td class="small">{{ match_reasons(d.reasons) }}</td>{% endif %}
       </tr>
       {% endfor %}
     </tbody>

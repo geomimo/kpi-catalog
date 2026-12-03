@@ -174,6 +174,7 @@ def test_a_merge_in_the_app_shows_in_browser_and_search(con, path):
     client.post("/governance/flags/resolve", data={"flag_id": "FLAG-TEST-1", "option": "merge"})
     page = client.get("/vocabulary/total-revenue").get_data(as_text=True)
     assert '<dt>Close match</dt><dd><a href="/vocabulary/product-revenue">Product Revenue</a>' in page
-    assert "synonym “Total Revenue” of Product Revenue" in client.get("/kpis?q=total revenue").get_data(as_text=True)
+    page = client.get("/kpis?q=total revenue").get_data(as_text=True)
+    assert "Synonym of <strong>Product Revenue</strong>" in page and "“<mark>Total Revenue</mark>”" in page
     stores = client.get("/vocabulary/Stores").get_data(as_text=True)
     assert 'target="_blank">https://' in stores
