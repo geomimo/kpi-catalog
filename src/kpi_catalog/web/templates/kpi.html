@@ -22,7 +22,7 @@
       <div class="chips">{% for s in synonyms %}<span class="chip">{{ s }}</span>{% endfor %}</div>
       {% else %}<p class="muted">Every division calls it “{{ kpi.name }}”.</p>{% endif %}
     </div>
-    {{ community_tags(community) }}
+    {{ community_tags(community, manage_slug=kpi.slug, manageable=manageable, add_choices=taggable if can_add_tag else None, next=url_for('kpi', slug=kpi.slug)) }}
   </div>
   <aside class="card">
     <h2>Used by Divisions</h2>
@@ -33,6 +33,46 @@
     </ul>
   </aside>
 </div>
+
+{% if manage %}
+<section class="card manage-tag" aria-labelledby="manage-tag-title">
+  <div class="panel-head">
+    <h2 id="manage-tag-title">Manage #{{ manage.label }}</h2>
+    <a class="icon-link" href="{{ url_for('kpi', slug=kpi.slug) }}" aria-label="Close">{{ icon("x") }}</a>
+  </div>
+  <p class="muted small">Used on {{ manage.uses }} definition{{ "" if manage.uses == 1 else "s" }} of {{ manage.kpis }} KPI{{ "" if manage.kpis == 1 else "s" }}. Merging and promoting change it everywhere, not only here.</p>
+  <div class="split even">
+    <form method="post" action="{{ url_for('tag_merge', tag_id=manage.tag_id) }}" class="manage-form">
+      <h3>Merge into another tag</h3>
+      <p class="small">Its taggings move to the tag you choose, and #{{ manage.label }} disappears. Use it for spelling variants.</p>
+      <input type="hidden" name="next" value="{{ url_for('kpi', slug=kpi.slug) }}">
+      <select name="into" aria-label="Merge into">{% for t in manage.merge_targets %}<option value="{{ t.tag_id }}">#{{ t.label }} ({{ t.count }})</option>{% endfor %}</select>
+      <div class="form-actions start"><button type="submit" class="button">Merge</button></div>
+    </form>
+    <form method="post" action="{{ url_for('tag_promote', tag_id=manage.tag_id) }}" class="manage-form">
+      <h3>Promote into the vocabulary</h3>
+      <input type="hidden" name="next" value="{{ url_for('kpi', slug=kpi.slug) }}">
+      <label class="check"><input type="radio" name="target" value="concept" checked> Synonym of a category or business line</label>
+      <select name="concept" aria-label="Concept" class="indent">
+        {% for s in manage.schemes %}<optgroup label="{{ s.label }}">{% for c in s.concepts %}<option value="{{ c.id }}">{{ c.label }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+      <label class="check"><input type="radio" name="target" value="kpi"> Synonym of this KPI ({{ kpi.name }})</label>
+      <input type="hidden" name="kpi_slug" value="{{ kpi.slug }}">
+      <label class="check"><input type="radio" name="target" value="new"> A new concept</label>
+      <div class="indent new-concept">
+        <select name="facet" aria-label="Scheme">{% for s in manage.schemes %}<option value="{{ s.facet }}">{{ s.label }}</option>{% endfor %}</select>
+        <input name="pref_label" value="{{ manage.label }}" aria-label="Preferred label">
+        <select name="broader" aria-label="Broader term"><option value="">No broader term</option>{% for s in manage.schemes %}<optgroup label="{{ s.label }}">{% for c in s.concepts %}<option value="{{ c.id }}">{{ c.label }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+        <textarea name="definition" rows="2" placeholder="Definition (required for a new concept)" aria-label="Definition"></textarea>
+      </div>
+      <div class="form-actions start">
+        <button type="submit" class="button button-primary">Promote</button>
+        <a class="button" href="{{ url_for('download_vocabulary') }}">{{ icon("arrow-right", 16) }} Download vocabulary (TTL)</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endif %}
 
 {% elif tab == "definitions" %}
 <div class="table-scroll card flush">

@@ -51,16 +51,30 @@
 {% endif %}
 {%- endmacro %}
 
-{% macro community_tags(tags, show_counts=True) -%}
+{% macro community_tags(tags, show_counts=True, manage_slug=None, manageable=(), add_to=None, add_choices=None, next=None) -%}
+{#- add_to: one definition_id to tag; add_choices: definitions to choose from (KPI page). Neither: no add form. -#}
 <div class="tag-group community">
   <h3>Community tags <span class="hint">unofficial, not reviewed</span></h3>
-  {% if tags %}
   <div class="chips">
-    {% for t in tags %}<span class="chip chip-outline">#{{ t.label }}{% if show_counts %} <span class="count">{{ t.count }}</span>{% endif %}</span>{% endfor %}
+    {% for t in tags %}<span class="chip chip-outline">#{{ t.label }}{% if show_counts %} <span class="count">{{ t.count }}</span>{% endif %}{% if manage_slug and t.tag_id in manageable %} <a class="chip-action" href="{{ url_for('kpi', slug=manage_slug, manage_tag=t.tag_id) }}" title="Merge or promote #{{ t.label }}" aria-label="Manage #{{ t.label }}">{{ icon("settings", 14) }}</a>{% endif %}</span>{% endfor %}
+    {% if not tags %}<span class="muted">No community tags yet.</span>{% endif %}
+    {% if add_to or add_choices %}
+    <details class="dropdown add-community-tag">
+      <summary class="chip chip-outline">{{ icon("plus", 16) }} Add Tag</summary>
+      <form class="add-tag-menu" method="post" action="{{ url_for('tag_add', definition_id=add_to) if add_to else url_for('tag_add_any') }}">
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if add_choices %}
+        <label>Definition
+          <select name="definition_id">{% for d in add_choices %}<option value="{{ d.definition_id }}">{{ d.division_name }} · {{ d.display_name }}</option>{% endfor %}</select>
+        </label>
+        {% endif %}
+        <label>Tag <input name="label" maxlength="40" placeholder="e.g. board-pack" required></label>
+        <button type="submit" class="button button-primary small-button">Add</button>
+        <p class="muted small">Community tags are free text and unofficial; curators can promote good ones into the vocabulary.</p>
+      </form>
+    </details>
+    {% endif %}
   </div>
-  {% else %}
-  <p class="muted">No community tags yet.</p>
-  {% endif %}
 </div>
 {%- endmacro %}
 

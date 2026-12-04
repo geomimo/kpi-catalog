@@ -7,7 +7,8 @@ from flask import Flask, render_template, request
 
 from kpi_catalog import db
 from kpi_catalog.auth import require
-from kpi_catalog.web import account, catalog, curation, downloads, editor, governance, home, kpis, review, vocab_manage, vocabulary
+from kpi_catalog.web import (account, catalog, curation, downloads, editor, governance, home, kpis, review, tags,
+                             vocab_manage, vocabulary)
 
 # The PRD §10 site map: (endpoint, URL rule, page title, what the page will do).
 # Pages without an entry in VIEWS are placeholders. Database access: db.get_db().
@@ -73,6 +74,10 @@ ACTIONS = [
     ("vocab_manage_delete", "/vocabulary/manage/delete", vocab_manage.delete_concept),
     ("vocab_manage_synonym_remove", "/vocabulary/manage/synonym/remove", vocab_manage.remove_synonym),
     ("vocab_manage_related", "/vocabulary/manage/related", vocab_manage.related),
+    ("tag_add", "/definitions/<definition_id>/tags", tags.add_tag),
+    ("tag_add_any", "/tags/add", tags.add_tag),  # the KPI page picks the definition in the form
+    ("tag_merge", "/tags/<tag_id>/merge", tags.merge_tag),
+    ("tag_promote", "/tags/<tag_id>/promote", tags.promote_tag),
 ]
 
 # Files served by the Downloads page: (endpoint, URL rule, view).

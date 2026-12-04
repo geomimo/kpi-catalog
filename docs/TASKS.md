@@ -145,14 +145,14 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: a user's own drafts, in-review and rejected definitions are listed with their review comments.
 - [x] **W13 · Review queue** · by 8 Dec · F12, §4.5 · needs W3 · *done 22 Nov: `/review` with side panel and bulk approve; Noah and the Reviewer role covered in `tests/test_workflows.py`; 22 Nov: Review Definition Detail `/review/<id>` replaces the side panel*
   - Done when: a Reviewer can approve, reject or request changes with a comment, only in their own divisions and never on their own definitions, and the decision appears in the review history (as Noah; Dimitris's division-scoped case in pytest).
-- [ ] **W14 · Community tags** · by 8 Dec · F14 · needs W6
+- [x] **W14 · Community tags** · by 8 Dec · F14 · needs W6 · *done 4 Dec: "+ Add Tag" on the definition and KPI pages for logged-in users (refused otherwise), existing labels reused, tag cloud on `/kpis` (`tests/test_community_tags.py`)*
   - Done when: any user can add a tag to a definition, and browse shows a tag cloud.
 - [x] **W11 · Definition editor and submit** · by 10 Dec · F10 · needs M8, U5 · *done 2 Dec: create and edit drafts (tags, Change Summary), M8's ML suggestions and similar-KPI warning in the editor, Save Draft / Submit for Review; Admin in-place edits of published definitions with an audit trail; tried by Liam on the built site*
   - Build the form first; plug in M8 when it is ready. Done when: a Contributor or Curator can create and edit a draft, sees the ML suggestions and the similar-KPI warning, and submits it (draft → in_review).
 - [ ] **R5 · Personas and use cases section** · Liam + Ioanna · by 10 Dec · §7–8 · needs U1, U2
 - [x] **W15 · ML tag validation queue** · by 12 Dec · F13 · needs W6, M2 · cut #3 · *done 22 Nov: `/curate/tags`, lowest confidence first, official tags only*
   - Done when: a Curator (own division) or the Admin (all divisions) can accept, change or reject "auto" tags, lowest confidence first, and rejected tags are hidden.
-- [ ] **W16 · Community-tag promotion and TTL export button** · by 12 Dec · F15 · needs W14, V6 · cut #4
+- [x] **W16 · Community-tag promotion and TTL export button** · by 12 Dec · F15 · needs W14, V6 · cut #4 · *done 4 Dec: merge and promote from the KPI page ("Manage #tag"): `northstar` and `North Star` merged into `north-star`, promoted to a synonym of a concept, in the export; promote to a KPI synonym or a new concept too; the panel links the TTL download (`tests/test_community_tags.py`)*
   - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it, and the export contains the new label. Write the altLabel as a `vocab_label_edits` row on the concept (`kpi:` or `kv:`); the button serves `vocab/export.turtle(con)`.
 - [x] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2 · *done 2 Dec: every resolve option tried by Liam on the real M7 flags (keep both, related, merged as synonym, not a duplicate); the unit inconsistencies tab went with T3 (3 Dec)*
   - Done when: Noah can merge, relate or dismiss each flag.

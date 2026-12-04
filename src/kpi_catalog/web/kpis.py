@@ -103,11 +103,11 @@ def official_tags(con: sqlite3.Connection, def_ids: list[str]) -> dict[str, list
 
 
 def community_tags(con: sqlite3.Connection, def_ids: list[str]) -> list[dict]:
-    """Community tags on these definitions: {label, count}, count = how many of the definitions carry it."""
+    """Community tags on these definitions: {tag_id, label, count}, count = how many of the definitions carry it."""
     if not def_ids:
         return []
     rows = con.execute(
-        f"""SELECT t.label, count(DISTINCT dt.definition_id) AS count
+        f"""SELECT t.tag_id, t.label, count(DISTINCT dt.definition_id) AS count
               FROM definition_tags dt JOIN tags t ON t.tag_id = dt.tag_id
              WHERE t.kind = 'community' AND dt.definition_id IN ({_marks(def_ids)})
              GROUP BY t.tag_id ORDER BY count DESC, t.label""",
@@ -342,6 +342,13 @@ def kpi_page(slug: str):
         if d["superseded_by_id"]:
             d["successor"] = by_id.get(d["superseded_by_id"]) or get_definition(con, d["superseded_by_id"])
     tab = _tab(KPI_TABS)
+    from kpi_catalog.web import tags  # tags imports pages that import this module
+    user = current_user()
+    community = community_tags(con, ids) if tab == "overview" else []
+    manageable = {t["tag_id"] for t in community if tags.can_manage(user, con, t["tag_id"])}
+    manage = None
+    if tab == "overview" and request.args.get("manage_tag") in manageable:
+        manage = tags.manage_panel(con, user, request.args["manage_tag"], kpi)
     return render_template(
         "kpi.html",
         title=kpi["name"],
@@ -351,7 +358,11 @@ def kpi_page(slug: str):
         tabs=KPI_TABS,
         defined_differently=defined_differently(definitions),
         official=official_tags(con, ids) if tab == "overview" else {},
-        community=community_tags(con, ids) if tab == "overview" else [],
+        community=community,
+        manageable=manageable,
+        manage=manage,
+        can_add_tag=has_permission(user, "tag.add_community"),
+        taggable=[d for d in definitions if d["status"] != "deprecated"],
         synonyms=synonyms(kpi["name"], definitions),
         divisions=division_cards(definitions),
         lineage=lineage(con, ids) if tab == "dependencies" else {},
@@ -377,6 +388,7 @@ def definition_page(definition_id: str):
         tabs=DEFINITION_TABS,
         official=official_tags(con, ids),
         community=community_tags(con, ids),
+        can_add_tag=has_permission(current_user(), "tag.add_community"),
         lineage=links,
         diagram=lineage_diagram(d, links["built_from"]) if links else None,
         usage=usage(con, definition_id) if tab == "usage" else [],

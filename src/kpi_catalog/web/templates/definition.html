@@ -35,7 +35,7 @@
       <tr><th>Status</th><td>{{ status_chip(d.status, status_labels) }}</td></tr>
     </table>
     {{ official_tags(official) }}
-    {{ community_tags(community, show_counts=False) }}
+    {{ community_tags(community, show_counts=False, add_to=d.definition_id if can_add_tag else None) }}
   </div>
   <aside class="card">
     <h2>Key Details</h2>
