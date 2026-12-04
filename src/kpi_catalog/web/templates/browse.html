@@ -44,6 +44,8 @@
   {% for k, v in active.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
 </form>
 
+<p class="sparql-link"><a href="{{ url_for('sparql') }}">{{ icon("database", 18) }} Search the ontology with SPARQL {{ icon("chevron-right", 16) }}</a></p>
+
 <form class="filters browse-filters" method="get" action="{{ url_for('browse') }}">
   {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
   {% if active.letter %}<input type="hidden" name="letter" value="{{ active.letter }}">{% endif %}

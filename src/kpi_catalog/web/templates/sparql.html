@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="back-link"><a href="{{ url_for('browse') }}">{{ icon("arrow-left", 18) }} Browse KPIs</a></p>
+<div class="page-header">
+  <span class="page-icon">{{ icon("database", 28) }}</span>
+  <div class="page-title">
+    <h1>Search the Ontology <span class="muted">(SPARQL)</span></h1>
+    <p class="subtitle">Query the catalog's vocabulary: categories, business lines, divisions, measure and metric types and the KPI Glossary, the same graph as the <a href="{{ url_for('downloads') }}">vocabulary download</a>.</p>
+  </div>
+</div>
+
+<div class="sparql-layout">
+  <form class="card sparql-form" method="get" action="{{ url_for('sparql') }}">
+    <label for="query" class="label">Query</label>
+    <textarea id="query" name="query" class="mono" rows="12" spellcheck="false">{{ query }}</textarea>
+    <div class="form-actions start">
+      <button type="submit" class="button button-primary">{{ icon("search", 18) }} Run query</button>
+      <a class="button" href="{{ url_for('sparql') }}">Reset</a>
+    </div>
+    <p class="muted small">Read-only: SELECT, ASK, CONSTRUCT and DESCRIBE. The first {{ max_rows }} rows are shown.</p>
+  </form>
+
+  <aside class="card sparql-help">
+    <h2>Examples</h2>
+    <ul class="example-list">
+      {% for title, q in examples %}<li><a href="{{ url_for('sparql', query=q) }}">{{ title }}</a></li>{% endfor %}
+    </ul>
+    <h2>Prefixes</h2>
+    <p class="muted small">Already defined; use them without PREFIX lines.</p>
+    <dl class="prefix-list">
+      {% for p, ns in prefixes.items() %}<dt>{{ p }}:</dt><dd><code>{{ ns }}</code></dd>{% endfor %}
+    </dl>
+  </aside>
+</div>
+
+{% if result %}
+<section class="sparql-results" aria-labelledby="results-heading">
+  {% if result.error %}
+  <div class="banner banner-error" role="alert">{{ icon("alert-triangle") }}<div><strong>The query didn't run.</strong> {{ result.error }}</div></div>
+  {% elif result.kind == "ask" %}
+  <h2 id="results-heading">Answer</h2>
+  <p class="kpi-note">{{ icon("circle-check" if result.answer else "x", 18) }} {{ "Yes" if result.answer else "No" }}</p>
+  {% elif result.kind == "select" %}
+  <h2 id="results-heading">{{ result.total }} result{{ "" if result.total == 1 else "s" }}{% if result.total > result.rows|length %} <span class="muted small">(first {{ result.rows|length }} shown)</span>{% endif %}</h2>
+  {% if result.rows %}
+  <div class="table-scroll card flush">
+    <table class="data sparql-table">
+      <thead><tr>{% for v in result.variables %}<th>?{{ v }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in result.rows %}
+        <tr>{% for c in row %}<td>
+          {%- if c.kind == "uri" and c.href -%}<a href="{{ c.href }}"{% if c.external %} rel="noopener" target="_blank"{% endif %}><code>{{ c.text }}</code></a>
+          {%- elif c.kind == "uri" -%}<code>{{ c.text }}</code>
+          {%- elif c.kind == "empty" -%}<span class="muted">–</span>
+          {%- else -%}{{ c.text }}{% if c.lang %} <span class="muted small">@{{ c.lang }}</span>{% endif %}{%- endif -%}
+        </td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No results.</p>
+  {% endif %}
+  {% else %}
+  <h2 id="results-heading">Result graph</h2>
+  <pre class="card sparql-turtle"><code>{{ result.turtle }}</code></pre>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

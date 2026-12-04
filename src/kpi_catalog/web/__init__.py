@@ -7,8 +7,8 @@ from flask import Flask, render_template, request
 
 from kpi_catalog import db
 from kpi_catalog.auth import require
-from kpi_catalog.web import (account, catalog, curation, downloads, editor, governance, home, kpis, review, tags,
-                             vocab_manage, vocabulary)
+from kpi_catalog.web import (account, catalog, curation, downloads, editor, governance, home, kpis, review, sparql,
+                             tags, vocab_manage, vocabulary)
 
 # The PRD §10 site map: (endpoint, URL rule, page title, what the page will do).
 # Pages without an entry in VIEWS are placeholders. Database access: db.get_db().
@@ -24,6 +24,7 @@ PAGES = [
     ("review", "/review", "Review queue", "Definitions awaiting review in the reviewer's divisions."),
     ("review_detail", "/review/<definition_id>", "Review definition", "One submitted definition: approve, request changes or reject."),
     ("vocabulary", "/vocabulary", "Vocabulary", "SKOS concept schemes."),
+    ("sparql", "/sparql", "SPARQL", "Query the vocabulary with SPARQL."),
     ("vocab_manage", "/vocabulary/manage", "Manage vocabulary", "Edit Category and Business line concepts, synonyms and relations."),
     ("concept", "/vocabulary/<concept_id>", "Concept", "Broader, narrower and related concepts; tagged definitions."),
     ("curate_tags", "/curate/tags", "Validate auto tags", 'Accept or reject "auto" (ML) tags.'),
@@ -36,7 +37,7 @@ PAGES = [
 # Top-bar section each page belongs to; the matching link is underlined.
 NAV_SECTION = {
     "home": "home",
-    "browse": "catalog", "kpi": "catalog", "compare": "catalog", "definition": "catalog",
+    "browse": "catalog", "sparql": "catalog", "kpi": "catalog", "compare": "catalog", "definition": "catalog",
     "new_definition": "catalog", "edit_definition": "catalog", "my_definitions": "catalog",
     "review": "catalog", "review_detail": "catalog", "curate_tags": "catalog", "curate_community_tags": "catalog",
     "vocabulary": "vocabulary", "concept": "vocabulary", "vocab_manage": "vocabulary",
@@ -59,6 +60,7 @@ VIEWS = {
     "governance_flags": governance.dashboard,
     "vocabulary": vocabulary.index,
     "concept": vocabulary.concept_page,
+    "sparql": sparql.sparql_page,
     "vocab_manage": vocab_manage.manage,
     "downloads": downloads.index,
 }

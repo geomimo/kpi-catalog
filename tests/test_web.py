@@ -18,6 +18,7 @@ SITE_MAP = [
     "/vocabulary",
     "/vocabulary/Revenue",
     "/vocabulary/manage",
+    "/sparql",
     "/curate/tags",
     "/curate/community-tags",
     "/governance/flags",

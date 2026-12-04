@@ -160,6 +160,8 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - The PRD shows `approved → deprecated (superseded_by_id)`, but no task builds it. First settle §14 Q7. Done when: either a Curator can submit a new version of an approved definition, and approving it deprecates the old one and moves its dashboard links, lineage and community tags to the new one (the same rule as `test_nothing_links_to_a_superseded_definition`); or Q7 decides versioning stays seed-only and this task is dropped.
 - [x] **W21 · Vocabulary management** · Liam · by 12 Dec · F19, §5, §10 · needs W9 · *done 22 Nov: `/vocabulary/manage` (Categories, Relationships, Synonyms, Details), app edits in `vocab_concepts` / `vocab_label_edits`, `skos.effective_vocab` used by every reader*
   - Done when: Katerina can add a synonym and a new theme that then appear in the vocabulary browser and the tag picker, seed and tagged concepts can't be deleted, broader-term cycles are refused, and the TTL file is never changed.
+- [x] **W22 · SPARQL query page** · Liam · by 12 Dec · F20, §10 · needs V6 · *done 4 Dec: `/sparql`, linked from `/kpis`; read-only, SERVICE refused, example queries (`tests/test_sparql.py`)*
+  - New request (4 Dec). Done when: anyone can run a SPARQL query over the vocabulary from a page linked between the search bar and the filters, and see the results as a table; updates and federated queries are refused.
 - [ ] **R6 · Vocabulary section** · Liam + George · by 12 Dec · §5 · needs V5
   - Includes "What SKOS can't express" with the ATOPU example and why OWL was dropped (P5; reasons in §5).
 - [ ] **R7 · ML section** · Liam + George · draft by 12 Dec, final numbers by 17 Dec · §6 · needs M5, M9

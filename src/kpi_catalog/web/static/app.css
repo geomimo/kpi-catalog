@@ -767,3 +767,25 @@ a.az-letter:hover { background: var(--accent-soft-strong); color: var(--accent-s
 .cloud-tag { color: var(--accent-strong); text-decoration: none; font-weight: 600; }
 .cloud-tag:hover { text-decoration: underline; }
 .cloud-tag.is-current { background: var(--accent-soft-strong); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
+
+/* SPARQL page (W22) */
+.sparql-link { margin: calc(-1 * var(--space-4)) 0 var(--space-4); }
+.sparql-link a { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; color: var(--accent-strong); text-decoration: none; }
+.sparql-link a:hover { text-decoration: underline; }
+.sparql-link .icon { color: var(--accent); }
+.sparql-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; margin-bottom: var(--space-5); }
+@media (max-width: 50rem) { .sparql-layout { grid-template-columns: minmax(0, 1fr); } }
+.sparql-form { display: grid; gap: var(--space-2); }
+.sparql-form textarea { min-height: 14rem; font-size: 0.9rem; line-height: 1.45; }
+.sparql-help h2 { font-size: 1rem; margin-top: var(--space-3); }
+.sparql-help h2:first-child { margin-top: 0; }
+.example-list { margin: 0; padding-left: var(--space-4); display: grid; gap: var(--space-1); font-size: 0.92rem; }
+.prefix-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-2); margin: 0; font-size: 0.8rem; }
+.prefix-list dt { font-weight: 700; }
+.prefix-list dd { margin: 0; overflow-wrap: anywhere; }
+.sparql-results h2 { font-size: 1.1rem; }
+.sparql-table td { overflow-wrap: anywhere; }
+.sparql-table a { text-decoration: none; }
+.sparql-table a:hover code { text-decoration: underline; }
+.sparql-turtle { margin: 0; max-height: 32rem; overflow: auto; font-size: 0.85rem; white-space: pre-wrap; }
+.sparql-turtle code { background: none; padding: 0; }
