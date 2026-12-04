@@ -64,18 +64,14 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - App factory in `src/kpi_catalog/web/`, base layout with navbar, small classless CSS, a placeholder for every page in the site map. Done when: `uv run flask --app kpi_catalog.web run --debug` serves every route.
 - [x] **W2 · Database loader (`db.py`)** · by 15 Nov · §4, §11 · needs D3 · *done 11 Nov: `flask init-db`, FTS5 table `definitions_fts`, `tests/test_db.py`*
   - Creates `instance/catalog.sqlite` from `schema.sql`, loads `data/seed/*.csv`, builds the FTS5 index. Use the generated seed in `data/seed/`. Done when: it loads the real seed with foreign keys enforced.
-- [x] **W3 · "Log in as" and permission checks** · by 19 Nov · F1, §4.1, §4.5, §10 · needs W2 · *done 15 Nov: three personas (Anna added 1 Dec for UC6), role-based menus, `tests/test_auth_editor.py` covers all 40 cells*
-  - Switcher with the three personas (Emma, Katerina, Noah); one check function (user, permission, division); the visibility rule for unpublished definitions. Done when: pytest covers every cell of the §10 capability table.
+- [x] **W3 · "Log in as" and permission checks** · by 19 Nov · F1, §4.1, §4.5, §10 · needs W2 · *done 15 Nov: three personas (Anna added 1 Dec for UC6, Dimitris (Reviewer) 3 Dec), role-based menus, `tests/test_auth_editor.py` covers all 40 cells*
+  - Switcher with the three personas (Emma, Katerina, Noah); one check function (user, permission, division); the visibility rule for unpublished definitions. Done when: pytest covers every cell of the §10.1 role matrix.
 - [x] **R1 · Mid-term description** · draft by 16 Nov, submit 19 Nov · §13 mid-term checklist
   - Inputs from George (dataset, vocabulary, ML status) and Ioanna (personas, site map). Done when: all six checklist questions are answered and the whole team has read it.
 
 ### Ioanna
 - [x] **U1 · Personas** · by 10 Nov · §7
   - Emma, Katerina and Noah in report-ready form (they/them). Done when: §7 reflects any changes and R1 can use them.
-- [ ] **U2 · User journeys UC1–UC9** · by 12 Nov · §8 · *(in progress): Ioanna's nine journeys are in since 1 Dec and replace the old UC1–UC4; seed data filled in (D10); the issues in §14 Q9 are open*
-  - In `docs/user-journeys.md`. Done when: each step names the page, the action, what the user sees and the seed data it needs (George adds any missing data in D10).
-- [ ] **U3 · Site-map figure** · by 15 Nov · §10
-  - Done when: an image of the §10 site map (pages and who can open them) is ready for R1 and the report.
 - [x] **U4 · Wireframes: reading pages** · by 19 Nov · F1–F8, §10
   - Navbar with the log-in-as switcher; home; browse and search (facets, community-tag filter, A–Z, tag cloud); KPI page (definitions by division, official vs community tag chips, the "auto" marker, divergence, lineage and used-in panels); vocabulary and concept pages. Exported to `docs/wireframes/`. Done when: Liam has reviewed them before starting W4.
 
@@ -96,7 +92,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: every Business line's `skos:closeMatch` and `skos:notation` has been checked against NAICS 2022, with the source cited.
 - [x] **V4 · Vocabulary v1** · by 27 Nov · §5 · needs V3 · *done 16 Nov: `vocab/glossary.py`; 8 divisions, 59 glossary concepts (3 KPIs have only drafts); altLabels from every non-draft definition; `label_index()` for W5; export to a file is V6*
   - Generate the Division and KPI Glossary schemes from the database (altLabels from `display_name`, `dct:subject`, lineage properties), plus an altLabel lookup for search expansion (W5). Done when: rdflib parses the combined vocabulary and "Stock Turnover Rate" resolves to Inventory Turnover.
-- [x] **M4 · Unit check (T3)** · by 1 Dec · F9, §6 · needs M2, V3 · *done 15 Nov: neighbour vote (5 nearest definitions, ≥ 80%); Operating Expenses flagged at 100%; the 3 other flags reviewed and logged as C10*
+- [x] **M4 · Unit check (T3)** · by 1 Dec · F9, §6 · needs M2, V3 · *done 15 Nov: neighbour vote (5 nearest definitions, ≥ 80%); Operating Expenses flagged at 100%; the 3 other flags reviewed and logged as C10. Dropped 3 Dec (George): code, flags and the seeded error removed (PRD §6)*
   - Done when: *Operating Expenses* gets a `unit_mismatch` flag, and every other mismatch has been reviewed and logged in the quality log.
 - [x] **V5 · Validate the vocabulary** · by 3 Dec · §5 · needs V4 · *done 1 Dec: Skosify: no errors, one explained warning (`reports/vocab_validation.md`, `tests/test_skosify.py`); SKOS Play trees of KPI Category and KPI Glossary in `reports/figures/`*
   - Done when: Skosify or SKOS Play reports no errors (any remaining warnings are explained), and its visualizations are saved as report figures.
@@ -110,7 +106,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: the ACM two-column Overleaf project has every section the assignment requires, with a page budget per section (5–6 pages in total).
 - [x] **W4 · Browse with facets** · by 27 Nov · F2 · needs W3, V3, M2, U4 · *done 2 Dec: `/kpis` with every facet, counts, A–Z and the community-tag filter; UC1's browse steps tried by Liam on the built site*
   - Division, Category (two levels), Business line, Measure Type, Metric Type, Grain, Status; a separate community-tag filter; A–Z index. Done when: UC1's browse steps work as described in U2.
-- [x] **W5 · Search** · by 1 Dec · F3 · needs W4, V4 · *done 22 Nov: FTS5 + expansion through the vocabulary's labels; "stock turnover" finds Inventory Turnover via a synonym (`tests/test_browse.py`)*
+- [x] **W5 · Search** · by 1 Dec · F3 · needs W4, V4 · *done 22 Nov: FTS5 + expansion through the vocabulary's labels; "stock turnover" finds Inventory Turnover via a synonym (`tests/test_browse.py`); 3 Dec: rejected tags, renamed concepts, short words and the match reasons fixed*
   - FTS5 over KPI names, labels, definition text and both kinds of tag, with altLabel expansion; each result says why it matched. Done when: "stock turnover" finds Inventory Turnover and the result says it matched an altLabel.
 - [ ] **W6 · KPI page** · by 1 Dec · F4 · needs W3, V3, M2, U4 · *(in progress): concept page (overview, definitions, dependencies, related KPIs) and definition page built from Ioanna's wireframes on 15 Nov; official-tag chips grouped by facet with "auto" work but are only tested with hand-inserted tags until V3/M2; visibility is Observer-only until W3; 2 Dec: Related KPIs tab shows only non-formula links (subset, related), one row per KPI*
   - Done when: definitions are grouped by division with every field, official tags show as chips grouped by facet (ML ones marked "auto", with the confidence on hover), and community tags sit in their own row with counts.
@@ -118,7 +114,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: ATOPU shows that Finance's version divides Finance turnover by Product active users, and the Finance Weekly Flash Report appears under "used in".
 - [ ] **W8 · Divergence panel** · by 3 Dec · F5 · needs W6 · *(in progress): banner "Divisions define this KPI differently" from open `definitions_diverge` flags and the compare page are built; since M7 (1 Dec) the built database has flags and Turnover shows the warning; "similar KPIs" missing*
   - Use a few hand-inserted `similarity_flags` rows until M7 lands. Done when: Turnover shows a "definitions diverge" warning.
-- [x] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4 · *done 22 Nov: `/vocabulary` tree, concept pages, search; all six schemes, the KPI Glossary from V4*
+- [x] **W9 · Vocabulary browser** · by 3 Dec · F8 · needs V4 · *done 22 Nov: `/vocabulary` tree, concept pages, search; all six schemes, the KPI Glossary from V4; 3 Dec: Measure Type, Metric Type and Division concept pages list their definitions by field value*
   - Done when: `/vocabulary` lists the schemes, and each concept page shows its definition, broader, narrower and related concepts, and the definitions tagged with it.
 - [ ] **W10 · Home page** · by 3 Dec · §10 · needs W4, W5 · *(in progress): top bar, search box (GET to `/kpis`), "Browse by Category" tiles and "Recently Viewed" built from Ioanna's wireframe on 15 Nov; search results (W5) and "KPIs of <your divisions>" (W3) still missing; the tiles can switch to the SKOS categories now that `kpi-catalog build` tags every live definition (16 Nov); 22 Nov: the search box and category tiles lead to real results (W4, W5); "KPIs of your divisions" still missing*
   - Done when: it shows search, "KPIs of <your divisions>" for the logged-in user, and facet entry points.
@@ -158,8 +154,8 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: a Curator (own division) or the Admin (all divisions) can accept, change or reject "auto" tags, lowest confidence first, and rejected tags are hidden.
 - [ ] **W16 · Community-tag promotion and TTL export button** · by 12 Dec · F15 · needs W14, V6 · cut #4
   - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it, and the export contains the new label. Write the altLabel as a `vocab_label_edits` row on the concept (`kpi:` or `kv:`); the button serves `vocab/export.turtle(con)`.
-- [x] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2 · *done 2 Dec: every resolve option tried by Liam on the real M7 and unit-check flags (keep both, related, merged, not a duplicate, Operating Expenses unit fixed)*
-  - Done when: Noah can merge, relate, dismiss or mark each flag fixed, including fixing the *Operating Expenses* unit.
+- [x] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2 · *done 2 Dec: every resolve option tried by Liam on the real M7 flags (keep both, related, merged as synonym, not a duplicate); the unit inconsistencies tab went with T3 (3 Dec)*
+  - Done when: Noah can merge, relate or dismiss each flag.
 - [ ] **W20 · Supersede a definition in the app** · Liam · by 12 Dec · F7, §4.5, §14 Q7 · needs W11, W13 · cut #5
   - The PRD shows `approved → deprecated (superseded_by_id)`, but no task builds it. First settle §14 Q7. Done when: either a Curator can submit a new version of an approved definition, and approving it deprecates the old one and moves its dashboard links, lineage and community tags to the new one (the same rule as `test_nothing_links_to_a_superseded_definition`); or Q7 decides versioning stays seed-only and this task is dropped.
 - [x] **W21 · Vocabulary management** · Liam · by 12 Dec · F19, §5, §10 · needs W9 · *done 22 Nov: `/vocabulary/manage` (Categories, Relationships, Synonyms, Details), app edits in `vocab_concepts` / `vocab_label_edits`, `skos.effective_vocab` used by every reader*
@@ -170,6 +166,10 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Method, results against the baselines, and how ML improves the organization.
 
 ### Ioanna
+- [ ] **U2 · User journeys UC1–UC9** · by 12 Nov · §8 · *(in progress): Ioanna's nine journeys are in since 1 Dec and replace the old UC1–UC4; seed data filled in (D10); the issues in §14 Q9 are open*
+  - In `docs/user-journeys.md`. Done when: each step names the page, the action, what the user sees and the seed data it needs (George adds any missing data in D10).
+- [ ] **U3 · Site-map figure** · by 15 Nov · §10
+  - Done when: an image of the §10 site map (pages and who can open them) is ready for R1 and the report.
 - [ ] **U6 · Walk through UC1–UC3 and UC5 on the built site** · by 5 Dec · §8 · needs W4–W10
   - Done when: every journey step has been tried as Emma, and the gaps are listed for Liam (as new W tasks or under W19).
 

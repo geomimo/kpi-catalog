@@ -9,9 +9,9 @@ Start with **`definitions_annotated.csv`**: one row per definition. The other fi
 2. `uv run kpi-catalog build` loads it, tags every definition except the one deprecated definition with a theme and a business line (sentence embeddings, `all-MiniLM-L6-v2`), checks the units and flags similar definitions.
 3. `uv run kpi-catalog annotate` writes this folder.
 
-**No person has checked these tags yet:** all 215 ML tags have status `auto`, and all 26 flags are open. On the website, curators accept or reject tags and the Admin resolves flags; those decisions would appear here if the export ran on that database. Against hand-made gold labels, the theme is right for 85.0% of 40 definitions, and the business line agrees with the label derived from the source's `domain` for 48.1% of 81 (`reports/ml_eval.md`). Use the confidence column, and treat business lines with care.
+**No person has checked these tags yet:** all 215 ML tags have status `auto`, and all 22 flags are open. On the website, curators accept or reject tags and the Admin resolves flags; those decisions would appear here if the export ran on that database. Against hand-made gold labels, the theme is right for 85.0% of 40 definitions, and the business line agrees with the label derived from the source's `domain` for 48.1% of 81 (`reports/ml_eval.md`). Use the confidence column, and treat business lines with care.
 
-The seed contains errors on purpose (for example *Operating Expenses*, DEF-0007, recorded in `score`). They are kept, because finding them is part of the project (`data/quality_log.md`).
+The seed contains cases on purpose (for example the synonym pair *Product Revenue* and *Total Product Sales*). They are kept, because finding them is part of the project (`data/quality_log.md`).
 
 ## `definitions_annotated.csv`
 
@@ -33,7 +33,7 @@ The seed contains errors on purpose (for example *Operating Expenses*, DEF-0007,
 Several values in one cell are separated by ` | `, in the same order in every column of that tag. One definition (DEF-0023) has two themes. The deprecated definition (DEF-0025) has no theme or business line.
 
 ## The tables
-Same files and columns as `data/seed/`, described in `schema.sql`. Only `tags.csv` (25 official tags added) and `definition_tags.csv` (215 ML tags added, including rejected ones once a curator rejects any) differ from the seed. `similarity_flags.csv` is new: 11 possible synonyms, 11 diverging definitions, 4 unit mismatches. `excluded.csv` lists the source rows we left out and why.
+Same files and columns as `data/seed/`, described in `schema.sql`. Only `tags.csv` (25 official tags added) and `definition_tags.csv` (215 ML tags added, including rejected ones once a curator rejects any) differ from the seed. `similarity_flags.csv` is new: 11 possible synonyms and 11 diverging definitions. `excluded.csv` lists the source rows we left out and why.
 
 A rebuild gives the same files, except for the build time in `tags.created_at` and `definition_tags.tagged_at` of the added rows.
 

@@ -42,7 +42,7 @@ permissions:
   - {permission_id: PRM-02, code: definition.view_unpublished, description: "See drafts, in-review and rejected definitions of the division", roles: [contributor, curator, reviewer]}
   - {permission_id: PRM-03, code: definition.view_unpublished_all, description: "See unpublished definitions of every division", roles: [admin]}
   - {permission_id: PRM-04, code: definition.propose, description: "Create drafts and submit them for review", roles: [contributor, curator, admin]}
-  - {permission_id: PRM-05, code: definition.edit, description: "Edit approved definitions", roles: [curator, admin]}
+  - {permission_id: PRM-05, code: definition.edit, description: "Edit other users' drafts", roles: [curator, admin]}
   - {permission_id: PRM-06, code: definition.deprecate, description: "Deprecate approved definitions", roles: [curator, admin]}
   - {permission_id: PRM-07, code: definition.approve, description: "Approve, reject or request changes", roles: [reviewer, admin]}
   - {permission_id: PRM-08, code: tag.manage, description: "Validate ML tags and promote community tags", roles: [curator, admin]}
@@ -154,8 +154,8 @@ definition_fixtures:
   - {definition_id: DEF-0087, status: in_review, owner: USR-009}                                 # Stock Turnover Rate
   - {definition_id: DEF-0090, status: in_review, owner: USR-009, changes_requested_before: true} # Net Promoter Score (NPS)
   - {definition_id: DEF-0210, status: in_review, owner: USR-007}                                 # Median Revenue (dbt)
-  # UC8: the seeded unit error is published, so the unit check has something to catch
-  - {definition_id: DEF-0007, status: approved}    # Operating Expenses, unit = score on purpose
+  # Operating Expenses is published (it held the seeded unit error until 3 Dec; kept so the random fill stays the same)
+  - {definition_id: DEF-0007, status: approved}    # Operating Expenses
   # UC8: the synonym pair and the false friend are published
   - {definition_id: DEF-0006, status: approved}    # Product Revenue
   - {definition_id: DEF-0080, status: approved}    # Total Product Sales

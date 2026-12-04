@@ -27,7 +27,7 @@ PAGES = [
     ("concept", "/vocabulary/<concept_id>", "Concept", "Broader, narrower and related concepts; tagged definitions."),
     ("curate_tags", "/curate/tags", "Validate auto tags", 'Accept or reject "auto" (ML) tags.'),
     ("curate_community_tags", "/curate/community-tags", "Community tags", "Community tags by frequency: merge or promote into the vocabulary."),
-    ("governance_flags", "/governance/flags", "Governance flags", "Synonyms, divergences, unit mismatches; TTL export."),
+    ("governance_flags", "/governance/flags", "Governance flags", "Synonyms, divergences; TTL export."),
     ("downloads", "/downloads", "Downloads", "SKOS vocabulary (Turtle) and the annotated dataset."),
     ("about", "/about", "About", "Problem, personas, use cases, methodology."),
 ]

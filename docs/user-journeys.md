@@ -161,7 +161,7 @@ Each journey follows one persona through the site, step by step. Liam builds the
 | # | Page | Action | What the user sees | Seed data |
 |---|---|---|---|---|
 | 1 | Homepage | Logs in as an Administrator | Navigation options available to their role. | USR-053 |
-| 2 | Governance Dashboard | Clicks Governance. | Conflicts, Duplicates, Inconsistencies, and Tags tabs. | USR-053 |
+| 2 | Governance Dashboard | Clicks Governance. | Conflicts, Duplicates, and Tags tabs. | USR-053 |
 | 3 | Governance Dashboard | Reviews KPI conflicts. | List of conflicting KPI definitions. | KPI-0058 (Turnover) |
 | 4 | Resolve Conflict | Selects Turnover. | Finance and Commercial definitions with their differences. | DEF-0301, DEF-0302 |
 | 5 | Resolve Conflict | Chooses a resolution. | Options to keep both definitions or merge them. | Turnover conflict |

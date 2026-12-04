@@ -16,7 +16,7 @@ from rdflib import URIRef
 from rdflib.namespace import SKOS
 
 from kpi_catalog.auth import current_user, require
-from kpi_catalog.db import get_db
+from kpi_catalog.db import get_db, refresh_search_index
 from kpi_catalog.vocab import browse, skos
 from kpi_catalog.web.editor import _next_id, _now
 from kpi_catalog.web.vocabulary import effective, graph, vocab_path
@@ -143,8 +143,10 @@ def record(con, user, concept: str, kind: str, action: str, value: str, now: str
 
 
 def resync_tags(con, now: str) -> None:
-    """Official tags follow the effective vocabulary (new concepts get one, renamed ones get the new label)."""
+    """Official tags follow the effective vocabulary (new concepts get one, renamed ones get the new label), and so
+    does search: the index holds the tag labels (W5)."""
     skos.sync_official_tags(con, skos.effective_vocab(con, vocab_path()), now)
+    refresh_search_index(con)
 
 
 def validate_concept(g, form: dict, uri=None, scheme=None) -> tuple[dict, dict]:

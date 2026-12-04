@@ -102,9 +102,3 @@ def test_rerun_keeps_resolved_flags_and_does_not_raise_them_again(con):
     assert similarity.flag_similar(con, ids, np.array([[1.0, 0.0], *pair(0.80)[1:], *pair(0.90)[1:]])) == []
     assert stored(con) == [("possible_synonym", PRODUCT_REVENUE, "DEF-0059", "related")]
 
-
-def test_unit_flags_are_left_alone(con):
-    con.execute("INSERT INTO similarity_flags (flag_id, type, a_definition_id, score, status)"
-                " VALUES ('FLAG-UNIT-DEF-0007', 'unit_mismatch', 'DEF-0007', 1.0, 'open')")
-    similarity.flag_similar(con, [PRODUCT_REVENUE, TOTAL_SALES], pair(0.1))
-    assert stored(con) == [("unit_mismatch", "DEF-0007", None, "open")]

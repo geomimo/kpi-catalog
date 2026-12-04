@@ -81,11 +81,10 @@ def flag_similar(con: sqlite3.Connection, ids: Sequence[str], vectors: np.ndarra
     cur.row_factory = sqlite3.Row
     defs = {r["definition_id"]: r for r in cur.execute("SELECT definition_id, kpi_id, division_id FROM definitions")}
     resolved = {_group(r["type"], defs[r["a_definition_id"]], defs[r["b_definition_id"]]) for r in cur.execute(
-        "SELECT type, a_definition_id, b_definition_id FROM similarity_flags"
-        " WHERE type <> 'unit_mismatch' AND status <> 'open'")}
+        "SELECT type, a_definition_id, b_definition_id FROM similarity_flags WHERE status <> 'open'")}
     found = [f for f in find_flags(con, ids, vectors, tau_high, tau_low)
              if _group(f["type"], defs[f["a"]], defs[f["b"]]) not in resolved]
-    con.execute("DELETE FROM similarity_flags WHERE type <> 'unit_mismatch' AND status = 'open'")
+    con.execute("DELETE FROM similarity_flags WHERE status = 'open'")
     con.executemany("INSERT INTO similarity_flags (flag_id, type, a_definition_id, b_definition_id, score, status,"
                     " resolved_by, resolved_at) VALUES (?, ?, ?, ?, ?, 'open', NULL, NULL)",
                     [(flag_id(f["type"], f["a"], f["b"]), f["type"], f["a"], f["b"], f["score"]) for f in found])

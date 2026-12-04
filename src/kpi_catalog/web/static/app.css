@@ -583,8 +583,6 @@ td.actions form { display: inline; }
 fieldset { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 legend { padding: 0 var(--space-1); font-weight: 600; font-size: 0.9rem; }
 .resolve-form label.check { margin: var(--space-1) 0; }
-.resolve-form label.indent { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2) 1.6rem; font-weight: 400; font-size: 0.9rem; }
-.resolve-form label.indent select { width: auto; height: 2.2rem; }
 
 /* Tags in the validation queue */
 .chip-accepted { background: var(--ok-bg); color: var(--ok-fg); }
@@ -595,7 +593,6 @@ legend { padding: 0 var(--space-1); font-weight: 600; font-size: 0.9rem; }
 
 /* Flag status chips */
 .flag-open { background: var(--warn-bg); color: var(--warn-fg); }
-.flag-fixed { background: var(--ok-bg); color: var(--ok-fg); }
 .flag-merged, .flag-related { background: var(--accent-soft); color: var(--accent-strong); }
 .flag-dismissed { background: var(--neutral-bg); color: var(--neutral-fg); }
 
@@ -729,3 +726,10 @@ a.az-letter:hover { background: var(--accent-soft-strong); color: var(--accent-s
 .az-letter.is-empty { background: none; color: var(--border); }
 .browse-table td .chips { gap: var(--space-1); }
 .browse-table .kpi-cell { white-space: normal; }
+/* "Why it matched": one line per reason, with an icon; matched synonyms listed under it, the query term marked. */
+.match-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; min-width: 12rem; }
+.match-list li { display: flex; gap: var(--space-1); align-items: flex-start; line-height: 1.35; }
+.match-list > li > .icon { flex: none; color: var(--accent); margin-top: 0.05rem; }
+.match-list .chip { font-size: 0.75rem; padding: 0 0.5rem; }
+.match-via { display: flex; flex-wrap: wrap; gap: 0 0.5rem; margin-top: 0.1rem; color: var(--muted); }
+.match-list mark { padding: 0; border-radius: 2px; font-size: inherit; font-weight: 600; }

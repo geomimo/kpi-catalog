@@ -3,7 +3,7 @@
 # Hand-authored part of the Konfusio KPI vocabulary: four SKOS concept schemes.
 #   - Category       Balanced Scorecard perspectives (top) -> themes (narrower). ML target T1; facet.
 #   - Business line  Konfusio's lines of business, linked to NAICS 2022. ML target T2; facet.
-#   - Measure Type   What kind of number a definition gives; maps from `definitions.unit`. Facet; ML unit check T3.
+#   - Measure Type   What kind of number a definition gives; maps from `definitions.unit`. Facet.
 #   - Metric Type    dbt Semantic Layer metric types; maps from `definitions.metric_type`. Facet.
 # The Division and KPI Glossary schemes are generated from the database (task V4, kpi_catalog.vocab.glossary).
 #
@@ -337,7 +337,7 @@ kv:GroupWide a skos:Concept ;
 # 3. Measure Type: what kind of number a definition gives
 # =========================================================================================================
 # Derived from definitions.unit through the notations (every unit code in schema.sql maps to exactly one
-# concept). The ML unit check (T3) predicts the measure type from the text alone and flags a disagreement.
+# concept).
 
 kv:MeasureTypeScheme a skos:ConceptScheme ;
     dct:title "Measure Type"@en ;

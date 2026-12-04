@@ -133,6 +133,45 @@ def test_tagged_kpis_respect_visibility(site):
     assert 'href="/vocabulary/Revenue"' in site.get("/kpis/turnover")
 
 
+def _concept_with_notation(g, scheme, datatype, value):
+    return next(c for c in g.subjects(SKOS.inScheme, scheme)
+                for n in g.objects(c, SKOS.notation) if n.datatype == datatype and str(n) == value)
+
+
+@pytest.mark.parametrize("kind", ["measure type", "metric type", "division"])
+def test_field_schemes_list_definitions_by_value(site, kind):
+    """Measure Type, Metric Type and Division are fields, not tags: their concept pages list the definitions
+    whose unit, metric type or division matches one of the concept's notations, visibility applied."""
+    from kpi_catalog.vocab import glossary
+
+    g = ttl()
+    divisions = {d["division_id"]: d for d in rows("divisions")}
+    if kind == "measure type":
+        concept = _concept_with_notation(g, skos.KV.MeasureTypeScheme, skos.KV.UnitCode, "count")
+        codes = {str(n) for n in g.objects(concept, SKOS.notation) if n.datatype == skos.KV.UnitCode}
+        expected = {i for i, d in DEFS.items() if d["unit"] in codes}
+    elif kind == "metric type":
+        concept = _concept_with_notation(g, skos.KV.MetricTypeScheme, skos.KV.MetricTypeCode, "ratio")
+        expected = {i for i, d in DEFS.items() if d["metric_type"] == "ratio"}
+    else:
+        division = divisions[COM]
+        concept = glossary.division_concept(division["name"])
+        expected = {i for i, d in DEFS.items() if d["division_id"] == COM}
+    public = {i for i in expected if DEFS[i]["status"] in ("approved", "deprecated")}
+    assert public and public != expected  # the seed has both, so visibility is tested
+
+    site.login(None)
+    page = site.get(f"/vocabulary/{skos.local(concept)}")
+    assert f"KPIs with this {kind}" in page
+    tagged = re.search(r'<ul class="tagged-list">.*?</ul>', page, re.S).group(0)
+    assert set(re.findall(r"/definitions/(DEF-\d+)", tagged)) == public
+    assert 'class="auto"' not in tagged
+
+    site.login(NOAH)
+    tagged = re.search(r'<ul class="tagged-list">.*?</ul>', site.get(f"/vocabulary/{skos.local(concept)}"), re.S).group(0)
+    assert set(re.findall(r"/definitions/(DEF-\d+)", tagged)) == expected
+
+
 def test_unknown_concept_is_404(site):
     site.get("/vocabulary/NoSuchConcept", status=404)
 

@@ -20,7 +20,8 @@ from kpigen.validate import SeedError, fill_from_seed
 INSTANCE = ROOT / "instance"
 DATABASE = INSTANCE / "catalog.sqlite"
 
-__all__ = ["DATABASE", "INSTANCE", "SeedError", "build", "build_search_index", "connect", "get_db", "index_definition", "init_app"]
+__all__ = ["DATABASE", "INSTANCE", "SeedError", "build", "build_search_index", "connect", "get_db", "index_definition",
+           "init_app", "refresh_search_index"]
 
 
 def connect(path: Path) -> sqlite3.Connection:
@@ -62,7 +63,7 @@ def build(db_path: Path = DATABASE, seed_dir: Path = SEED, schema: Path = SCHEMA
 
 def build_search_index(con: sqlite3.Connection) -> None:
     """(Re)build the FTS5 table definitions_fts: one row per definition with its KPI name, display name,
-    definition text and the labels of all its tags (official and community).
+    definition text and the labels of its tags (official and community; not the rejected ones, which are hidden).
 
     Safe to re-run whenever tags change (the ML batch, `tagger.run`, re-runs it after tagging). Every definition is
     indexed; the visibility rule (PRD §4.5) is applied when querying, by joining back to definitions.
@@ -83,9 +84,16 @@ _FTS_INSERT = """
     SELECT d.definition_id, k.name, d.display_name, d.definition_text,
            (SELECT group_concat(t.label, ' ; ')
               FROM definition_tags dt JOIN tags t ON t.tag_id = dt.tag_id
-             WHERE dt.definition_id = d.definition_id)
+             WHERE dt.definition_id = d.definition_id AND (dt.status IS NULL OR dt.status <> 'rejected'))
       FROM definitions d JOIN kpis k ON k.kpi_id = d.kpi_id
 """
+
+
+def refresh_search_index(con: sqlite3.Connection) -> None:
+    """Refresh every row of definitions_fts (after tag labels change, e.g. a concept renamed in Vocabulary
+    Management). Runs in the caller's transaction."""
+    con.execute("DELETE FROM definitions_fts")
+    con.execute(_FTS_INSERT)
 
 
 def index_definition(con: sqlite3.Connection, definition_id: str) -> None:

@@ -34,13 +34,20 @@ def result_ids(page):
     return re.findall(r'<a class="kpi-cell" href="/definitions/(DEF-\d+)"', body.group(0)) if body else []
 
 
-def reasons(page):
-    """Definition ID → its "why it matched" cell."""
+def reason_cells(page):
+    """Definition ID → the HTML of its "why it matched" cell."""
     out = {}
     for row in re.findall(r"<tr>.*?</tr>", re.search(r"<tbody>.*?</tbody>", page, re.S).group(0), re.S):
         def_id = re.search(r'href="/definitions/(DEF-\d+)"', row).group(1)
-        out[def_id] = re.findall(r'<td class="small" title="([^"]*)">', row)[0]  # the full list
+        out[def_id] = re.search(r'<ul class="match-list">(.*?)</ul>', row, re.S).group(1)
     return out
+
+
+def reasons(page):
+    """Definition ID → its reasons as the visitor reads them, one line each."""
+    return {i: [" ".join(re.sub(r"<[^>]+>", " ", li).split()).replace("“ ", "“").replace(" ”", "”")
+                for li in re.findall(r"<li>(.*?)</li>", cell, re.S)]
+            for i, cell in reason_cells(page).items()}
 
 
 def html(client, path):
@@ -61,6 +68,12 @@ def tag(path, definition_id, tag_id):
     with con:
         con.execute("INSERT INTO definition_tags (definition_id, tag_id, source, confidence, status, tagged_at)"
                     " VALUES (?, ?, 'ml', 0.7, 'auto', '2026-11-22T00:00:00Z')", (definition_id, tag_id))
+    con.close()
+
+
+def reindex(path):
+    con = db.connect(path)
+    db.build_search_index(con)
     con.close()
 
 
@@ -139,7 +152,7 @@ def test_search_turnover(client):
     ids = result_ids(page)
     turnover = {i for i in PUBLIC if KPIS[DEFS[i]["kpi_id"]]["slug"] == "turnover"}
     assert turnover <= set(ids)
-    assert reasons(page)["DEF-0301"].startswith("name")
+    assert reasons(page)["DEF-0301"][0] == "Name"
 
 
 def test_search_stock_turnover_via_synonym(client):
@@ -150,7 +163,18 @@ def test_search_stock_turnover_via_synonym(client):
     assert inventory <= ids
     plain = next(i for i in inventory if "stock" not in DEFS[i]["display_name"].casefold()
                  and "stock" not in DEFS[i]["definition_text"].casefold())
-    assert "synonym “" in reasons(page)[plain] and "of Inventory Turnover" in reasons(page)[plain]
+    line = next(r for r in reasons(page)[plain] if r.startswith("Synonym of Inventory Turnover"))
+    assert "“" in line
+
+
+def test_synonyms_of_one_kpi_are_grouped(client):
+    """Several synonyms of the same KPI make one reason that lists them all, with the query marked."""
+    page = html(client, "/kpis?q=stock+turnover")
+    inventory = [i for i in result_ids(page) if KPIS[DEFS[i]["kpi_id"]]["slug"] == "inventory-turnover"]
+    synonym_lines = [r for r in reasons(page)[inventory[0]] if r.startswith("Synonym of")]
+    assert len(synonym_lines) == 1
+    assert synonym_lines[0].count("“") >= 2  # e.g. "Stock Turnover Rate" and "Inventory Stock Turnover"
+    assert "<mark>Stock Turnover</mark>" in reason_cells(page)[inventory[0]]
 
 
 def test_search_through_a_category_synonym(own):
@@ -160,7 +184,44 @@ def test_search_through_a_category_synonym(own):
     tag(path, no_sales, "TAG-Revenue")  # Revenue has the synonym "Sales" in the vocabulary
     page = html(client, "/kpis?q=sales")
     assert no_sales in result_ids(page)
-    assert "tagged Revenue (synonym “Sales”)" in reasons(page)[no_sales]
+    assert "Tag Revenue via synonym “Sales”" in reasons(page)[no_sales]
+
+
+def test_rejected_tags_are_not_searched(own):
+    """A tag a curator rejected is hidden everywhere, so search must not find the definition through it."""
+    path, client = own
+    target = next(i for i in sorted(PUBLIC) if "propert" not in (DEFS[i]["definition_text"] + DEFS[i]["display_name"]
+                                                                   + KPIS[DEFS[i]["kpi_id"]]["name"]).casefold())
+    tag(path, target, "TAG-Property")
+    reindex(path)
+    assert "Tag Property" in reasons(html(client, "/kpis?q=property"))[target]
+    con = db.connect(path)
+    with con:  # what the tag validation queue does on reject (W15)
+        con.execute("UPDATE definition_tags SET status = 'rejected' WHERE definition_id = ? AND tag_id = 'TAG-Property'",
+                    (target,))
+        db.index_definition(con, target)
+    con.close()
+    assert target not in result_ids(html(client, "/kpis?q=property"))
+
+
+def test_short_words_match_whole_words(client):
+    """One- and two-letter words aren't prefixes: "m/m" finds the M/M growth rate, not every word starting with m."""
+    assert result_ids(html(client, "/kpis?q=m/m")) == ["DEF-0213"]  # Revenue Growth % M/M
+
+
+def test_reasons_follow_the_index(own):
+    """Each reason says where the index matched: "budgeting" matches the name *Digital Marketing Budget* through
+    stemming, and every matching tag is listed, not only the first."""
+    path, client = own
+    assert "Name" in reasons(html(client, "/kpis?q=budgeting"))["DEF-0078"]
+    con = db.connect(path)
+    with con:
+        con.execute("INSERT INTO definition_tags (definition_id, tag_id, source, tagged_by, tagged_at)"
+                    " VALUES ('DEF-0304', 'TAG-003', 'user', 'USR-005', '2026-11-22T00:00:00Z')")  # North Star
+    con.close()
+    reindex(path)
+    lines = reasons(html(client, "/kpis?q=north+star"))["DEF-0304"]
+    assert "Community tag #north-star" in lines and "Community tag #North Star" in lines
 
 
 def test_search_with_filters_and_no_results(client):

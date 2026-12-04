@@ -5,7 +5,7 @@ definitions can be tagged with them. Their IDs are `TAG-<concept local name>` (e
 apart from the numbered community tags of the seed (`TAG-001`, ...).
 
 A definition's measure type is not stored: `measure_types()` reads it from the Measure Type concepts' unit
-notations (`kv:UnitCode`), and the facet, the unit check (T3) and the editor look the unit up in it.
+notations (`kv:UnitCode`), and the facet and the editor look the unit up in it.
 """
 
 import re

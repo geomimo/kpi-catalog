@@ -1,8 +1,4 @@
 flag_id,type,a_definition_id,b_definition_id,score,status,resolved_by,resolved_at,resolution_comment
-FLAG-UNIT-DEF-0007,unit_mismatch,DEF-0007,,1.0,open,,,
-FLAG-UNIT-DEF-0093,unit_mismatch,DEF-0093,,0.8219,open,,,
-FLAG-UNIT-DEF-0212,unit_mismatch,DEF-0212,,0.8256,open,,,
-FLAG-UNIT-DEF-0213,unit_mismatch,DEF-0213,,0.8024,open,,,
 FLAG-DIV-DEF-0012-DEF-0027,definitions_diverge,DEF-0012,DEF-0027,0.7137,open,,,
 FLAG-DIV-DEF-0038-DEF-0051,definitions_diverge,DEF-0038,DEF-0051,0.5337,open,,,
 FLAG-DIV-DEF-0041-DEF-0049,definitions_diverge,DEF-0041,DEF-0049,0.6911,open,,,

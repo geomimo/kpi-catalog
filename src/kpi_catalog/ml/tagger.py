@@ -1,4 +1,4 @@
-"""ML tagging (PRD §6): T1 theme and T2 business line (task M2) and the T3 unit check (task M4), no training.
+"""ML tagging (PRD §6): T1 theme and T2 business line (task M2), no training.
 
 Each definition (`display_name`, `definition_text`, `formula`) and each concept (prefLabel, altLabels,
 skos:definition) is encoded with all-MiniLM-L6-v2. A definition gets its most similar theme, plus a second theme
@@ -10,13 +10,7 @@ Deprecated definitions are skipped (M10). A rerun replaces the `auto` rows and k
 accepted or rejected. The definition embeddings are saved as `.npy` next to the database, for the similarity
 flags (M7) and the submit suggestions (M8).
 
-T3 predicts each definition's measure type from its `K_UNIT` most similar other definitions: their measure types
-(looked up from their units) vote, weighted by similarity. If at least `MIN_SHARE` of the vote goes to a measure
-type other than the one the definition's own unit gives, it gets an open `unit_mismatch` flag with that share as
-its score. Comparing the text with the Measure Type concepts directly was tried first and rejected: MiniLM
-captures what a text is about, not what kind of number it gives, so it flagged 33 of 107 definitions (PRD §6).
-
-`run` does all of it on a built database (tagging, unit check, the similarity flags of `ml/similarity.py`, then the
+`run` does all of it on a built database (tagging, the similarity flags of `ml/similarity.py`, then the
 search index again, so search sees the new tags). `uv run kpi-catalog build` builds the database from the seed and calls it (M6); this module's command
 re-tags an existing database, e.g. after definitions were added in the app:
 
@@ -41,8 +35,6 @@ MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DB = db.DATABASE
 MAX_THEMES = 2
 TAU_MIN = 0.54  # a second theme needs at least this score; tuned on the T1 gold set by M5 (PRD §14 Q3)
-K_UNIT = 5  # neighbours that vote on a definition's measure type (T3)
-MIN_SHARE = 0.8  # share of the vote that must disagree with the unit before a unit_mismatch flag is raised
 
 Encoder = Callable[[Sequence[str]], np.ndarray]  # texts -> unit-length row vectors
 
@@ -111,73 +103,22 @@ def load_embeddings(path: Path) -> tuple[list[str], np.ndarray]:
     return path.with_suffix(".ids.txt").read_text().split(), np.load(path)
 
 
-def unit_flag_id(definition_id: str) -> str:
-    return f"FLAG-UNIT-{definition_id}"
-
-
-def unit_vote(similarities: np.ndarray, own: Sequence[str], k: int = K_UNIT) -> tuple[str | None, float]:
-    """T3's vote for one definition: `similarities` to every definition (its own entry -inf), `own` their measure
-    types. The k most similar vote, weighted by similarity. Returns (winning measure type, its share), or
-    (None, 0.0) if nobody votes. Also used by the governance page to show a flag's prediction (W17)."""
-    votes = Counter()
-    for j in np.argsort(-similarities, kind="stable")[:k]:
-        votes[own[j]] += max(float(similarities[j]), 0.0)
-    total = sum(votes.values())
-    if not total:
-        return None, 0.0
-    predicted, weight = votes.most_common(1)[0]
-    return predicted, weight / total
-
-
-def check_units(con: sqlite3.Connection, ids: Sequence[str], vectors: np.ndarray, g=None,
-                k: int = K_UNIT, min_share: float = MIN_SHARE) -> list[dict]:
-    """T3: raise a unit_mismatch flag where a definition's neighbours disagree with its unit. Returns the mismatches.
-
-    A rerun replaces the open flags and keeps every flag the Admin has already resolved (dismissed, fixed).
-    """
-    g = g if g is not None else skos.effective_vocab(con)
-    lookup = skos.measure_types(g)
-    units = dict(con.execute("SELECT definition_id, unit FROM definitions"))
-    own = [lookup[units[i]].name for i in ids]
-    sims = vectors @ vectors.T
-    np.fill_diagonal(sims, -np.inf)  # a definition doesn't vote for itself
-    found = []
-    for a, row in enumerate(sims):
-        predicted, share = unit_vote(row, own, k)
-        if predicted is None:
-            continue
-        if predicted != own[a] and share >= min_share:
-            found.append({"definition_id": ids[a], "unit": units[ids[a]], "measure_type": own[a],
-                          "predicted": predicted, "share": round(share, 4)})
-    con.execute("DELETE FROM similarity_flags WHERE type = 'unit_mismatch' AND status = 'open'")
-    con.executemany("INSERT OR IGNORE INTO similarity_flags (flag_id, type, a_definition_id, b_definition_id, score,"
-                    " status, resolved_by, resolved_at) VALUES (?, 'unit_mismatch', ?, NULL, ?, 'open', NULL, NULL)",
-                    [(unit_flag_id(f["definition_id"]), f["definition_id"], f["share"]) for f in found])
-    con.commit()
-    return found
-
-
 def run(con: sqlite3.Connection, encode: Encoder, embeddings: Path,
-        g=None) -> tuple[dict[str, Counter], list[dict], list[dict]]:
-    """The whole ML batch on a built database: T1/T2 tags, the T3 unit check, the similarity flags (M7), then the
-    search index again (its tag labels now include the ML tags). The embeddings are saved to `embeddings` (+
-    `.ids.txt`). Returns the tag counts per facet, the unit mismatches and the open similarity flags."""
+        g=None) -> tuple[dict[str, Counter], list[dict]]:
+    """The whole ML batch on a built database: T1/T2 tags, the similarity flags (M7), then the search index again
+    (its tag labels now include the ML tags). The embeddings are saved to `embeddings` (+ `.ids.txt`). Returns the
+    tag counts per facet and the open similarity flags."""
     g = g if g is not None else skos.effective_vocab(con)
     counts = tag(con, encode, g, embeddings=embeddings)
     ids, vectors = load_embeddings(embeddings)
-    mismatches = check_units(con, ids, vectors, g)
     similar = similarity.flag_similar(con, ids, vectors)
     db.build_search_index(con)
-    return counts, mismatches, similar
+    return counts, similar
 
 
-def report(counts: dict[str, Counter], mismatches: list[dict], similar: list[dict]) -> None:
+def report(counts: dict[str, Counter], similar: list[dict]) -> None:
     for facet, c in counts.items():
         print(f"{facet}: {sum(c.values())} auto tags; {dict(c.most_common())}")
-    print(f"unit check: {len(mismatches)} unit_mismatch flag(s)")
-    for f in mismatches:
-        print(f"  {f['definition_id']}: unit {f['unit']} ({f['measure_type']}), neighbours say {f['predicted']}"
-              f" ({f['share']:.0%})")
     for flag_type in similarity.PREFIX:
         found = [f for f in similar if f["type"] == flag_type]
         print(f"{flag_type}: {len(found)} open flag(s)")

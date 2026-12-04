@@ -5,7 +5,7 @@ huggingface,hf:2,DEF-0003,KPI-0002,,Total Equity,base,EUR,monthly,,
 huggingface,hf:3,DEF-0004,KPI-0003,,Portfolio Equity,base,EUR,monthly,,
 huggingface,hf:4,DEF-0005,KPI-0004,,Total Revenue,base,EUR,monthly,,
 huggingface,hf:5,DEF-0006,KPI-0005,,Product Revenue,base,EUR,monthly,,"UC8 synonym pair with hf:79 (Total Product Sales), kept under two KPIs on purpose"
-huggingface,hf:6,DEF-0007,KPI-0006,,Operating Expenses,base,score,monthly,,SEEDED ERROR (PRD §3.4 UC8): unit should be EUR; set to score on purpose for the T3 unit check
+huggingface,hf:6,DEF-0007,KPI-0006,,Operating Expenses,base,EUR,monthly,,
 huggingface,hf:7,DEF-0008,KPI-0007,,Facility Operating Costs,base,EUR,monthly,,
 huggingface,hf:8,DEF-0009,KPI-0008,,Net Income,base,EUR,monthly,,
 huggingface,hf:9,DEF-0010,KPI-0009,,Project Net Income,base,EUR,quarterly,,source related_columns contain an empty fragment 'project_'

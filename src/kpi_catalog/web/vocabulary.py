@@ -3,13 +3,16 @@
 The hand-authored TTL is parsed once (per file); each request applies the changes made in Vocabulary Management
 (`skos.effective_vocab`) and adds the Division and KPI Glossary schemes generated from the database
 (`glossary.combined`). The tree,
-the concept page and search all read the graph; no concept is listed in code.
+the concept page and search all read the graph; no concept is listed in code. A Category or Business line concept page
+lists the definitions tagged with it; a Measure Type, Metric Type or Division concept page the definitions whose
+unit, metric type or division matches one of its notations, because those are fields, not tags.
 """
 
 from pathlib import Path
 
 from flask import abort, current_app, g, render_template, request
 from rdflib import URIRef
+from rdflib.namespace import SKOS
 
 from kpi_catalog.auth import current_user, has_permission, visible
 from kpi_catalog.db import get_db
@@ -48,6 +51,35 @@ def tagged_definitions(concept_uri: str) -> list[dict]:
         [concept_uri, *params],
     )
     return [dict(r) for r in rows]
+
+
+# Schemes whose values are fields of the definition, not tags (PRD §4.2, §5): the concept's typed notation → the column.
+VALUE_FIELDS = {
+    skos.KV.UnitCode: ("d.unit", "measure type"),
+    skos.KV.MetricTypeCode: ("d.metric_type", "metric type"),
+    skos.KV.DivisionCode: ("v.code", "division"),
+}
+
+
+def definitions_with_value(concept_uri: URIRef) -> tuple[str | None, list[dict]]:
+    """For a Measure Type, Metric Type or Division concept: what it is ("measure type", ...) and the definitions,
+    visible to the visitor, whose field holds one of its notations. (None, []) for any other concept."""
+    codes: dict[str, list[str]] = {}
+    for n in graph().objects(concept_uri, SKOS.notation):
+        if getattr(n, "datatype", None) in VALUE_FIELDS:
+            codes.setdefault(n.datatype, []).append(str(n))
+    if not codes:
+        return None, []
+    datatype, values = next(iter(codes.items()))
+    column, kind = VALUE_FIELDS[datatype]
+    cond, params = visible("d")
+    rows = get_db().execute(
+        f"""SELECT {DEF_COLUMNS} FROM definitions d {DEF_JOINS}
+             WHERE {column} IN ({", ".join("?" * len(values))}) AND {cond}
+             ORDER BY k.name, v.name, d.definition_id""",
+        [*values, *params],
+    )
+    return kind, [dict(r) for r in rows]
 
 
 def kpi_link(concept_uri: str) -> str | None:
@@ -93,6 +125,7 @@ def concept_page(concept_id: str):
         selected["top"] = browse.tree(vg, uri)
         selected["description"] = next((s["description"] for s in browse.schemes(vg) if s["id"] == concept_id), "")
     else:
-        selected["tagged"] = tagged_definitions(str(uri))
+        selected["value_kind"], with_value = definitions_with_value(uri)
+        selected["tagged"] = with_value if selected["value_kind"] else tagged_definitions(str(uri))
         selected["kpi_slug"] = kpi_link(str(uri))
     return _page(selected=selected)

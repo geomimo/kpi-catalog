@@ -389,7 +389,7 @@ def edit_definition(definition_id: str):
     user = current_user()
     if not can_edit(user, current):
         if current["status"] == "draft":
-            forbid("definition.propose", current["division_id"])
+            forbid("definition.edit", current["division_id"])
         reason = {"deprecated": "Deprecated definitions are history and stay read-only; edit their successor.",
                   "rejected": "Rejected definitions can't be edited.",
                   }.get(current["status"], "Only Admins can edit a definition that is in review or approved; "

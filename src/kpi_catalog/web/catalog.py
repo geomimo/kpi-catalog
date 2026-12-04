@@ -18,6 +18,7 @@ import re
 from collections import Counter
 
 from flask import render_template, request, url_for
+from markupsafe import Markup, escape
 from rdflib import URIRef
 from rdflib.namespace import SKOS
 
@@ -31,6 +32,8 @@ from kpi_catalog.web.vocabulary import effective
 
 FILTERS = ("division", "category", "business_line", "measure_type", "metric_type", "grain", "status", "tag", "letter")
 MIN_EXPANSION = 3  # characters before a query is matched inside vocabulary labels
+MIN_PREFIX = 3  # a shorter word matches whole words only ("m" in "M/M"), not every word that starts with it
+HIT = "\x01"  # highlight() puts this before every matched term
 LETTERS = [chr(c) for c in range(ord("A"), ord("Z") + 1)] + ["#"]
 
 
@@ -66,38 +69,64 @@ def _tokens(q: str) -> list[str]:
     return re.findall(r"\w+", q.casefold())
 
 
-def _field_has(text: str | None, tokens: list[str]) -> bool:
-    """Every token starts a word of `text` (loosely, so "margins" still finds "margin")."""
-    words = re.findall(r"\w+", (text or "").casefold())
-    return all(any(w.startswith(t[:max(3, len(t) - 2)]) for w in words) for t in tokens)
+# How a result can match, in the order the "Why it matched" cell lists them.
+REASON_KINDS = ("name", "text", "tag", "community", "synonym", "division", "measure")
 
 
-def search(con, q: str, rows: list[dict]) -> dict[str, list[str]]:
-    """Definition ID → why it matched, for the definitions in `rows` that match `q` (best matches first)."""
+def _highlight(label: str, needle: str) -> Markup:
+    """`label` with every occurrence of `needle` (case ignored) in <mark>."""
+    if len(label.casefold()) != len(label):  # casefold changed the length (e.g. "ß"): positions wouldn't line up
+        return escape(label)
+    folded, out, i = label.casefold(), Markup(), 0
+    while (j := folded.find(needle, i)) >= 0:
+        out += escape(label[i:j]) + Markup("<mark>") + escape(label[j:j + len(needle)]) + Markup("</mark>")
+        i = j + len(needle)
+    return out + escape(label[i:])
+
+
+def search(con, q: str, rows: list[dict]) -> dict[str, list[dict]]:
+    """Definition ID → why it matched, for the definitions in `rows` that match `q` (best matches first).
+
+    Each reason is `{kind, label, direct, via}`, one per kind and label: a KPI's synonyms, or the synonyms through
+    which a tag, division or measure type matched, are grouped under it in `via` (marked up, the query highlighted).
+    `direct` is true if the label matched by itself; the template then leaves `via` out."""
     tokens = _tokens(q)
     if not tokens:
         return {}
     by_id = {d["definition_id"]: d for d in rows}
-    reasons: dict[str, list[str]] = {}
+    found: dict[str, dict[tuple, dict]] = {}
+    needle = " ".join(tokens)
 
-    def add(definition_id, reason):
-        if definition_id in by_id and reason not in reasons.setdefault(definition_id, []):
-            reasons[definition_id].append(reason)
+    def add(definition_id, kind, label=None, via=None):
+        if definition_id not in by_id:
+            return
+        r = found.setdefault(definition_id, {}).setdefault(
+            (kind, label), {"kind": kind, "label": label, "direct": False, "via": []})
+        if via is None:
+            r["direct"] = True
+        elif (marked := _highlight(via, needle)) not in r["via"]:
+            r["via"].append(marked)
 
-    # 1. Full text (FTS5): name, definition text, tags.
-    fts_query = " AND ".join(f'"{t}"*' for t in tokens)
-    for r in con.execute("SELECT definition_id, kpi_name, display_name, definition_text, tag_labels FROM definitions_fts"
-                         " WHERE definitions_fts MATCH ? ORDER BY rank", (fts_query,)):
-        if _field_has(r["kpi_name"], tokens) or _field_has(r["display_name"], tokens):
-            add(r["definition_id"], "name")
-        tag = next((t.strip() for t in (r["tag_labels"] or "").split(";") if _field_has(t, tokens)), None)
-        if tag:
-            add(r["definition_id"], f"tag “{tag}”")
-        if _field_has(r["definition_text"], tokens) or r["definition_id"] not in reasons:
-            add(r["definition_id"], "definition text")
+    # 1. Full text (FTS5): name, definition text, tags. highlight() marks the terms each column matched, so the
+    #    reasons follow the index exactly, stemming ("budgeting" ~ "Budget") and prefixes included.
+    fts_query = " AND ".join(f'"{t}"*' if len(t) >= MIN_PREFIX else f'"{t}"' for t in tokens)
+    marked = ", ".join(f"highlight(definitions_fts, {col}, char(1), char(2))" for col in range(1, 5))
+    for def_id, kpi_name, display_name, text, tag_labels in con.execute(
+            f"SELECT definition_id, {marked} FROM definitions_fts WHERE definitions_fts MATCH ? ORDER BY rank",
+            (fts_query,)):
+        if def_id not in by_id:
+            continue
+        if HIT in kpi_name or HIT in display_name:
+            add(def_id, "name")
+        for label in (tag_labels or "").split(";"):
+            if HIT in label:
+                label = label.replace(HIT, "").replace("\x02", "").strip()
+                community = any(t["label"] == label for t in by_id[def_id]["community"])
+                add(def_id, "community" if community else "tag", label)
+        if HIT in (text or "") or def_id not in found:
+            add(def_id, "text")
 
     # 2. Query expansion through the vocabulary (pref- and altLabels of every scheme).
-    needle = " ".join(tokens)
     if len(needle) >= MIN_EXPANSION:
         g = glossary.combined(con, effective())
         index = glossary.label_index(g)
@@ -106,26 +135,26 @@ def search(con, q: str, rows: list[dict]) -> dict[str, list[str]]:
             if needle not in label:
                 continue
             for m in matches:
-                via = f"synonym “{m.matched}” of {m.label}" if m.alt else m.label
+                via = m.matched if m.alt else None
                 if m.scheme == "KpiGlossary":
                     slug = m.uri.removeprefix(str(glossary.KPI))
                     for d in rows:
                         if d["kpi_slug"] == slug and m.alt:
-                            add(d["definition_id"], via)
+                            add(d["definition_id"], "synonym", m.label, via)
                 elif m.scheme in ("CategoryScheme", "BusinessLineScheme"):
                     for d in rows:
                         if any(t["concept_uri"] == m.uri for t in d["official"]):
-                            add(d["definition_id"], f"tagged {m.label}" + (f" (synonym “{m.matched}”)" if m.alt else ""))
+                            add(d["definition_id"], "tag", m.label, via)
                 elif m.scheme == "DivisionScheme":
                     for d in rows:
                         if d["division_name"] == m.label:
-                            add(d["definition_id"], f"division {m.label}" + (f" (“{m.matched}”)" if m.alt else ""))
+                            add(d["definition_id"], "division", m.label, via)
                 elif m.scheme == "MeasureTypeScheme":
                     units = {u for u, c in lookup.items() if c.uri == m.uri}
                     for d in rows:
                         if d["unit"] in units:
-                            add(d["definition_id"], f"measure type {m.label}")
-    return reasons
+                            add(d["definition_id"], "measure", m.label, via)
+    return {i: sorted(rs.values(), key=lambda r: REASON_KINDS.index(r["kind"])) for i, rs in found.items()}
 
 
 # ---- Facets ----------------------------------------------------------------------------------------------------
