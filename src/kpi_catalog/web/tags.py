@@ -2,7 +2,7 @@
 
 - Adding: any logged-in user (`tag.add_community`) tags a definition they may see with free text. An existing
   community tag with the same label is reused; otherwise a new one is created (`TAG-<number>`, like the seed's).
-- Managing: a user with `tag.manage` in every division where the tag is used (the Admin always) can, from the KPI
+- Managing: a user with `tag.manage` in a division where the tag is used (a Curator there; the Admin always) can, from the KPI
   page, merge a tag into another (its taggings move over and it disappears) or promote it:
   * as a synonym of a Category or Business line concept: the label becomes an altLabel (a `vocab_label_edits`
     row, so the TTL is never touched) and the taggings move to that concept's official tag (curator, accepted);
@@ -47,11 +47,12 @@ def usage(con, tag_id: str) -> list[dict]:
 
 
 def can_manage(user, con, tag_id: str) -> bool:
-    """tag.manage in every division where the tag is used (community tags are shared by all divisions)."""
+    """tag.manage in at least one division where the tag is used. Community tags are shared by all divisions and
+    almost every one spans several, so requiring every division would leave them to the Admin alone."""
     if user is None:
         return False
     divisions = {u["division_id"] for u in usage(con, tag_id)}
-    return bool(divisions) and all(has_permission(user, "tag.manage", d) for d in divisions)
+    return any(has_permission(user, "tag.manage", d) for d in divisions)
 
 
 def merge_targets(con, tag_id: str) -> list[dict]:

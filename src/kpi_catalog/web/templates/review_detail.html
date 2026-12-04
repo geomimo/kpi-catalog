@@ -24,7 +24,9 @@
       <tr><th>Last updated</th><td>{{ d.updated_at|us_date }}</td></tr>
       <tr><th>Definition</th><td>{{ d.definition_text }}</td></tr>
       <tr><th>Formula</th><td>{% if d.formula %}<code>{{ d.formula }}</code>{% else %}<span class="muted">No formula recorded</span>{% endif %}</td></tr>
+      <tr><th>Metric Type</th><td>{{ d.metric_type|capitalize }}</td></tr>
       <tr><th>Unit</th><td>{{ d.unit }}</td></tr>
+      <tr><th>Grain</th><td>{{ d.grain|capitalize }}</td></tr>
       <tr><th>Data Source</th><td>{% if d.source_table %}<code>{{ d.source_table }}{% if d.source_column %} / {{ d.source_column }}{% endif %}</code>{% else %}<span class="muted">Not recorded</span>{% endif %}</td></tr>
       <tr><th>Tags</th><td>{% if tags %}{% for facet, ts in tags.items() %}<div class="chips">{% for t in ts %}<a class="chip" href="{{ t.href }}"{% if t.auto %} title="Suggested by ML{% if t.confidence is not none %}, confidence {{ '%.2f'|format(t.confidence) }}{% endif %}"{% endif %}>{{ t.label }}{% if t.auto %} <span class="auto">auto</span>{% endif %}</a>{% endfor %}</div>{% endfor %}{% else %}<span class="muted">No official tags yet</span>{% endif %}</td></tr>
     </table>

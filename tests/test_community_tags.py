@@ -145,18 +145,25 @@ def test_only_managers_see_and_use_the_controls(site):
     assert "Manage #northstar" in site.get(f"/kpis/{slug}?manage_tag={tag}")
 
 
-def test_curator_manages_only_tags_used_in_their_division(site):
+def test_curator_manages_tags_used_in_their_division(site):
+    """Katerina (Curator, Commercial) merges and promotes tags used in Commercial, even when other divisions use
+    them too; a tag used only outside Commercial stays out of her reach."""
     divisions = {}
     for r in rows("definition_tags"):
         if r["tag_id"] in TAGS.values():
             divisions.setdefault(r["tag_id"], set()).add(DEFS[r["definition_id"]]["division_id"])
-    other = next(t for t, ds in divisions.items() if ds != {"DIV-002"})
+    shared = sorted(t for t, ds in divisions.items() if "DIV-002" in ds and len(ds) > 1)
+    outside = [t for t, ds in divisions.items() if "DIV-002" not in ds]
+    assert len(shared) >= 2 and outside
     site.login(KATERINA)
-    assert site.post(f"/tags/{other}/merge", {"into": TAGS["north-star"]}).status_code == 403
-    only_com = [t for t, ds in divisions.items() if ds == {"DIV-002"}]
-    if only_com:
-        target = next(t for t in TAGS.values() if t != only_com[0])
-        assert site.post(f"/tags/{only_com[0]}/merge", {"into": target}).status_code == 302
+    assert site.post(f"/tags/{outside[0]}/merge", {"into": shared[0]}).status_code == 403
+    slug = next(KPIS[DEFS[i]["kpi_id"]]["slug"] for i in sorted(tagged_with(shared[0]))
+                if DEFS[i]["status"] == "approved" and DEFS[i]["division_id"] == "DIV-002")
+    assert f"manage_tag={shared[0]}" in site.get(f"/kpis/{slug}")
+    assert site.post(f"/tags/{shared[0]}/merge", {"into": shared[1]}).status_code == 302
+    assert site.one("SELECT count(*) FROM tags WHERE tag_id = ?", shared[0])[0] == 0
+    assert site.post(f"/tags/{shared[1]}/promote", {"target": "concept", "concept": "Revenue"}).status_code == 302
+    assert site.one("SELECT count(*) FROM tags WHERE tag_id = ?", shared[1])[0] == 0
 
 
 def test_noah_merges_the_north_star_variants_and_promotes_it(site):

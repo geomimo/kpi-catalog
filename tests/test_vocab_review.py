@@ -304,3 +304,17 @@ def test_contribute_and_review_end_to_end(site):
     drafts = site.get("/my-definitions?tab=draft")
     assert new_id in drafts and "Say how returns are dated." in drafts
     assert new_id not in site.get("/my-definitions?tab=in_review")
+
+
+def test_reviewer_sees_all_the_metadata_and_every_decision(site):
+    """Dimitris (Reviewer, Commercial) checks the formula and every metadata field, then approves, requests changes
+    or rejects (PRD §8 Reviewer goals)."""
+    d = next(r for r in rows("definitions") if r["division_id"] == "DIV-002" and r["status"] == "in_review"
+             and r["owner_user_id"] != DIMITRIS)
+    site.login(DIMITRIS)
+    page = site.get(f"/review/{d['definition_id']}")
+    for label in ("Definition", "Formula", "Metric Type", "Unit", "Grain", "Data Source", "Tags"):
+        assert f"<th>{label}</th>" in page
+    assert d["grain"].capitalize() in page and d["metric_type"].capitalize() in page
+    for decision in ("approved", "changes_requested", "rejected"):
+        assert f'value="{decision}"' in page
