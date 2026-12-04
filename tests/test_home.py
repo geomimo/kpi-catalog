@@ -80,3 +80,36 @@ def test_unknown_kpi_not_remembered(client):
     client.get("/kpis/no-such-kpi")
     with client.session_transaction() as s:
         assert RECENT_KEY not in s
+
+
+# ---- "KPIs of <your division>" (W10) ------------------------------------------------------------------------
+
+def division_kpi_names(division_id, statuses):
+    """Names of the KPIs with a definition in `division_id` whose status is in `statuses` (deprecated left out)."""
+    kpis = {k["kpi_id"]: k["name"] for k in csv_rows("kpis")}
+    return sorted({kpis[d["kpi_id"]] for d in csv_rows("definitions")
+                   if d["division_id"] == division_id and d["status"] in statuses and d["status"] != "deprecated"},
+                  key=str.casefold)
+
+
+def test_no_division_section_when_logged_out(client):
+    page = client.get("/").get_data(as_text=True)
+    assert 'id="my-division"' not in page and "KPIs of " not in page
+
+
+def test_emma_sees_kpis_of_finance_above_browse(client, login_as):
+    login_as("USR-005")  # Emma, Observer, home division Finance
+    page = client.get("/").get_data(as_text=True)
+    assert "KPIs of Finance" in page
+    assert page.index('id="my-division"') < page.index('id="browse-heading"')
+    names = division_kpi_names("DIV-001", ("approved", "deprecated"))
+    shown = re.findall(r'<span class="row-name">(.*?)</span>', section(page, "my-division"))
+    assert shown == [n.replace("&", "&amp;") for n in names[:6]]
+    assert f"See all {len(names)} KPIs of Finance" in page and 'href="/kpis?division=FIN"' in page
+
+
+def test_katerina_sees_her_divisions_unpublished_kpis_too(client, login_as):
+    login_as("USR-007")  # Katerina, Curator in Commercial: sees Commercial's drafts and in-review definitions
+    page = client.get("/").get_data(as_text=True)
+    names = division_kpi_names("DIV-002", ("approved", "deprecated", "draft", "in_review", "rejected"))
+    assert "KPIs of Commercial" in page and f"See all {len(names)} KPIs of Commercial" in page

@@ -4,12 +4,8 @@
 {{ breadcrumb([("KPI Catalog", url_for("browse")), (kpi.name, None)]) }}
 {{ page_header(kpi.name, "KPI Concept", url_for("compare", slug=kpi.slug)) }}
 
-{% if diverges %}
-<div class="banner banner-warning" role="status">
-  {{ icon("alert-triangle") }}
-  <div><strong>Divisions define this KPI differently.</strong>
-    <a href="{{ url_for('compare', slug=kpi.slug) }}">Compare the definitions</a> before you combine figures from different divisions.</div>
-</div>
+{% if defined_differently %}
+<p class="kpi-note" role="note">{{ icon("info-circle", 18) }} Note: Divisions define this KPI differently</p>
 {% endif %}
 
 {{ tab_bar(tabs, tab, "kpi", {"definitions": definitions|length}, slug=kpi.slug) }}

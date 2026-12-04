@@ -276,12 +276,11 @@ def test_governance_only_for_admin(site, user_id):
     assert site.post("/governance/flags/resolve", flag_id="FLAG-TEST-1", option="keep_both").status_code == 403
 
 
-def test_resolving_a_conflict_removes_the_banner(site):
+def test_resolving_a_conflict(site):
     site.login(NOAH)
     assert "No open conflicts" in site.get("/governance/flags?tab=conflicts")
     site.execute("INSERT INTO similarity_flags (flag_id, type, a_definition_id, b_definition_id, score, status)"
                  " VALUES ('FLAG-TEST-1', 'definitions_diverge', 'DEF-0301', 'DEF-0302', 0.41, 'open')")
-    assert "Divisions define this KPI differently" in site.get("/kpis/turnover")
     conflicts = site.get("/governance/flags?tab=conflicts")
     assert "Finance" in conflicts and "Commercial" in conflicts and "Conflicts (1)" in conflicts
     assert "Resolve Conflict" in site.get("/governance/flags?tab=conflicts&flag=FLAG-TEST-1")
@@ -291,7 +290,6 @@ def test_resolving_a_conflict_removes_the_banner(site):
     assert site.one("SELECT status, resolved_by, resolution_comment FROM similarity_flags WHERE flag_id = 'FLAG-TEST-1'"
                     ) == ("dismissed", NOAH, "Each division keeps its own formula.")
     assert site.one("SELECT resolved_at FROM similarity_flags WHERE flag_id = 'FLAG-TEST-1'")[0]
-    assert "Divisions define this KPI differently" not in site.get("/kpis/turnover")
     resolved = site.get("/governance/flags?tab=conflicts&show=resolved")
     assert "Dismissed" in resolved
     # A resolved flag can't be resolved again.

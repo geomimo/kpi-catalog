@@ -161,18 +161,10 @@ def related_kpis(con: sqlite3.Connection, kpi_id: str, def_ids: list[str]) -> li
     return sorted(found.values(), key=lambda x: x["name"].casefold())
 
 
-def diverges(con: sqlite3.Connection, def_ids: list[str]) -> bool:
-    """True if an open "definitions_diverge" flag (PRD §4.4, raised by M7) involves one of
-    these definitions."""
-    if not def_ids:
-        return False
-    return con.execute(
-        f"""SELECT 1 FROM similarity_flags
-             WHERE type = 'definitions_diverge' AND status = 'open'
-               AND (a_definition_id IN ({_marks(def_ids)}) OR b_definition_id IN ({_marks(def_ids)}))
-             LIMIT 1""",
-        [*def_ids, *def_ids],
-    ).fetchone() is not None
+def defined_differently(definitions: list[dict]) -> bool:
+    """True if the KPI has more than one current definition the visitor may see (deprecated versions don't count:
+    an old version and its successor aren't two ways of defining the KPI). Shows the KPI page's note (W8)."""
+    return sum(1 for d in definitions if d["status"] != "deprecated") > 1
 
 
 def usage(con: sqlite3.Connection, definition_id: str) -> list[dict]:
@@ -357,7 +349,7 @@ def kpi_page(slug: str):
         definitions=definitions,
         tab=tab,
         tabs=KPI_TABS,
-        diverges=diverges(con, ids),
+        defined_differently=defined_differently(definitions),
         official=official_tags(con, ids) if tab == "overview" else {},
         community=community_tags(con, ids) if tab == "overview" else [],
         synonyms=synonyms(kpi["name"], definitions),

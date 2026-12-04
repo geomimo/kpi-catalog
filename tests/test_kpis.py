@@ -294,16 +294,41 @@ def own_client(seed_db, tmp_path):
     return path, create_app({"DATABASE": str(path), "TESTING": True}).test_client()
 
 
-def test_divergence_banner(own_client):
-    path, client = own_client
-    assert "Divisions define this KPI differently" not in html(client, "/kpis/turnover")
-    a, b = sorted(defs_of("turnover"))[:2]
-    con = db.connect(path)
-    with con:
-        con.execute("INSERT INTO similarity_flags (flag_id, type, a_definition_id, b_definition_id, score, status) "
-                    "VALUES ('FLG-TEST', 'definitions_diverge', ?, ?, 0.41, 'open')", (a, b))
-    con.close()
-    assert "Divisions define this KPI differently" in html(client, "/kpis/turnover")
+NOTE = "Note: Divisions define this KPI differently"
+
+
+def current_defs(slug, statuses=PUBLIC_STATUSES):
+    """The KPI's definitions with one of `statuses`, deprecated ones left out."""
+    kpi_id = KPIS[slug]["kpi_id"]
+    return [i for i, d in DEFS.items() if d["kpi_id"] == kpi_id and d["status"] in statuses and d["status"] != "deprecated"]
+
+
+def test_note_when_a_kpi_has_several_definitions(client):
+    """W8: the note shows whenever the visitor sees more than one current definition of the KPI."""
+    for slug in KPIS:
+        if not defs_of(slug):
+            continue  # 404 for an anonymous visitor
+        page = html(client, f"/kpis/{slug}")
+        assert (NOTE in page) == (len(current_defs(slug)) > 1), slug
+    turnover = html(client, "/kpis/turnover")
+    assert '<p class="kpi-note" role="note">' in turnover
+    # Between the title and the tabs.
+    assert turnover.index("KPI Concept") < turnover.index(NOTE) < turnover.index('<nav class="tabs"')
+
+
+def test_note_follows_visibility(client, login_as):
+    """A deprecated version doesn't count, and drafts only count for those who may see them."""
+    unpublished = ("draft", "in_review", "rejected")
+    slug = next(s for s in KPIS if len(current_defs(s)) == 1 and any(
+        DEFS[i]["status"] in unpublished for i in defs_of(s, public_only=False)))
+    assert NOTE not in html(client, f"/kpis/{slug}")  # one published definition: no note
+    login_as("USR-053")  # Noah (Admin) also sees the unpublished one
+    assert NOTE in html(client, f"/kpis/{slug}")
+    deprecated = next(d for d in DEFS.values() if d["status"] == "deprecated")
+    slug_of = {k["kpi_id"]: s for s, k in KPIS.items()}
+    old_slug = slug_of[deprecated["kpi_id"]]
+    login_as(None)
+    assert (NOTE in html(client, f"/kpis/{old_slug}")) == (len(current_defs(old_slug)) > 1)  # deprecated not counted
 
 
 def test_official_tags_grouped_by_facet_with_auto_marker(own_client):

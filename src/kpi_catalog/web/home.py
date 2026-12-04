@@ -8,7 +8,7 @@ import sqlite3
 
 from flask import render_template, session, url_for
 
-from kpi_catalog.auth import visible
+from kpi_catalog.auth import current_user, visible
 from kpi_catalog.db import get_db
 
 RECENT_KEY = "recent_kpis"
@@ -83,11 +83,33 @@ def recent_kpis(con: sqlite3.Connection, slugs: list[str]) -> list[dict]:
     return [{**kpis[s], "href": url_for("kpi", slug=s)} for s in slugs if s in kpis]
 
 
+DIVISION_LIMIT = 6
+
+
+def division_kpis(con: sqlite3.Connection, user: dict | None, limit: int = DIVISION_LIMIT) -> dict | None:
+    """"KPIs of <your division>" (W10): the KPIs with a definition the user may see in their home division (PRD §10:
+    the home page uses home_division_id), first `limit` by name. None for an anonymous visitor."""
+    if user is None:
+        return None
+    division = con.execute("SELECT code, name FROM divisions WHERE division_id = ?",
+                           (user["home_division_id"],)).fetchone()
+    cond, params = visible("d")
+    kpis = [dict(r) for r in con.execute(
+        f"""SELECT DISTINCT k.slug, k.name FROM definitions d JOIN kpis k ON k.kpi_id = d.kpi_id
+             WHERE d.division_id = ? AND d.status <> 'deprecated' AND {cond}
+             ORDER BY k.name COLLATE NOCASE""",
+        [user["home_division_id"], *params])]
+    return {"name": division["name"], "count": len(kpis),
+            "href": url_for("browse", division=division["code"]),
+            "kpis": [{**k, "href": url_for("kpi", slug=k["slug"])} for k in kpis[:limit]]}
+
+
 def index():
     con = get_db()
     return render_template(
         "home.html",
         title="Home",
+        mine=division_kpis(con, current_user()),
         tiles=category_tiles(con),
         recent=recent_kpis(con, session.get(RECENT_KEY, [])),
     )

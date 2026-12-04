@@ -8,6 +8,28 @@
   <input id="q" name="q" type="search" placeholder="Search for a KPI (e.g., Turnover, Active Users…)">
 </form>
 
+{% if mine %}
+<section id="my-division" aria-labelledby="my-division-heading">
+  <h2 id="my-division-heading"><a href="{{ mine.href }}">KPIs of {{ mine.name }} {{ icon("chevron-right", 22) }}</a></h2>
+  {% if mine.kpis %}
+  <ul class="rows">
+    {% for kpi in mine.kpis %}
+    <li>
+      <a class="row row-simple" href="{{ kpi.href }}">
+        {{ icon("chart-bar") }}
+        <span class="row-name">{{ kpi.name }}</span>
+        {{ icon("chevron-right") }}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if mine.count > mine.kpis|length %}<p class="see-all"><a href="{{ mine.href }}">See all {{ mine.count }} KPIs of {{ mine.name }} {{ icon("arrow-right", 16) }}</a></p>{% endif %}
+  {% else %}
+  <p class="empty">No KPIs are defined in {{ mine.name }} yet.</p>
+  {% endif %}
+</section>
+{% endif %}
+
 <section aria-labelledby="browse-heading">
   <h2 id="browse-heading"><a href="{{ url_for('browse') }}">Browse by Category {{ icon("chevron-right", 22) }}</a></h2>
   <ul class="tiles">
