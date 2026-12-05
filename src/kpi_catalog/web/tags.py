@@ -10,15 +10,18 @@
     `glossary.combined`); KPI concepts have no official tags, so the community taggings are removed;
   * as a new Category or Business line concept (`vocab_concepts`), whose new official tag gets the taggings.
   The vocabulary export (`/downloads`, `vocab/export.turtle`) then carries the label.
+- Listing (`/curate/community-tags`): the tags the user may manage, most used first, each with the KPIs that carry
+  it, a link to its "Manage #tag" panel, and the other tags spelled alike (`northstar` / `north-star`), the likely
+  merges.
 """
 
 import re
 
-from flask import abort, flash, redirect, request, url_for
+from flask import abort, flash, redirect, render_template, request, url_for
 from rdflib import URIRef
 from rdflib.namespace import SKOS
 
-from kpi_catalog.auth import current_user, forbid, has_permission, visible
+from kpi_catalog.auth import current_user, forbid, has_permission, require, visible
 from kpi_catalog.db import get_db, index_definition
 from kpi_catalog.vocab import browse, glossary, skos
 from kpi_catalog.web.editor import _now
@@ -76,6 +79,48 @@ def manage_panel(con, user, tag_id: str, kpi: dict) -> dict | None:
     uses = usage(con, tag_id)
     return {**dict(tag), "uses": len(uses), "kpis": len({u["kpi_slug"] for u in uses}),
             "merge_targets": merge_targets(con, tag_id), "schemes": schemes, "kpi": kpi}
+
+# ---- Listing (UC7) -------------------------------------------------------------------------------------------
+
+def spelling_key(label: str) -> str:
+    """Labels that differ only in case, spaces or punctuation share a key: `northstar`, `North-Star`."""
+    return re.sub(r"[^0-9a-z]", "", label.casefold())
+
+
+def community_tag_rows(con, user) -> list[dict]:
+    """Every community tag the user may manage, most used first: {tag_id, label, count, kpis, manage_href, alike}."""
+    cond, params = visible("d")
+    tagged = con.execute(
+        f"""SELECT t.tag_id, t.label, k.slug, k.name, d.division_id FROM tags t
+              JOIN definition_tags dt ON dt.tag_id = t.tag_id
+              JOIN definitions d ON d.definition_id = dt.definition_id JOIN kpis k ON k.kpi_id = d.kpi_id
+             WHERE t.kind = 'community' AND d.status <> 'deprecated' AND {cond}
+             ORDER BY k.name COLLATE NOCASE""", params).fetchall()
+    tags: dict[str, dict] = {}
+    for r in tagged:
+        t = tags.setdefault(r["tag_id"], {"tag_id": r["tag_id"], "label": r["label"], "count": 0, "kpis": {},
+                                          "own_slug": None})
+        t["count"] += 1
+        t["kpis"].setdefault(r["slug"], r["name"])
+        if t["own_slug"] is None and has_permission(user, "tag.manage", r["division_id"]):
+            t["own_slug"] = r["slug"]  # open the panel on a KPI of the user's own division
+    rows = [t for t in tags.values() if can_manage(user, con, t["tag_id"])]
+    by_key: dict[str, list[dict]] = {}
+    for t in rows:
+        by_key.setdefault(spelling_key(t["label"]), []).append(t)
+    for t in rows:
+        slug = t.pop("own_slug") or next(iter(t["kpis"]))
+        t["manage_href"] = url_for("kpi", slug=slug, manage_tag=t["tag_id"]) + "#manage-tag"
+        t["kpis"] = [{"slug": s, "name": n} for s, n in t["kpis"].items()]
+        t["alike"] = [o["label"] for o in by_key[spelling_key(t["label"])] if o is not t]
+    return sorted(rows, key=lambda t: (-t["count"], t["label"].casefold()))
+
+
+@require("tag.manage")
+def community_tags_page():
+    rows = community_tag_rows(get_db(), current_user())
+    return render_template("community_tags.html", title="Community Tags", rows=rows,
+                           alike=sum(1 for r in rows if r["alike"]))
 
 
 # ---- Adding (W14) --------------------------------------------------------------------------------------------

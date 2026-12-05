@@ -252,7 +252,10 @@ def browse_page():
     reasons = search(con, q, rows) if q else None
     if reasons is not None:
         order = {i: n for n, i in enumerate(reasons)}
-        rows = sorted((d for d in rows if d["definition_id"] in reasons), key=lambda d: order[d["definition_id"]])
+        exact = q.casefold()  # a KPI named exactly like the query comes first ("Turnover" before Inventory Turnover)
+        rows = sorted((d for d in rows if d["definition_id"] in reasons),
+                      key=lambda d: (exact not in (d["kpi_name"].casefold(), d["display_name"].casefold()),
+                                     order[d["definition_id"]]))
         for d in rows:
             d["reasons"] = reasons[d["definition_id"]]
     counts = facets(g, con, rows, active)

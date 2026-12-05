@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <span class="page-icon">{{ icon("tag", 28) }}</span>
+  <div class="page-title">
+    <h1>Community Tags</h1>
+    <p class="subtitle">Free tags added by users in the divisions you curate, most used first. Merge spelling variants into one tag, or promote a good tag into the official vocabulary.</p>
+  </div>
+  <a class="button" href="{{ url_for('curate_tags') }}">{{ icon("circle-check", 18) }} Validate ML Tags</a>
+</div>
+
+{% if alike %}
+<p class="kpi-note" role="note">{{ icon("info-circle", 18) }} {{ alike }} tag{{ "" if alike == 1 else "s" }} look{{ "s" if alike == 1 else "" }} like another tag spelled differently: likely merges.</p>
+{% endif %}
+
+{% if rows %}
+<div class="table-scroll card flush">
+  <table class="data community-tags">
+    <thead><tr><th>Tag</th><th>Uses</th><th>KPIs</th><th>Spelled alike</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><span class="chip chip-outline">#{{ r.label }}</span></td>
+        <td>{{ r.count }}</td>
+        <td>{% for k in r.kpis %}<a href="{{ url_for('kpi', slug=k.slug) }}">{{ k.name }}</a>{{ ", " if not loop.last }}{% endfor %}</td>
+        <td>{% if r.alike %}{% for a in r.alike %}<span class="chip chip-outline">#{{ a }}</span> {% endfor %}{% else %}<span class="muted">–</span>{% endif %}</td>
+        <td><a class="button small-button" href="{{ r.manage_href }}">{{ icon("settings", 18) }} Merge or promote</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">No community tags in your divisions yet.</p>
+{% endif %}
+{% endblock %}

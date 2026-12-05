@@ -406,6 +406,15 @@ COMPARE_ROWS = [
     ("Definition", "definition_text"), ("Formula", "formula"), ("Unit", "unit"), ("Grain", "grain"),
     ("Data Source", "source_table"), ("Owner", "owner_name"), ("Status", "status"),
 ]
+MEANING_FIELDS = ("definition_text", "formula", "unit", "grain", "source_table")  # what the warning names; not owner
+
+
+def differences(rows: list[dict]) -> str | None:
+    """"formula, unit and grain": the compared rows that change what the number means, or None."""
+    names = [r["label"].lower() for r in rows if r["differs"] and r["field"] in MEANING_FIELDS]
+    if not names:
+        return None
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def compare_page(slug: str):
@@ -437,5 +446,6 @@ def compare_page(slug: str):
         selected=selected,
         available=available,
         rows=rows,
+        differences=differences(rows),
         status_labels=STATUS_LABELS,
     )

@@ -414,7 +414,7 @@ EMPTY_TABS = {"all": "You don't own any definitions yet.", "draft": "No drafts."
 SHOW_COMMENT = ("in_review", "rejected")
 # Why a row has no Edit button.
 NOT_EDITABLE = {"in_review": "In review: can't be edited until a decision is made.",
-                "approved": "Approved: changes come as a new version (later).",
+                "approved": "Approved: only an Admin can change it now.",
                 "rejected": "Rejected: start a new draft instead.",
                 "deprecated": "Deprecated: superseded by a newer version."}
 

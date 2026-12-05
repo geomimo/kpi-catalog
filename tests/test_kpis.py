@@ -270,6 +270,15 @@ def test_compare_marks_differing_rows(client):
     assert ("Unit" in differing) == (len(units) > 1)
 
 
+def test_compare_warns_when_definitions_differ(client):
+    """UC3: the divergence warning names what changes the number (owner and status don't)."""
+    page = html(client, "/kpis/turnover/compare")
+    warning = re.search(r'<p class="kpi-note warning" role="note">.*?These definitions differ in ([^:]*):', page, re.S)
+    assert warning and "formula" in warning.group(1) and "owner" not in warning.group(1)
+    one = sorted(defs_of("turnover"))[0]
+    assert "kpi-note warning" not in html(client, f"/kpis/turnover/compare?d={one}")
+
+
 def test_compare_labels_same_division_columns(client):
     page = html(client, "/kpis/accounts-receivable-outstanding/compare")
     finance = [i for i in defs_of("accounts-receivable-outstanding") if DIVISIONS[DEFS[i]["division_id"]]["code"] == "FIN"]

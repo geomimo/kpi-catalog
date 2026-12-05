@@ -189,7 +189,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [ ] **W18 · About page** · Liam + Ioanna · by 15 Dec · F18
   - Done when: it covers the problem, personas, use cases, method and site map.
 - [ ] **R8 · Site-map section** · by 15 Dec · §10 · needs U3
-- [ ] **W19 · Polish and fix walkthrough issues** · by 17 Dec · §8 · needs U6, U7
+- [ ] **W19 · Polish and fix walkthrough issues** · by 17 Dec · §8 · needs U6, U7 · *5 Dec, Liam's own walkthrough of UC3, UC4, UC7, UC10: Community Tags page built, compare-page warning, exact-name search first, review confirmations and Review History heading; still waiting for U6 and U7*
   - Done when: UC1–UC8 run end to end with the scenario data and every issue from U6 and U7 is closed or consciously dropped.
 - [ ] **R9 · Challenges and class concepts** · by 17 Dec · §13
   - Curation decisions, the limits of SKOS, ML against baselines, official vs community tags, permissions vs transparency.

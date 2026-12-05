@@ -152,6 +152,7 @@ def test_search_turnover(client):
     ids = result_ids(page)
     turnover = {i for i in PUBLIC if KPIS[DEFS[i]["kpi_id"]]["slug"] == "turnover"}
     assert turnover <= set(ids)
+    assert set(ids[:len(turnover)]) == turnover  # the KPI named exactly "Turnover" first (UC3)
     assert reasons(page)["DEF-0301"][0] == "Name"
 
 

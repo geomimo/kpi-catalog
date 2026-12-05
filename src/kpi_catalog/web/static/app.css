@@ -742,6 +742,8 @@ a.az-letter:hover { background: var(--accent-soft-strong); color: var(--accent-s
   background: var(--surface); color: var(--text); font-weight: 600;
 }
 .kpi-note .icon { color: var(--accent); }
+.kpi-note.warning { border-color: #f0d68a; background: var(--warn-bg); color: var(--warn-fg); }
+.kpi-note.warning .icon { color: var(--warn-fg); }
 
 /* Home: KPIs of the user's division (W10) */
 .row.row-simple { grid-template-columns: auto 1fr auto; }

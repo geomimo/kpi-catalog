@@ -229,3 +229,24 @@ def test_manage_panel_links_the_export(site):
     with site.client.application.test_request_context():
         from flask import url_for
         assert f'href="{url_for("download_vocabulary")}"' in panel
+
+
+def test_community_tags_page(site):
+    """UC7: the Curator lists the tags she may manage, most used first, spots spelling variants and opens the
+    Merge or promote panel; Observers and Contributors can't open the page."""
+    for user in (None, EMMA, ANNA):
+        site.login(user)
+        assert site.client.get("/curate/community-tags").status_code == 403
+    site.login(KATERINA)
+    page = site.get("/curate/community-tags")
+    labels = re.findall(r'<td><span class="chip chip-outline">#([^<]+)</span></td>', page)
+    assert labels and "Merge or promote" in page
+    counts = [int(c) for c in re.findall(r"</span></td>\s*<td>(\d+)</td>", page)]
+    assert counts == sorted(counts, reverse=True)
+    if "northstar" in labels and "north-star" in labels:
+        assert "likely merges" in page
+    href = re.search(r'href="(/kpis/[^"]+manage_tag=[^"#]+)', page).group(1).replace("&amp;", "&")
+    assert "Manage #" in site.get(href)
+    site.login(NOAH)
+    assert len(re.findall("Merge or promote", site.get("/curate/community-tags"))) >= len(labels)
+

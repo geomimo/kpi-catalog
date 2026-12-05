@@ -124,9 +124,9 @@ def test_anonymous_has_no_permissions(app):
 MENUS = {
     EMMA: None,  # Catalog is a plain link
     ANNA: ["Browse KPIs", "My Definitions", "Create New KPI"],
-    KATERINA: ["Browse KPIs", "My Definitions", "Create / Edit KPI", "Tag Curation", "Manage vocabulary"],
+    KATERINA: ["Browse KPIs", "My Definitions", "Create / Edit KPI", "Tag Curation", "Community Tags", "Manage vocabulary"],
     DIMITRIS: ["Browse KPIs", "Review Queue"],
-    NOAH: ["Browse KPIs", "My Definitions", "Create / Edit KPI", "Review Queue", "Tag Curation", "Manage vocabulary"],
+    NOAH: ["Browse KPIs", "My Definitions", "Create / Edit KPI", "Review Queue", "Tag Curation", "Community Tags", "Manage vocabulary"],
 }
 
 

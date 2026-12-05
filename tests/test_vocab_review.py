@@ -318,3 +318,14 @@ def test_reviewer_sees_all_the_metadata_and_every_decision(site):
     assert d["grain"].capitalize() in page and d["metric_type"].capitalize() in page
     for decision in ("approved", "changes_requested", "rejected"):
         assert f'value="{decision}"' in page
+
+
+def test_decisions_ask_for_confirmation_and_history_is_labelled(site):
+    """UC10: each decision button asks before it is sent; the earlier decisions sit under "Review History"."""
+    site.login(DIMITRIS)
+    page = site.get("/review/DEF-0087")
+    for decision in ("approved", "changes_requested", "rejected"):
+        assert re.search(rf'value="{decision}"[^>]*onclick="return confirm\(', page)
+    site.post("/review/DEF-0087", decision="changes_requested", comment="State whether stock is at cost or retail.")
+    page = site.get("/review/DEF-0087")
+    assert "<h3>Review History</h3>" in page and "State whether stock is at cost or retail." in page

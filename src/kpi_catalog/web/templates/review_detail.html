@@ -47,7 +47,7 @@
     {% else %}
     <p class="muted">Not waiting for review ({{ status_labels.get(d.status, d.status) }}): read-only.</p>
     {% endif %}
-    <h3>Earlier reviews</h3>
+    <h3>Review History</h3>
     {% if reviews %}
     <ol class="timeline">
       {% for r in reviews %}
@@ -63,9 +63,9 @@
 
   {% if can_decide %}
   <div class="form-actions review-actions">
-    <button type="submit" name="decision" value="approved" class="button button-primary">{{ icon("circle-check", 18) }} Approve</button>
-    <button type="submit" name="decision" value="changes_requested" class="button">{{ icon("message", 18) }} Request Changes</button>
-    <button type="submit" name="decision" value="rejected" class="button button-danger">{{ icon("x", 18) }} Reject</button>
+    <button type="submit" name="decision" value="approved" class="button button-primary" onclick="return confirm('Approve this definition? It becomes visible to everyone.')">{{ icon("circle-check", 18) }} Approve</button>
+    <button type="submit" name="decision" value="changes_requested" class="button" onclick="return confirm('Request changes? The definition goes back to its owner as a draft, with your comment.')">{{ icon("message", 18) }} Request Changes</button>
+    <button type="submit" name="decision" value="rejected" class="button button-danger" onclick="return confirm('Reject this definition? The owner has to start a new draft.')">{{ icon("x", 18) }} Reject</button>
   </div>
   {% endif %}
 </form>
