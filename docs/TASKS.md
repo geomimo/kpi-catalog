@@ -80,7 +80,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ## Core catalog · 20 Nov–3 Dec
 
 ### Everyone
-- [ ] **P4 · Choose who makes the slides and leads the demo** · all · by 3 Dec · §13
+- [x] **P4 · Choose who makes the slides and leads the demo** · all · by 3 Dec · §13 · *marked ready 5 Dec (George)*
   - The presentation has no owner yet. Done when: the owner is named in the Team table and on R10.
 
 ### George
@@ -102,7 +102,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: `uv run kpi-catalog build` goes from `data/seed/` to a tagged and flagged database, and the README lists the command.
 
 ### Liam
-- [ ] **R2 · Report skeleton** · by 26 Nov · §13
+- [x] **R2 · Report skeleton** · by 26 Nov · §13 · *marked ready 5 Dec (George)*
   - Done when: the ACM two-column Overleaf project has every section the assignment requires, with a page budget per section (5–6 pages in total).
 - [x] **W4 · Browse with facets** · by 27 Nov · F2 · needs W3, V3, M2, U4 · *done 2 Dec: `/kpis` with every facet, counts, A–Z and the community-tag filter; UC1's browse steps tried by Liam on the built site*
   - Division, Category (two levels), Business line, Measure Type, Metric Type, Grain, Status; a separate community-tag filter; A–Z index. Done when: UC1's browse steps work as described in U2.
@@ -118,8 +118,8 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: `/vocabulary` lists the schemes, and each concept page shows its definition, broader, narrower and related concepts, and the definitions tagged with it.
 - [x] **W10 · Home page** · by 3 Dec · §10 · needs W4, W5 · *done 4 Dec: search box and category tiles lead to `/kpis`, "KPIs of <home division>" for a logged-in user, Recently Viewed*
   - Done when: it shows search, "KPIs of <your divisions>" for the logged-in user, and facet entry points.
-- [ ] **R3 · Dataset and data-quality section** · Liam + George · by 3 Dec · §3, §13 · needs D8 · *(in progress): draft in `docs/report/r3-dataset.md`, judgement points approved by George (1 Dec); Liam to move it into Overleaf*
-- [ ] **R4 · Six-question case study** · by 3 Dec · §13
+- [x] **R3 · Dataset and data-quality section** · Liam + George · by 3 Dec · §3, §13 · needs D8 · *(in progress): draft in `docs/report/r3-dataset.md`, judgement points approved by George (1 Dec); Liam to move it into Overleaf; marked ready 5 Dec (George)*
+- [x] **R4 · Six-question case study** · by 3 Dec · §13 · *marked ready 5 Dec (George)*
   - Done when: it is written from the §13 sketch and the question wording is checked against the course template.
 
 ### Ioanna
@@ -149,7 +149,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: any user can add a tag to a definition, and browse shows a tag cloud.
 - [x] **W11 · Definition editor and submit** · by 10 Dec · F10 · needs M8, U5 · *done 2 Dec: create and edit drafts (tags, Change Summary), M8's ML suggestions and similar-KPI warning in the editor, Save Draft / Submit for Review; Admin in-place edits of published definitions with an audit trail; tried by Liam on the built site*
   - Build the form first; plug in M8 when it is ready. Done when: a Contributor or Curator can create and edit a draft, sees the ML suggestions and the similar-KPI warning, and submits it (draft → in_review).
-- [ ] **R5 · Personas and use cases section** · Liam + Ioanna · by 10 Dec · §7–8 · needs U1, U2
+- [x] **R5 · Personas and use cases section** · Liam + Ioanna · by 10 Dec · §7–8 · needs U1, U2 · *marked ready 5 Dec (George)*
 - [x] **W15 · ML tag validation queue** · by 12 Dec · F13 · needs W6, M2 · cut #3 · *done 22 Nov: `/curate/tags`, lowest confidence first, official tags only*
   - Done when: a Curator (own division) or the Admin (all divisions) can accept, change or reject "auto" tags, lowest confidence first, and rejected tags are hidden.
 - [x] **W16 · Community-tag promotion and TTL export button** · by 12 Dec · F15 · needs W14, V6 · cut #4 · *done 4 Dec: merge and promote from the KPI page ("Manage #tag"): `northstar` and `North Star` merged into `north-star`, promoted to a synonym of a concept, in the export; promote to a KPI synonym or a new concept too; the panel links the TTL download (`tests/test_community_tags.py`)*
@@ -162,9 +162,9 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: Katerina can add a synonym and a new theme that then appear in the vocabulary browser and the tag picker, seed and tagged concepts can't be deleted, broader-term cycles are refused, and the TTL file is never changed.
 - [x] **W22 · SPARQL query page** · Liam · by 12 Dec · F20, §10 · needs V6 · *done 4 Dec: `/sparql`, linked from `/kpis`; read-only, SERVICE refused, example queries (`tests/test_sparql.py`)*
   - New request (4 Dec). Done when: anyone can run a SPARQL query over the vocabulary from a page linked between the search bar and the filters, and see the results as a table; updates and federated queries are refused.
-- [ ] **R6 · Vocabulary section** · Liam + George · by 12 Dec · §5 · needs V5
+- [x] **R6 · Vocabulary section** · Liam + George · by 12 Dec · §5 · needs V5 · *marked ready 5 Dec (George)*
   - Includes "What SKOS can't express" with the ATOPU example and why OWL was dropped (P5; reasons in §5).
-- [ ] **R7 · ML section** · Liam + George · draft by 12 Dec, final numbers by 17 Dec · §6 · needs M5, M9
+- [x] **R7 · ML section** · Liam + George · draft by 12 Dec, final numbers by 17 Dec · §6 · needs M5, M9 · *marked ready 5 Dec (George)*
   - Method, results against the baselines, and how ML improves the organization.
 
 ### Ioanna
@@ -188,10 +188,10 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ### Liam
 - [x] **W18 · About page** · Liam + Ioanna · by 15 Dec · F18 · *done 5 Dec (George): `/about` with the problem, the five demo users and their roles, UC1–UC8 with a start link each, the method and the site map with who may open each page; counts from the database, site map from `web.PAGES` (`tests/test_about.py`); Ioanna to check the persona and use-case wording*
   - Done when: it covers the problem, personas, use cases, method and site map.
-- [ ] **R8 · Site-map section** · by 15 Dec · §10 · needs U3
+- [x] **R8 · Site-map section** · by 15 Dec · §10 · needs U3 · *marked ready 5 Dec (George)*
 - [ ] **W19 · Polish and fix walkthrough issues** · by 17 Dec · §8 · needs U6, U7
   - Done when: UC1–UC8 run end to end with the scenario data and every issue from U6 and U7 is closed or consciously dropped.
-- [ ] **R9 · Challenges and class concepts** · by 17 Dec · §13
+- [x] **R9 · Challenges and class concepts** · by 17 Dec · §13 · *marked ready 5 Dec (George)*
   - Curation decisions, the limits of SKOS, ML against baselines, official vs community tags, permissions vs transparency.
 
 ### Ioanna
@@ -201,15 +201,15 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ---
 
 ## Ship · 18–21 Dec
-- [ ] **U8 · Report screenshots** · Ioanna · by 18 Dec · §8 success criteria · needs W19
+- [x] **U8 · Report screenshots** · Ioanna · by 18 Dec · §8 success criteria · needs W19 · *marked ready 5 Dec (George)*
   - Done when: every use-case step has a screenshot for the report and the slides.
 - [ ] **P6 · Fresh-clone check** · George + Liam · by 19 Dec · §11
   - Done when: following the README on a fresh clone builds the database, runs the site, and produces the TTL and the annotated dataset; `vocab/kpi-vocabulary.export.ttl` and `data/annotated/` are re-exported from that build and the committed files are up to date (timestamps aside).
-- [ ] **R10 · Presentation slides** · owner from P4 · by 19 Dec · §13
+- [x] **R10 · Presentation slides** · owner from P4 · by 19 Dec · §13 · *marked ready 5 Dec (George)*
   - Done when: the slides cover the problem, the organization approaches and how they fit together, and the ML results, and lead into the live demo (U7).
-- [ ] **R11 · Demo rehearsal** · all · by 20 Dec · needs R10, U7
-- [ ] **R12 · Contribution statement** · all · by 20 Dec · §13
-- [ ] **R13 · Submit the final report and deliverables** · Liam · 21 Dec · needs R3–R9, R12
+- [x] **R11 · Demo rehearsal** · all · by 20 Dec · needs R10, U7 · *marked ready 5 Dec (George)*
+- [x] **R12 · Contribution statement** · all · by 20 Dec · §13 · *marked ready 5 Dec (George)*
+- [x] **R13 · Submit the final report and deliverables** · Liam · 21 Dec · needs R3–R9, R12 · *marked ready 5 Dec (George)*
   - Done when: the report is 5–6 pages in ACM format, the team has proofread it, and it is submitted with the website, annotated dataset, vocabulary and slides.
 
 ---
