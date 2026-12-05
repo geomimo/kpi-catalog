@@ -130,8 +130,8 @@ def require(code: str):
 def can_edit_definition(user: dict | None, d) -> bool:
     """Who may open a definition's edit page (and see its Edit buttons; PRD §10 role matrix): a draft → its owner,
     users with definition.edit in its division (Curators) and Admins, so a Contributor edits only their own drafts;
-    in_review and approved → Admins only (edited in place, audited); rejected and deprecated → nobody. Curators
-    editing approved definitions is versioning (W20, PRD §14 Q7)."""
+    in_review and approved → Admins only (edited in place, audited); rejected and deprecated → nobody. New versions
+    are not made in the app: versioning is seed-only (PRD §14 Q7)."""
     if user is None:
         return False
     if d["status"] == "draft":

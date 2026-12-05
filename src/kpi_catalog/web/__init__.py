@@ -7,8 +7,8 @@ from flask import Flask, render_template, request
 
 from kpi_catalog import db
 from kpi_catalog.auth import require
-from kpi_catalog.web import (account, catalog, curation, downloads, editor, governance, home, kpis, review, sparql,
-                             tags, vocab_manage, vocabulary)
+from kpi_catalog.web import (about, account, catalog, curation, downloads, editor, governance, home, kpis, review,
+                             sparql, tags, vocab_manage, vocabulary)
 
 # The PRD §10 site map: (endpoint, URL rule, page title, what the page will do).
 # Pages without an entry in VIEWS are placeholders. Database access: db.get_db().
@@ -63,6 +63,7 @@ VIEWS = {
     "sparql": sparql.sparql_page,
     "vocab_manage": vocab_manage.manage,
     "downloads": downloads.index,
+    "about": about.index,
 }
 
 # Form posts behind the pages above: (endpoint, URL rule, view). Each view checks its own permission.

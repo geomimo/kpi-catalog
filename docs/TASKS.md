@@ -156,7 +156,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: Noah can merge `northstar` and `North Star` into `north-star` and promote it, and the export contains the new label. Write the altLabel as a `vocab_label_edits` row on the concept (`kpi:` or `kv:`); the button serves `vocab/export.turtle(con)`.
 - [x] **W17 · Governance flags page** · by 12 Dec · F16 · needs M7 · cut #2 · *done 2 Dec: every resolve option tried by Liam on the real M7 flags (keep both, related, merged as synonym, not a duplicate); the unit inconsistencies tab went with T3 (3 Dec)*
   - Done when: Noah can merge, relate or dismiss each flag.
-- [ ] **W20 · Supersede a definition in the app** · Liam · by 12 Dec · F7, §4.5, §14 Q7 · needs W11, W13 · cut #5
+- [x] **W20 · Supersede a definition in the app** · Liam · by 12 Dec · F7, §4.5, §14 Q7 · needs W11, W13 · cut #5 · *closed 5 Dec without code: §14 Q7 decided by George, versioning stays seed-only (the version chain is shown, never changed)*
   - The PRD shows `approved → deprecated (superseded_by_id)`, but no task builds it. First settle §14 Q7. Done when: either a Curator can submit a new version of an approved definition, and approving it deprecates the old one and moves its dashboard links, lineage and community tags to the new one (the same rule as `test_nothing_links_to_a_superseded_definition`); or Q7 decides versioning stays seed-only and this task is dropped.
 - [x] **W21 · Vocabulary management** · Liam · by 12 Dec · F19, §5, §10 · needs W9 · *done 22 Nov: `/vocabulary/manage` (Categories, Relationships, Synonyms, Details), app edits in `vocab_concepts` / `vocab_label_edits`, `skos.effective_vocab` used by every reader*
   - Done when: Katerina can add a synonym and a new theme that then appear in the vocabulary browser and the tag picker, seed and tagged concepts can't be deleted, broader-term cycles are refused, and the TTL file is never changed.
@@ -186,7 +186,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: `data/annotated/` has the seed's CSV layout after ML and curation plus `definitions_annotated.csv`, and `/downloads` serves it along with the TTL.
 
 ### Liam
-- [ ] **W18 · About page** · Liam + Ioanna · by 15 Dec · F18
+- [x] **W18 · About page** · Liam + Ioanna · by 15 Dec · F18 · *done 5 Dec (George): `/about` with the problem, the five demo users and their roles, UC1–UC8 with a start link each, the method and the site map with who may open each page; counts from the database, site map from `web.PAGES` (`tests/test_about.py`); Ioanna to check the persona and use-case wording*
   - Done when: it covers the problem, personas, use cases, method and site map.
 - [ ] **R8 · Site-map section** · by 15 Dec · §10 · needs U3
 - [ ] **W19 · Polish and fix walkthrough issues** · by 17 Dec · §8 · needs U6, U7

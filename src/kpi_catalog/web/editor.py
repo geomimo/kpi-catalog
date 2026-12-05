@@ -3,7 +3,7 @@
 - /definitions/new (needs definition.propose) and /definitions/<id>/edit. Who may edit (`can_edit`): a draft → its
   owner, users with definition.propose in its division, Admins; in_review and approved → Admins only, saved in
   place (status, owner and version unchanged) with an audit row in `definition_edits`; rejected and deprecated →
-  nobody. Curators editing approved definitions is versioning (W20, PRD §14 Q7).
+  nobody. New versions are not made in the app: versioning is seed-only (PRD §14 Q7).
 - "Save Draft" keeps a draft a draft, "Submit for Review" sets in_review; an Admin editing a published definition
   gets "Save changes". Validation happens on the server; errors are shown next to the fields and nothing is saved.
 - Tags: official tags only (Category and Business line concepts from the tags table). A tag added by a user with
@@ -392,8 +392,7 @@ def edit_definition(definition_id: str):
             forbid("definition.edit", current["division_id"])
         reason = {"deprecated": "Deprecated definitions are history and stay read-only; edit their successor.",
                   "rejected": "Rejected definitions can't be edited.",
-                  }.get(current["status"], "Only Admins can edit a definition that is in review or approved; "
-                                           "new versions of approved definitions come later (W20).")
+                  }.get(current["status"], "Only Admins can edit a definition that is in review or approved.")
         abort(403, description=reason)
     if request.method == "POST":
         return _submit(user, current)
