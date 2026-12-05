@@ -2,14 +2,16 @@
 
 import hashlib
 import logging
+import re
 import shutil
 
 import pytest
-from rdflib import RDF, Graph, Literal
+from rdflib import RDF, Graph, Literal, URIRef
 from rdflib.namespace import SKOS
 from skosify import skosify
 
 from kpi_catalog import cli, db
+from kpi_catalog.vocab import browse
 from kpi_catalog.vocab import glossary as gl
 from kpi_catalog.vocab import skos
 from kpi_catalog.vocab.export import export, turtle
@@ -178,3 +180,19 @@ def test_a_merge_in_the_app_shows_in_browser_and_search(con, path):
     assert "Synonym of <strong>Product Revenue</strong>" in page and "“<mark>Total Revenue</mark>”" in page
     stores = client.get("/vocabulary/Stores").get_data(as_text=True)
     assert 'target="_blank">https://' in stores
+
+
+def test_export_reads_scheme_by_scheme(con):
+    """Each scheme comes right before its own concepts, in the browser's order; the KPI Glossary is A–Z."""
+    text = turtle(con)
+    g = Graph().parse(data=text, format="turtle")
+    subjects = [g.namespace_manager.expand_curie(s) for s in re.findall(r"^(\S+:\S+) a ", text, re.M)]
+    schemes = [s for s in subjects if (s, RDF.type, SKOS.ConceptScheme) in g]
+    assert schemes == [URIRef(x["uri"]) for x in browse.schemes(g)]
+    for scheme in schemes:
+        start = subjects.index(scheme)
+        members = set(g.subjects(SKOS.inScheme, scheme))
+        assert set(subjects[start + 1:start + 1 + len(members)]) == members, scheme
+    glossary = [c for c in subjects if (c, SKOS.inScheme, KV.KpiGlossary) in g]
+    labels = [str(g.value(c, SKOS.prefLabel)).casefold() for c in glossary]
+    assert labels == sorted(labels)
