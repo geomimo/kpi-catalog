@@ -163,7 +163,8 @@ def related_kpis(con: sqlite3.Connection, kpi_id: str, def_ids: list[str]) -> li
 
 def defined_differently(definitions: list[dict]) -> bool:
     """True if the KPI has more than one current definition the visitor may see (deprecated versions don't count:
-    an old version and its successor aren't two ways of defining the KPI). Shows the KPI page's note (W8)."""
+    an old version and its successor aren't two ways of defining the KPI). Shows the note on the KPI page (W8) and
+    on each of its definition pages."""
     return sum(1 for d in definitions if d["status"] != "deprecated") > 1
 
 
@@ -389,6 +390,7 @@ def definition_page(definition_id: str):
         official=official_tags(con, ids),
         community=community_tags(con, ids),
         can_add_tag=has_permission(current_user(), "tag.add_community"),
+        defined_differently=defined_differently(kpi_definitions(con, d["kpi_id"])),
         lineage=links,
         diagram=lineage_diagram(d, links["built_from"]) if links else None,
         usage=usage(con, definition_id) if tab == "usage" else [],

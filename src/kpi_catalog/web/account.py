@@ -13,7 +13,8 @@ from kpi_catalog.db import get_db
 def catalog_menu(user: dict | None) -> list[tuple[str, str, str]]:
     """(endpoint, label, icon) items of the Catalog dropdown, as in the wireframe: Contributor: Browse KPIs,
     My Definitions, Create New KPI; Curator: ... Create / Edit KPI, Tag Curation; Reviewer: Browse KPIs, Review
-    Queue; Admin: all of them. An Observer only browses, so Catalog is a plain link."""
+    Queue; Admin: all of them. Every logged-in user (an Observer too) also gets Community Tags; a visitor who isn't
+    logged in only browses, so Catalog is a plain link. Vocabulary Management is reached from the Vocabulary page."""
     items = [("browse", "Browse KPIs", "search")]
     if has_permission(user, "definition.propose"):
         items.append(("my_definitions", "My Definitions", "file-text"))
@@ -25,8 +26,8 @@ def catalog_menu(user: dict | None) -> list[tuple[str, str, str]]:
         items.append(("review", "Review Queue", "circle-check"))
     if has_permission(user, "tag.manage"):
         items.append(("curate_tags", "Tag Curation", "tag"))
+    if has_permission(user, "tag.add_community"):
         items.append(("curate_community_tags", "Community Tags", "tag"))
-        items.append(("vocab_manage", "Manage vocabulary", "book"))
     return items
 
 

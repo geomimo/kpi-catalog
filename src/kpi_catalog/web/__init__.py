@@ -93,9 +93,7 @@ FILES = [
 POST_PAGES = {"new_definition", "edit_definition", "review_detail"}
 
 # Placeholder pages already guarded by the permission they will need (PRD §10). Real views check their own.
-PLACEHOLDER_PERMISSIONS = {
-    "curate_community_tags": "tag.manage",
-}
+PLACEHOLDER_PERMISSIONS = {}
 
 
 def create_app(config: dict | None = None) -> Flask:

@@ -325,6 +325,17 @@ def test_note_when_a_kpi_has_several_definitions(client):
     assert turnover.index("KPI Concept") < turnover.index(NOTE) < turnover.index('<nav class="tabs"')
 
 
+def test_note_on_every_definition_page_of_the_kpi(client):
+    """The note also shows on each definition page; a KPI with one definition has none."""
+    for slug in KPIS:
+        several = len(current_defs(slug)) > 1
+        for i in defs_of(slug):
+            page = html(client, f"/definitions/{i}")
+            assert (NOTE in page) == several, (slug, i)
+            if several:
+                assert page.index(NOTE) < page.index('<nav class="tabs"')
+
+
 def test_note_follows_visibility(client, login_as):
     """A deprecated version doesn't count, and drafts only count for those who may see them."""
     unpublished = ("draft", "in_review", "rejected")

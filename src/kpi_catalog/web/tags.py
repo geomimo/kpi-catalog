@@ -10,9 +10,10 @@
     `glossary.combined`); KPI concepts have no official tags, so the community taggings are removed;
   * as a new Category or Business line concept (`vocab_concepts`), whose new official tag gets the taggings.
   The vocabulary export (`/downloads`, `vocab/export.turtle`) then carries the label.
-- Listing (`/curate/community-tags`): the tags the user may manage, most used first, each with the KPIs that carry
-  it, a link to its "Manage #tag" panel, and the other tags spelled alike (`northstar` / `north-star`), the likely
-  merges.
+- Listing (`/curate/community-tags`, any logged-in user): the tags most used first, each with the KPIs that carry it
+  and a link that filters `/kpis` by it. A user with `tag.manage` sees only the tags they may manage, each with a
+  link to its "Manage #tag" panel and the other tags spelled alike (`northstar` / `north-star`), the likely merges;
+  everyone else gets a read-only list of every tag on the definitions they may see.
 """
 
 import re
@@ -88,7 +89,8 @@ def spelling_key(label: str) -> str:
 
 
 def community_tag_rows(con, user) -> list[dict]:
-    """Every community tag the user may manage, most used first: {tag_id, label, count, kpis, manage_href, alike}."""
+    """Community tags, most used first: {tag_id, label, count, kpis, manage_href, alike}. A curator gets the tags they
+    may manage (with manage_href and alike); anyone else every tag on the definitions they may see (read-only)."""
     cond, params = visible("d")
     tagged = con.execute(
         f"""SELECT t.tag_id, t.label, k.slug, k.name, d.division_id FROM tags t
@@ -104,23 +106,25 @@ def community_tag_rows(con, user) -> list[dict]:
         t["kpis"].setdefault(r["slug"], r["name"])
         if t["own_slug"] is None and has_permission(user, "tag.manage", r["division_id"]):
             t["own_slug"] = r["slug"]  # open the panel on a KPI of the user's own division
-    rows = [t for t in tags.values() if can_manage(user, con, t["tag_id"])]
+    curator = has_permission(user, "tag.manage")
+    rows = [t for t in tags.values() if not curator or can_manage(user, con, t["tag_id"])]
     by_key: dict[str, list[dict]] = {}
     for t in rows:
         by_key.setdefault(spelling_key(t["label"]), []).append(t)
     for t in rows:
         slug = t.pop("own_slug") or next(iter(t["kpis"]))
-        t["manage_href"] = url_for("kpi", slug=slug, manage_tag=t["tag_id"]) + "#manage-tag"
+        t["manage_href"] = url_for("kpi", slug=slug, manage_tag=t["tag_id"]) + "#manage-tag" if curator else None
         t["kpis"] = [{"slug": s, "name": n} for s, n in t["kpis"].items()]
-        t["alike"] = [o["label"] for o in by_key[spelling_key(t["label"])] if o is not t]
+        t["alike"] = [o["label"] for o in by_key[spelling_key(t["label"])] if o is not t] if curator else []
     return sorted(rows, key=lambda t: (-t["count"], t["label"].casefold()))
 
 
-@require("tag.manage")
+@require("tag.add_community")
 def community_tags_page():
-    rows = community_tag_rows(get_db(), current_user())
+    user = current_user()
+    rows = community_tag_rows(get_db(), user)
     return render_template("community_tags.html", title="Community Tags", rows=rows,
-                           alike=sum(1 for r in rows if r["alike"]))
+                           curator=has_permission(user, "tag.manage"), alike=sum(1 for r in rows if r["alike"]))
 
 
 # ---- Adding (W14) --------------------------------------------------------------------------------------------
