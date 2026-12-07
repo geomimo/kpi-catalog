@@ -12,6 +12,7 @@
     <h1>Validate ML-Suggested Tags</h1>
     <p class="subtitle">Theme and business-line tags suggested by the model, lowest confidence first. Accept, change or reject them.</p>
   </div>
+  <a class="button" href="{{ url_for('curate_community_tags') }}">{{ icon("tag", 18) }} Community Tags</a>
 </div>
 
 <nav class="tabs" aria-label="Validation state">
@@ -69,7 +70,7 @@
       <input type="hidden" name="definition_id" value="{{ selected.definition_id }}">
       <input type="hidden" name="tab" value="{{ tab }}">
       <h3>Final Tags</h3>
-      <p class="muted small">Official vocabulary tags only. Unticking a suggestion rejects it.</p>
+      <p class="muted small">Official vocabulary tags only. Unticking a suggestion rejects it. Unsure what a tag means? <a href="{{ url_for('vocabulary') }}" target="_blank" rel="noopener">Look it up in the vocabulary</a>.</p>
       {% for facet, tags in options.items() %}
       <fieldset class="tag-picker">
         <legend>{{ facet }}</legend>

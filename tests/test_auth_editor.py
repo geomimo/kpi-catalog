@@ -122,11 +122,12 @@ def test_anonymous_has_no_permissions(app):
 # ---- Top bar and "log in as" ---------------------------------------------------------------------------------
 
 MENUS = {
-    EMMA: None,  # Catalog is a plain link
-    ANNA: ["Browse KPIs", "My Definitions", "Create New KPI"],
-    KATERINA: ["Browse KPIs", "My Definitions", "Create / Edit KPI", "Tag Curation", "Manage vocabulary"],
-    DIMITRIS: ["Browse KPIs", "Review Queue"],
-    NOAH: ["Browse KPIs", "My Definitions", "Create / Edit KPI", "Review Queue", "Tag Curation", "Manage vocabulary"],
+    None: None,  # not logged in: Catalog is a plain link
+    EMMA: ["Browse KPIs", "Community Tags"],
+    ANNA: ["Browse KPIs", "My Definitions", "Create New KPI", "Community Tags"],
+    KATERINA: ["Browse KPIs", "My Definitions", "Create / Edit KPI", "Tag Curation", "Community Tags"],
+    DIMITRIS: ["Browse KPIs", "Review Queue", "Community Tags"],
+    NOAH: ["Browse KPIs", "My Definitions", "Create / Edit KPI", "Review Queue", "Tag Curation", "Community Tags"],
 }
 
 

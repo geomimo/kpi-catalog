@@ -27,7 +27,7 @@ ACCESS = {
     "vocab_manage": "Curators, Admin",
     "concept": "Everyone",
     "curate_tags": "Curators, Admin",
-    "curate_community_tags": "Curators, Admin",
+    "curate_community_tags": "Logged-in users (merging and promoting: Curators, Admin)",
     "governance_flags": "Admin",
     "downloads": "Everyone",
     "about": "Everyone",

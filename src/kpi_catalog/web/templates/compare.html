@@ -27,6 +27,10 @@
   {% endif %}
 </div>
 
+{% if differences %}
+<p class="kpi-note warning" role="note">{{ icon("alert-triangle", 18) }} These definitions differ in {{ differences }}: the same KPI name gives different numbers, so check which definition a figure uses.</p>
+{% endif %}
+
 {% if columns %}
 <div class="table-scroll card flush">
   <table class="data compare">

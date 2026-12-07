@@ -155,7 +155,7 @@
   <aside class="editor-side">
     <div class="card side-panel">
       <h2>Change Summary {{ icon("info-circle", 18) }}</h2>
-      <p class="small">Edit the definition, formula or metadata, and save your changes{% if published %}. They apply straight away{% else %} as a draft or submit them for review{% endif %}.</p>
+      <p class="small">{% if definition %}Edit the definition, formula or metadata, and save your changes{% if published %}. They apply straight away{% else %} as a draft or submit them for review{% endif %}.{% else %}Fill in the definition, formula and metadata, check the ML suggestions, then save a draft or submit it for review.{% endif %}</p>
       {% if sent_back %}
       <div class="sent-back">
         <p><strong>Changes requested</strong> by {{ sent_back.reviewer_name }}, {{ sent_back.reviewed_at|us_date }}:</p>

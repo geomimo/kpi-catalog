@@ -145,7 +145,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
   - Done when: a user's own drafts, in-review and rejected definitions are listed with their review comments.
 - [x] **W13 · Review queue** · by 8 Dec · F12, §4.5 · needs W3 · *done 22 Nov: `/review` with side panel and bulk approve; Noah and the Reviewer role covered in `tests/test_workflows.py`; 22 Nov: Review Definition Detail `/review/<id>` replaces the side panel*
   - Done when: a Reviewer can approve, reject or request changes with a comment, only in their own divisions and never on their own definitions, and the decision appears in the review history (as Noah; Dimitris's division-scoped case in pytest).
-- [x] **W14 · Community tags** · by 8 Dec · F14 · needs W6 · *done 4 Dec: "+ Add Tag" on the definition and KPI pages for logged-in users (refused otherwise), existing labels reused, tag cloud on `/kpis` (`tests/test_community_tags.py`)*
+- [x] **W14 · Community tags** · by 8 Dec · F14 · needs W6 · *done 4 Dec: "+ Add Tag" on the definition and KPI pages for logged-in users (refused otherwise), existing labels reused, tag cloud on `/kpis` (removed 5 Dec: curators have the Community Tags page) (`tests/test_community_tags.py`)*
   - Done when: any user can add a tag to a definition, and browse shows a tag cloud.
 - [x] **W11 · Definition editor and submit** · by 10 Dec · F10 · needs M8, U5 · *done 2 Dec: create and edit drafts (tags, Change Summary), M8's ML suggestions and similar-KPI warning in the editor, Save Draft / Submit for Review; Admin in-place edits of published definitions with an audit trail; tried by Liam on the built site*
   - Build the form first; plug in M8 when it is ready. Done when: a Contributor or Curator can create and edit a draft, sees the ML suggestions and the similar-KPI warning, and submits it (draft → in_review).
@@ -189,7 +189,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 - [x] **W18 · About page** · Liam + Ioanna · by 15 Dec · F18 · *done 5 Dec (George): `/about` with the problem, the five demo users and their roles, UC1–UC8 with a start link each, the method and the site map with who may open each page; counts from the database, site map from `web.PAGES` (`tests/test_about.py`); Ioanna to check the persona and use-case wording*
   - Done when: it covers the problem, personas, use cases, method and site map.
 - [x] **R8 · Site-map section** · by 15 Dec · §10 · needs U3 · *marked ready 5 Dec (George)*
-- [ ] **W19 · Polish and fix walkthrough issues** · by 17 Dec · §8 · needs U6, U7
+- [ ] **W19 · Polish and fix walkthrough issues** · by 17 Dec · §8 · needs U6, U7 · *5 Dec, Liam's own walkthrough of UC3, UC4, UC7, UC10: Community Tags page built, compare-page warning, exact-name search first, review confirmations and Review History heading; still waiting for U6 and U7*
   - Done when: UC1–UC8 run end to end with the scenario data and every issue from U6 and U7 is closed or consciously dropped.
 - [x] **R9 · Challenges and class concepts** · by 17 Dec · §13 · *marked ready 5 Dec (George)*
   - Curation decisions, the limits of SKOS, ML against baselines, official vs community tags, permissions vs transparency.

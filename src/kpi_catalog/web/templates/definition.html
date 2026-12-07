@@ -5,6 +5,10 @@
 {{ page_header(d.kpi_name ~ " – " ~ d.division_name, "KPI Definition", url_for("compare", slug=d.kpi_slug),
                subtitle=("Called “" ~ d.display_name ~ "” in " ~ d.division_name) if d.display_name|lower != d.kpi_name|lower else None) }}
 
+{% if defined_differently %}
+<p class="kpi-note" role="note">{{ icon("info-circle", 18) }} Note: Divisions define this KPI differently</p>
+{% endif %}
+
 {% if can_edit %}
 <p class="page-actions"><a class="button" href="{{ url_for('edit_definition', definition_id=d.definition_id) }}">{{ icon("pencil", 18) }} Edit</a></p>
 {% endif %}

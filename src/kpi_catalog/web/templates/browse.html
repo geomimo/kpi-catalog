@@ -118,19 +118,6 @@
   {% endfor %}
 </nav>
 
-{% if community %}
-{% set ns = namespace(top=1) %}{% for t in community %}{% if counts.tag[t] > ns.top %}{% set ns.top = counts.tag[t] %}{% endif %}{% endfor %}
-<section class="card tag-cloud" aria-labelledby="cloud-heading">
-  <h2 id="cloud-heading">Community tags <span class="hint">unofficial; size = how many results carry it</span></h2>
-  <p class="cloud">
-    {% for t in community if counts.tag[t] %}
-    <a href="{{ link(tag=None if active.tag == t else t) }}" class="cloud-tag{% if active.tag == t %} is-current{% endif %}"
-       style="font-size: {{ '%.2f'|format(0.8 + 0.8 * counts.tag[t] / ns.top) }}rem">#{{ t }}</a>
-    {% endfor %}
-  </p>
-</section>
-{% endif %}
-
 {% if rows %}
 <div class="table-scroll card flush">
   <table class="data browse-table">

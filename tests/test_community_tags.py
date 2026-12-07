@@ -124,10 +124,11 @@ def test_kpi_page_form_picks_the_definition(site):
                     " WHERE t.label = 'weekly-ops' AND dt.definition_id = 'DEF-0302'") == (1,)
 
 
-def test_browse_tag_cloud(site):
+def test_browse_has_no_tag_cloud_but_keeps_the_filter(site):
+    """The tag cloud went (5 Dec): curators have the Community Tags page; browse keeps the community-tag filter."""
     page = site.get("/kpis")
-    cloud = re.search(r'<section class="card tag-cloud".*?</section>', page, re.S).group(0)
-    assert 'href="/kpis?tag=board-pack"' in cloud and "#board-pack" in cloud
+    assert "tag-cloud" not in page
+    assert '<option value="board-pack"' in page and "#board-pack" in page
 
 
 # ---- Merging and promoting (W16) --------------------------------------------------------------------------------
@@ -229,3 +230,29 @@ def test_manage_panel_links_the_export(site):
     with site.client.application.test_request_context():
         from flask import url_for
         assert f'href="{url_for("download_vocabulary")}"' in panel
+
+
+def test_community_tags_page(site):
+    """UC7: the Curator lists the tags she may manage, most used first, spots spelling variants and opens the
+    Merge or promote panel. Logged-in users without tag.manage get a read-only list; anonymous visitors get 403."""
+    site.login(None)
+    assert site.client.get("/curate/community-tags").status_code == 403
+    for user in (EMMA, ANNA):
+        site.login(user)
+        page = site.get("/curate/community-tags")
+        assert 'href="/kpis?tag=board-pack"' in page
+        for curator_only in ("Validate ML Tags", "Spelled alike", "likely merges", "Merge or promote", "manage_tag="):
+            assert curator_only not in page, (user, curator_only)
+    site.login(KATERINA)
+    page = site.get("/curate/community-tags")
+    labels = re.findall(r'<td><a class="chip chip-outline" href="[^"]*">#([^<]+)</a></td>', page)
+    assert labels and "Merge or promote" in page and "Validate ML Tags" in page
+    counts = [int(c) for c in re.findall(r"</a></td>\s*<td>(\d+)</td>", page)]
+    assert counts == sorted(counts, reverse=True)
+    if "northstar" in labels and "north-star" in labels:
+        assert "likely merges" in page
+    href = re.search(r'href="(/kpis/[^"]+manage_tag=[^"#]+)', page).group(1).replace("&amp;", "&")
+    assert "Manage #" in site.get(href)
+    site.login(NOAH)
+    assert len(re.findall("Merge or promote", site.get("/curate/community-tags"))) >= len(labels)
+

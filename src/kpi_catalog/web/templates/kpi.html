@@ -35,7 +35,7 @@
 </div>
 
 {% if manage %}
-<section class="card manage-tag" aria-labelledby="manage-tag-title">
+<section class="card manage-tag" id="manage-tag" aria-labelledby="manage-tag-title">
   <div class="panel-head">
     <h2 id="manage-tag-title">Manage #{{ manage.label }}</h2>
     <a class="icon-link" href="{{ url_for('kpi', slug=kpi.slug) }}" aria-label="Close">{{ icon("x") }}</a>

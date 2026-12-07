@@ -28,7 +28,7 @@ PAGES = [
     ("vocab_manage", "/vocabulary/manage", "Manage vocabulary", "Edit Category and Business line concepts, synonyms and relations."),
     ("concept", "/vocabulary/<concept_id>", "Concept", "Broader, narrower and related concepts; tagged definitions."),
     ("curate_tags", "/curate/tags", "Validate auto tags", 'Accept or reject "auto" (ML) tags.'),
-    ("curate_community_tags", "/curate/community-tags", "Community tags", "Community tags by frequency: merge or promote into the vocabulary."),
+    ("curate_community_tags", "/curate/community-tags", "Community tags", "Community tags by frequency; curators also see spelling variants and merge or promote tags into the vocabulary."),
     ("governance_flags", "/governance/flags", "Governance flags", "Synonyms, divergences; TTL export."),
     ("downloads", "/downloads", "Downloads", "SKOS vocabulary (Turtle) and the annotated dataset."),
     ("about", "/about", "About", "Problem, personas, use cases, methodology."),
@@ -57,6 +57,7 @@ VIEWS = {
     "review": review.review_queue,
     "review_detail": review.review_detail,
     "curate_tags": curation.tag_queue,
+    "curate_community_tags": tags.community_tags_page,
     "governance_flags": governance.dashboard,
     "vocabulary": vocabulary.index,
     "concept": vocabulary.concept_page,
@@ -93,9 +94,7 @@ FILES = [
 POST_PAGES = {"new_definition", "edit_definition", "review_detail"}
 
 # Placeholder pages already guarded by the permission they will need (PRD §10). Real views check their own.
-PLACEHOLDER_PERMISSIONS = {
-    "curate_community_tags": "tag.manage",
-}
+PLACEHOLDER_PERMISSIONS = {}
 
 
 def create_app(config: dict | None = None) -> Flask:

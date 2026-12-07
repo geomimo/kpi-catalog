@@ -270,6 +270,15 @@ def test_compare_marks_differing_rows(client):
     assert ("Unit" in differing) == (len(units) > 1)
 
 
+def test_compare_warns_when_definitions_differ(client):
+    """UC3: the divergence warning names what changes the number (owner and status don't)."""
+    page = html(client, "/kpis/turnover/compare")
+    warning = re.search(r'<p class="kpi-note warning" role="note">.*?These definitions differ in ([^:]*):', page, re.S)
+    assert warning and "formula" in warning.group(1) and "owner" not in warning.group(1)
+    one = sorted(defs_of("turnover"))[0]
+    assert "kpi-note warning" not in html(client, f"/kpis/turnover/compare?d={one}")
+
+
 def test_compare_labels_same_division_columns(client):
     page = html(client, "/kpis/accounts-receivable-outstanding/compare")
     finance = [i for i in defs_of("accounts-receivable-outstanding") if DIVISIONS[DEFS[i]["division_id"]]["code"] == "FIN"]
@@ -314,6 +323,17 @@ def test_note_when_a_kpi_has_several_definitions(client):
     assert '<p class="kpi-note" role="note">' in turnover
     # Between the title and the tabs.
     assert turnover.index("KPI Concept") < turnover.index(NOTE) < turnover.index('<nav class="tabs"')
+
+
+def test_note_on_every_definition_page_of_the_kpi(client):
+    """The note also shows on each definition page; a KPI with one definition has none."""
+    for slug in KPIS:
+        several = len(current_defs(slug)) > 1
+        for i in defs_of(slug):
+            page = html(client, f"/definitions/{i}")
+            assert (NOTE in page) == several, (slug, i)
+            if several:
+                assert page.index(NOTE) < page.index('<nav class="tabs"')
 
 
 def test_note_follows_visibility(client, login_as):
