@@ -603,6 +603,9 @@ kpi:atopu a skos:Concept ;
     skos:definition "Turnover divided by active users for the same period: average turnover per active user."@en ;
     skos:inScheme kv:KpiGlossary ;
     skos:prefLabel "Average Turnover per Active User"@en ;
+    skos:related kpi:customers-with-orders,
+        kpi:order-total,
+        kpi:total-revenue ;
     skos:topConceptOf kv:KpiGlossary ;
     kv:composedOf kpi:active-users,
         kpi:turnover .
@@ -662,6 +665,7 @@ kpi:customers-with-orders a skos:Concept ;
     skos:definition "Number of distinct customers who placed at least one order."@en ;
     skos:inScheme kv:KpiGlossary ;
     skos:prefLabel "Customers with Orders"@en ;
+    skos:related kpi:atopu ;
     skos:topConceptOf kv:KpiGlossary .
 
 kpi:digital-marketing-budget a skos:Concept ;
@@ -914,6 +918,7 @@ kpi:order-total a skos:Concept ;
     skos:definition "Total value of orders including tax."@en ;
     skos:inScheme kv:KpiGlossary ;
     skos:prefLabel "Order Total"@en ;
+    skos:related kpi:atopu ;
     skos:topConceptOf kv:KpiGlossary .
 
 kpi:orders a skos:Concept ;
@@ -1064,6 +1069,7 @@ kpi:total-revenue a skos:Concept ;
     skos:definition "Total income earned from all operating activities in the period."@en ;
     skos:inScheme kv:KpiGlossary ;
     skos:prefLabel "Total Revenue"@en ;
+    skos:related kpi:atopu ;
     skos:topConceptOf kv:KpiGlossary .
 
 kpi:shipping-expenses a skos:Concept ;

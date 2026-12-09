@@ -60,12 +60,12 @@ def can_manage(user, con, tag_id: str) -> bool:
 
 
 def merge_targets(con, tag_id: str) -> list[dict]:
-    """The other community tags, most used first: {tag_id, label, count}."""
+    """The other community tags, alphabetically (case ignored): {tag_id, label, count}."""
     return [dict(r) for r in con.execute(
         """SELECT t.tag_id, t.label, count(dt.definition_id) AS count FROM tags t
              LEFT JOIN definition_tags dt ON dt.tag_id = t.tag_id
             WHERE t.kind = 'community' AND t.tag_id <> ?
-            GROUP BY t.tag_id ORDER BY count DESC, t.label COLLATE NOCASE""", (tag_id,))]
+            GROUP BY t.tag_id ORDER BY t.label COLLATE NOCASE, t.tag_id""", (tag_id,))]
 
 
 def manage_panel(con, user, tag_id: str, kpi: dict) -> dict | None:

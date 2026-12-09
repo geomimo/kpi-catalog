@@ -28,3 +28,6 @@ REL-0026,DEF-0306,DEF-0303,composed_of,numerator,,,handwritten
 REL-0027,DEF-0306,DEF-0304,composed_of,denominator,,,handwritten
 REL-0028,DEF-0307,DEF-0301,composed_of,numerator,,,handwritten
 REL-0029,DEF-0307,DEF-0304,composed_of,denominator,,,handwritten
+REL-0030,DEF-0306,DEF-0216,related_to,,,,handwritten
+REL-0031,DEF-0306,DEF-0201,related_to,,,,handwritten
+REL-0032,DEF-0307,DEF-0005,related_to,,,,handwritten

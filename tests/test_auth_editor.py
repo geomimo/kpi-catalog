@@ -157,7 +157,7 @@ def test_switcher_offers_exactly_the_five_demo_users(client, login_as):
     assert re.findall(r'name="user_id" value="(USR-\d+)"', menu) == list(PERSONA_USER_IDS)
     current = re.findall(r'class="persona is-current" aria-current="true">\s*<strong>(.*?)</strong>', menu)
     assert current == ["Katerina Okafor"]
-    for name, title in (("Emma Papadopoulos", "Business Analyst"), ("Anna Okafor", "BI Developer"),
+    for name, title in (("Emma Papadopoulos", "Business Analyst"), ("Anna Williams", "BI Developer"),
                         ("Dimitris Jansen", "Commercial Controller"), ("Noah Garcia", "Data Governance Lead")):
         assert name in menu and title in menu
     assert "Observer · Finance" in menu and "Contributor · Commercial" in menu and "Curator · Commercial" in menu and ">Admin<" in menu

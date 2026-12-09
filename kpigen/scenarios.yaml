@@ -69,7 +69,7 @@ users:
     created_at: "2024-01-08T09:00:00Z"
     roles: [{role: reviewer, division: COM}]
   - user_id: USR-009
-    full_name: Anna Okafor
+    full_name: Anna Williams
     home_division: COM
     job_title: BI Developer
     created_at: "2024-03-04T09:00:00Z"
@@ -123,12 +123,15 @@ handwritten_definitions:
      definition_text: "Percentage of food-to-go counters and own-brand production sites that recorded at least one food-safety incident in the month: a contamination, temperature breach, allergen labelling error or product recall.",
      formula: "count(distinct site_id where food_safety_incidents > 0) / count(distinct site_id) * 100"}
 
-# Lineage between hand-written definitions (ATOPU).
+# Lineage between hand-written definitions (ATOPU), then ATOPU's related KPIs (its Related KPIs tab; added last so no REL id moves).
 handwritten_relationships:
   - {from: DEF-0306, to: DEF-0303, type: composed_of, role: numerator}
   - {from: DEF-0306, to: DEF-0304, type: composed_of, role: denominator}
   - {from: DEF-0307, to: DEF-0301, type: composed_of, role: numerator}
   - {from: DEF-0307, to: DEF-0304, type: composed_of, role: denominator}   # Finance divides by PRODUCT's active users
+  - {from: DEF-0306, to: DEF-0216, type: related_to}   # Customers w/ Orders: every customer with an order; ATOPU's denominator only those who bought in the last 30 days
+  - {from: DEF-0306, to: DEF-0201, type: related_to}   # Order Total: summed order amount incl. tax; ATOPU averages it per active customer
+  - {from: DEF-0307, to: DEF-0005, type: related_to}   # Total Revenue: Finance's total income; Finance's ATOPU divides booked revenue
 
 # Fixed status, owner and history for scenario definitions. Everything else is random.
 #   changes_requested_before: a "changes requested" review precedes the current status

@@ -118,7 +118,7 @@ Each journey follows one persona through the site, step by step. Liam builds the
 
 | | |
 |---|---|
-| **Persona** | Anna Okafor (USR-009), Contributor in Commercial |
+| **Persona** | Anna Williams (USR-009), Contributor in Commercial |
 | **Goal** | Track and manage their submitted KPI definitions. |
 | **Starting point** | Anna has previously submitted KPI definitions. |
 | **Ends when** | Anna finds a definition, checks its status, and identifies any required changes. |
