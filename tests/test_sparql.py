@@ -35,7 +35,7 @@ def error(html):
 
 def test_open_to_everyone_and_linked_from_browse(client):
     html = page(client)
-    assert "Search the Ontology" in html and EXAMPLES[0][1].split("\n")[0] in html  # the first example is pre-filled
+    assert "Search the Controlled Vocabulary" in html and EXAMPLES[0][1].split("\n")[0] in html  # the first example is pre-filled
     browse = client.get("/kpis").get_data(as_text=True)
     link = browse.index('href="/sparql"')
     assert browse.index('<form class="search"') < link < browse.index('<form class="filters')  # between search and filters

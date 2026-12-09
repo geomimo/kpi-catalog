@@ -232,6 +232,16 @@ def test_manage_panel_links_the_export(site):
         assert f'href="{url_for("download_vocabulary")}"' in panel
 
 
+def test_merge_targets_are_alphabetical(site):
+    tag = TAGS["north-star"]
+    slug = KPIS[DEFS[sorted(tagged_with(tag))[0]]["kpi_id"]]["slug"]
+    site.login(NOAH)
+    panel = site.get(f"/kpis/{slug}?manage_tag={tag}")
+    select = re.search(r'<select name="into".*?</select>', panel, re.S).group(0)
+    labels = re.findall(r'<option value="[^"]+">#(.*?) \(\d+\)</option>', select)
+    assert sorted(labels, key=str.casefold) == labels == sorted(set(TAGS) - {"north-star"}, key=str.casefold)
+
+
 def test_community_tags_page(site):
     """UC7: the Curator lists the tags she may manage, most used first, spots spelling variants and opens the
     Merge or promote panel. Logged-in users without tag.manage get a read-only list; anonymous visitors get 403."""

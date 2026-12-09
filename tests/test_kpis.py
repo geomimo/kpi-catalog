@@ -174,6 +174,7 @@ def test_formula_links_stay_on_dependencies(client):
     formula = expected_related("atopu", ("composed_of", "cumulative_of"))
     assert formula  # Turnover and Active Users
     related = set(related_tab_kpis(html(client, "/kpis/atopu?tab=related")))
+    assert related == {"customers-with-orders", "order-total", "total-revenue"}  # its related_to links (scenarios.yaml)
     assert not (formula - expected_related("atopu", ("subset_of", "related_to"))) & related
     dependencies = html(client, "/kpis/atopu?tab=dependencies")
     assert all(KPIS[s]["name"] in dependencies for s in formula)  # they are on the Dependencies tab instead
