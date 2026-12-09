@@ -149,21 +149,6 @@ footer a { color: inherit; }
 
 .topbar-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 
-.icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--text);
-}
-button.icon-button { cursor: pointer; }
-button.icon-button:hover { background: var(--accent-soft-strong); color: var(--accent-strong); }
-
 /* On narrow screens the nav links move to their own row under the wordmark and icons. */
 @media (max-width: 34rem) {
   .topbar { gap: var(--space-1) var(--space-3); }

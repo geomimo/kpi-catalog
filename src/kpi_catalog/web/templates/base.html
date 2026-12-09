@@ -29,8 +29,6 @@
       {% endif %}
     </nav>
     <div class="topbar-actions">
-      {# Visual only: there is no notifications feature (PRD §9). #}
-      <span class="icon-button" title="Notifications (not available)">{{ icon("bell", 22, label="Notifications") }}</span>
       {# "Log in as" (W3): only the five demo users (auth.PERSONA_USER_IDS). #}
       <details class="dropdown account" id="login-as">
         <summary class="account-button" title="{{ 'Logged in as ' ~ user.full_name if user else 'Log in as a persona' }}">
