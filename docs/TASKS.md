@@ -203,7 +203,7 @@ Progress tracker for the KPI Catalog, derived from the PRD's features (§9) and 
 ## Ship · 18–21 Dec
 - [x] **U8 · Report screenshots** · Ioanna · by 18 Dec · §8 success criteria · needs W19 · *marked ready 5 Dec (George)*
   - Done when: every use-case step has a screenshot for the report and the slides.
-- [ ] **P6 · Fresh-clone check** · George + Liam · by 19 Dec · §11
+- [x] **P6 · Fresh-clone check** · George + Liam · by 19 Dec · §11 · *done 11 Dec (George): a fresh clone set up from the README passes `kpigen --strict` (seed byte-identical) and 433 tests, builds and serves the site; TTL export identical, annotated dataset re-made from a clean build (timestamps only); scratch files removed*
   - Done when: following the README on a fresh clone builds the database, runs the site, and produces the TTL and the annotated dataset; `vocab/kpi-vocabulary.export.ttl` and `data/annotated/` are re-exported from that build and the committed files are up to date (timestamps aside).
 - [x] **R10 · Presentation slides** · owner from P4 · by 19 Dec · §13 · *marked ready 5 Dec (George)*
   - Done when: the slides cover the problem, the organization approaches and how they fit together, and the ML results, and lead into the live demo (U7).
