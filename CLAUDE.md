@@ -66,7 +66,7 @@ Every new, changed or removed feature or decision must be recorded **in the same
 |---|---|---|
 | `docs/PRD.md` | The decision and its reason: scope, features (§9), schema (§4), vocabulary (§5), ML (§6), personas and use cases (§7–8), site map and permissions (§10), milestones (§12), open questions (§14). Update "At a glance" if the big picture changes, the Status line in the header, and add a row to the **Change log (§15)**. | Setup steps |
 | `CLAUDE.md` | Anything a future session needs to work correctly: key decisions table, commands, layout, conventions. One line per decision, pointing to the PRD section. | Feature details already in the PRD |
-| `README.md` | What a newcomer needs: what the site does, current status, setup and run commands, data sources. | Design rationale |
+| `README.md` | Written for the examiner (the project is finished): what the site does, the deliverables and where they are, how to run and try it, data sources, results, limitations, the GenAI disclosure. No status or open tasks. | Design rationale |
 | `docs/TASKS.md` | Task status (tick when done), new tasks with the next free ID, changed owners or dates | Decisions and their reasons |
 
 Before finishing a task, check all three files against the change (renamed concepts, commands, paths, counts) and tick the task in `docs/TASKS.md`.
