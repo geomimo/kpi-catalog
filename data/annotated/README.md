@@ -6,7 +6,7 @@ Start with **`definitions_annotated.csv`**: one row per definition. The other fi
 
 ## How it was made
 1. `kpigen` generates the seed (`data/seed/`) from the pinned sources and our curation files.
-2. `uv run kpi-catalog build` loads it, tags every definition except the one deprecated definition with a theme and a business line (sentence embeddings, `all-MiniLM-L6-v2`), checks the units and flags similar definitions.
+2. `uv run kpi-catalog build` loads it, tags every definition except the one deprecated definition with a theme and a business line (sentence embeddings, `all-MiniLM-L6-v2`) and flags similar definitions.
 3. `uv run kpi-catalog annotate` writes this folder.
 
 **No person has checked these tags yet:** all 215 ML tags have status `auto`, and all 22 flags are open. On the website, curators accept or reject tags and the Admin resolves flags; those decisions would appear here if the export ran on that database. Against hand-made gold labels, the theme is right for 85.0% of 40 definitions, and the business line agrees with the label derived from the source's `domain` for 48.1% of 81 (`reports/ml_eval.md`). Use the confidence column, and treat business lines with care.

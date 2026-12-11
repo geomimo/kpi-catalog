@@ -1,7 +1,7 @@
 [project]
 name = "kpi-catalog"
 version = "0.1.0"
-description = "Add your description here"
+description = "KPI Catalog: a faceted, SKOS-organized and ML-tagged catalog of KPI definitions for a fictional retail group"
 readme = "README.md"
 authors = [
     { name = "George Mimoglou", email = "mimoglou22@gmail.com" }
@@ -11,8 +11,6 @@ dependencies = [
     "flask>=3.1.3",
     "fsspec>=2026.9.0",
     "huggingface-hub>=2.3.0",
-    "ipykernel>=7.4.0",
-    "jupyter>=1.1.1",
     "pandas>=3.1.0",
     "pyyaml>=6.0.3",
     "rdflib>=7.6.0",

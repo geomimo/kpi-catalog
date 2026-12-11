@@ -27,9 +27,8 @@ DEFAULT_ICON = "chart-bar"
 def category_tiles(con: sqlite3.Connection, limit: int = TILE_LIMIT) -> list[dict]:
     """Entry points for "Browse by Category": the `limit` groups with the most KPIs, largest first.
 
-    Each tile is {key, label, count, icon, href}. For now a group is a division and `count` is the number of
-    distinct KPIs with an approved definition there. Only this query needs to change to switch the tiles to the
-    SKOS Category concepts once official tags exist (V3/M2); the template only reads the tile fields.
+    Each tile is {key, label, count, icon, href}. A group is a division and `count` is the number of distinct
+    KPIs with an approved definition there (kept as divisions, PRD §10; the Category facets are on `/kpis`).
     """
     rows = con.execute(
         """
